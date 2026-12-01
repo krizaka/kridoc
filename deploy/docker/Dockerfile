@@ -1,5 +1,5 @@
 # Kridoc web — production image: the Next.js standalone server (apps/web). Built by App Platform from .do/app.yaml.
-FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS base
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS base
 # The distribution's security fixes land between two digest bumps of the base image (CVE-2026-85091, zlib, krizaka-internal#2773).
 RUN apk upgrade --no-cache && apk add --no-cache libc6-compat && corepack enable
 WORKDIR /app
@@ -23,7 +23,7 @@ ENV APP_COMMIT_SHA=$APP_COMMIT_SHA APP_SEARCH_INDEXING=$APP_SEARCH_INDEXING
 RUN pnpm --filter @kridoc/web build
 
 # 3. Run
-FROM node:22-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914 AS runner
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
 # The shipped image takes the distribution's security fixes too (krizaka-internal#2773).
 RUN apk upgrade --no-cache
 WORKDIR /app
