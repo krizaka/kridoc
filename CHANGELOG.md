@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.2](https://github.com/krizaka/kridoc/compare/v0.15.1...v0.15.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **security:** pin cross-spawn 7.1.1 and minimatch 11.0.10 (Dependabot alerts) ([#119](https://github.com/krizaka/kridoc/issues/119)) ([ab78326](https://github.com/krizaka/kridoc/commit/ab78326f44f255a332b4188b4516b545505f236b))
+
 ## [0.15.1](https://github.com/krizaka/kridoc/compare/v0.15.0...v0.15.1) (2026-12-03)
 
 
