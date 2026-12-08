@@ -15,7 +15,7 @@ jobs:
   # The pipeline is the org's (krizaka/.github docs/standards/ci-and-deploy.md): the changes gate, the caches, the timeouts and the
   # gate that always reports live there. This file says only what is this product's. Keep the pinned SHA current (Dependabot).
   ci:
-    uses: krizaka/.github/.github/workflows/node-ci.yml@fe5381b13e40ec67f61f648fdc6446bfb573fee8 # main
+    uses: krizaka/.github/.github/workflows/node-ci.yml@461ff46a47b256596aff831442c58c5f41c81490 # main
     permissions:
       contents: read
       actions: read  # asked by node-ci.yml (propagate-pins)
