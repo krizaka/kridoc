@@ -1,6 +1,6 @@
 {
   "name": "kridoc-monorepo",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "private": true,
   "description": "Kridoc — started from krizaka/template-next-app.",
   "packageManager": "pnpm@10.34.6",
