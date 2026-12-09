@@ -7,6 +7,11 @@ export default defineConfig({
     // Per-test time limit, 2 min (rule time-limits, krizaka-internal#2007).
     testTimeout: 120_000,
     include: ["scripts/**/*.test.mjs"],
-    exclude: ["scripts/init.test.mjs", "scripts/check-template-drift.test.mjs", "scripts/promote-production.test.mjs", "scripts/ci-triggers.test.mjs"],
+    exclude: [
+      "scripts/init.test.mjs",
+      "scripts/check-template-drift.test.mjs",
+      "scripts/promote-production.test.mjs",
+      "scripts/ci-triggers.test.mjs",
+    ],
   },
 });
