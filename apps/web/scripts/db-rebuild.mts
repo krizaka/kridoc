@@ -29,8 +29,10 @@ async function main(): Promise<void> {
   await pool().end();
 }
 
-main().catch((error: unknown) => {
+try {
+  await main();
+} catch (error: unknown) {
   console.error(error instanceof RebuildRefusal ? error.message : "db:rebuild failed (see the server log)");
   if (!(error instanceof RebuildRefusal)) console.error(error);
   process.exit(1);
-});
+}
