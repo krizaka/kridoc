@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.3](https://github.com/krizaka/kridoc/compare/v0.15.2...v0.15.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ci:** CI and the Sonar analysis run on every push to main ([#124](https://github.com/krizaka/kridoc/issues/124)) ([fb373da](https://github.com/krizaka/kridoc/commit/fb373dac40606704f781a7f361a8fe6a21e71b0d))
+* **main:** db-rebuild awaits main at top level (Sonar S7785) ([#126](https://github.com/krizaka/kridoc/issues/126)) ([ed9f9b8](https://github.com/krizaka/kridoc/commit/ed9f9b8862651d510b8a24d5f042087a1f72a957))
+
 ## [0.15.2](https://github.com/krizaka/kridoc/compare/v0.15.1...v0.15.2) (2026-12-06)
 
 
