@@ -43,8 +43,10 @@ export function installationVaultOf(deps: DocumentVaultDeps): TenantVault {
  */
 export function ownerObjectsOf(installation: ObjectStore, deps: DocumentVaultDeps): OwnerObjects {
   const vault = installationVaultOf(deps);
+  // The derivation is called in one place, the audit identity (document-address.ts): the store and the shred use the same function.
+  const tenantOf = accountTenantOf;
   return {
-    of: (ownerId) => tenantStore(installation, vault, accountTenantOf(ownerId)),
-    shred: (ownerId) => vault.shredTenant(accountTenantOf(ownerId)),
+    of: (ownerId) => tenantStore(installation, vault, tenantOf(ownerId)),
+    shred: (ownerId) => vault.shredTenant(tenantOf(ownerId)),
   };
 }
