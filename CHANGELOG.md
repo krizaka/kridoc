@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.0](https://github.com/krizaka/kridoc/compare/v0.15.3...v0.16.0) (2026-12-10)
+
+
+### Features
+
+* **keys:** an API key belongs to an account, which sees and revokes its keys on its own page ([#129](https://github.com/krizaka/kridoc/issues/129)) ([9af5d30](https://github.com/krizaka/kridoc/commit/9af5d301fff4f679d8f2aaca6fea0644954f67f8))
+* **shell:** signed-in pages stand on krizaka-ui's app shell, account menu and account settings ([#131](https://github.com/krizaka/kridoc/issues/131)) ([48fec7f](https://github.com/krizaka/kridoc/commit/48fec7ffc332e26a224d62627f15c01ee05bec25))
+
 ## [0.15.3](https://github.com/krizaka/kridoc/compare/v0.15.2...v0.15.3) (2026-12-09)
 
 
