@@ -38,6 +38,9 @@ export default async function AccountPage({ params }: Readonly<{ params: Promise
         description={account.email}
         actions={
           <div className="flex items-center gap-3">
+            <Link href={`/${locale}/account/keys`} className="text-sm font-medium text-fg-accent hover:underline">
+              {t.keysLink}
+            </Link>
             {account.role === ACCOUNT_ROLE.admin ? (
               <Link href={`/${locale}/admin/users`} className="text-sm font-medium text-fg-accent hover:underline">
                 {t.adminLink}

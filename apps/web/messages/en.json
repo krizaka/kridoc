@@ -168,7 +168,8 @@
         "added": "Added",
         "kilobytes": "KB"
       }
-    }
+    },
+    "keysLink": "API keys"
   },
   "usersAdmin": {
     "meta": {
@@ -190,6 +191,65 @@
     "states": {
       "ACTIVE": "Active",
       "LOCKED": "Locked"
+    }
+  },
+  "accountKeys": {
+    "meta": {
+      "title": "API keys"
+    },
+    "title": "API keys",
+    "description": "The keys your products use to keep files with Kridoc. A key is shown once, when you create it.",
+    "back": "Your account",
+    "empty": "No keys yet",
+    "emptyHint": "Create a key to let a product keep its files with Kridoc.",
+    "noClient": "Your account has no storage space set up yet, so it cannot hold keys.",
+    "table": {
+      "caption": "Your API keys",
+      "name": "Name",
+      "key": "Key",
+      "scopes": "Rights",
+      "lastUsed": "Last used",
+      "expires": "Expires",
+      "status": "State",
+      "never": "Never",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "rotated": "Replaced"
+    },
+    "scopes": {
+      "put": "Write",
+      "get": "Read",
+      "delete": "Delete",
+      "sign": "Share links"
+    },
+    "form": {
+      "title": "Create a key",
+      "name": "Name",
+      "nameHint": "What the key is for, for example the product.",
+      "expires": "Lasts (days)",
+      "scopes": "Rights",
+      "create": "Create the key"
+    },
+    "created": {
+      "title": "Copy your key now",
+      "hint": "It is shown only once. Keep it in your product's secret store.",
+      "done": "I have copied it"
+    },
+    "revoke": "Revoke",
+    "revokeConfirm": "Confirm",
+    "failed": "Something went wrong. Try again.",
+    "errors": {
+      "API_KEY_NOT_FOUND": "This key does not exist.",
+      "API_KEY_LIMIT": "You have reached the number of keys allowed. Revoke one first.",
+      "ACCOUNT_KEYS_NO_CLIENT": "Your account has no storage space set up yet.",
+      "API_KEY_NAME": "Give the key a name of 1 to 80 characters.",
+      "API_KEY_EXPIRY": "Choose a shorter life for this key.",
+      "API_KEY_SCOPE_UNKNOWN": "Choose at least one right.",
+      "API_KEY_SCOPE": "Choose at least one right."
     }
   }
 }

@@ -18,6 +18,8 @@ export interface ClientRequest {
   product: StorageProduct;
   tenantId: string;
   scopes: readonly StorageScope[];
+  /** The account that owns the client (its keys are listed there); none for a client issued by the CLI. */
+  accountId?: string;
 }
 
 export interface StorageClients {
@@ -73,6 +75,7 @@ export function createStorageClients(deps: StorageClientsDeps): StorageClients {
       const token = deps.tokens.newToken();
       const client = await deps.store.add({
         ...accepted,
+        accountId: request.accountId ?? null,
         tokenHash: deps.tokens.hashOf(token),
         createdAt: deps.clock.now(),
       });
