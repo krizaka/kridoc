@@ -9,7 +9,7 @@ test.describe("the client space", () => {
     await signIn(page, MEMBER);
     await page.waitForURL("**/en/account");
     await expect(page.getByRole("heading", { level: 1, name: en.account.title })).toBeVisible();
-    await expect(page.getByText(MEMBER.email)).toBeVisible();
+    await expect(page.getByRole("heading", { name: MEMBER.email })).toBeVisible();
     await page.goto("/en/documents");
     await expect(page.getByText(en.account.documents.empty)).toBeVisible();
 
