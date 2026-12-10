@@ -154,8 +154,6 @@
       "title": "Votre compte"
     },
     "title": "Votre compte",
-    "signOut": "Se déconnecter",
-    "adminLink": "Administration",
     "documents": {
       "title": "Vos documents",
       "empty": "Aucun document pour l'instant",
@@ -167,9 +165,22 @@
         "size": "Taille",
         "added": "Ajouté le",
         "kilobytes": "Ko"
+      },
+      "meta": {
+        "title": "Vos documents"
       }
     },
-    "keysLink": "Clés d'API"
+    "settings": {
+      "profileTitle": "Profil",
+      "profileDescription": "La personne connectée.",
+      "verified": "Adresse vérifiée",
+      "unverified": "Adresse non vérifiée",
+      "language": "Langue",
+      "languageDescription": "La langue des pages.",
+      "title": "Réglages du compte",
+      "description": "Votre profil et la langue des pages.",
+      "navigation": "Sections des réglages"
+    }
   },
   "usersAdmin": {
     "meta": {
@@ -177,7 +188,6 @@
     },
     "title": "Utilisateurs",
     "description": "Chaque compte, son rôle et son état. Les comptes sont créés par un administrateur.",
-    "storageLink": "Réglages du stockage",
     "caption": "Utilisateurs de Kridoc",
     "email": "Adresse e-mail",
     "role": "Rôle",
@@ -199,7 +209,6 @@
     },
     "title": "Clés d'API",
     "description": "Les clés que vos produits utilisent pour conserver leurs fichiers chez Kridoc. Une clé n'est affichée qu'une fois, à sa création.",
-    "back": "Votre compte",
     "empty": "Aucune clé pour l'instant",
     "emptyHint": "Créez une clé pour qu'un produit conserve ses fichiers chez Kridoc.",
     "noClient": "Votre compte n'a pas encore d'espace de stockage : il ne peut pas détenir de clés.",
@@ -251,5 +260,22 @@
       "API_KEY_SCOPE_UNKNOWN": "Choisissez au moins un droit.",
       "API_KEY_SCOPE": "Choisissez au moins un droit."
     }
+  },
+  "shell": {
+    "brand": "Kridoc",
+    "navigation": "Navigation Kridoc",
+    "skip": "Aller au contenu",
+    "closeMenu": "Fermer le menu",
+    "openMenu": "Ouvrir le menu",
+    "collapse": "Réduire",
+    "expand": "Déplier",
+    "accountMenu": "Compte",
+    "signOut": "Se déconnecter",
+    "documents": "Documents",
+    "account": "Réglages du compte",
+    "keys": "Clés d'API",
+    "admin": "Administration",
+    "users": "Utilisateurs",
+    "storage": "Réglages du stockage"
   }
 }

@@ -1,10 +1,10 @@
-import { PageHeader } from "@krizaka/ui/page-header";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { accountKeysOf } from "@/app/account-keys-edge";
 import { accountOfPage } from "@/app/account-pages-edge";
 import { AccountKeys } from "@/components/AccountKeys";
+import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
+import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { SETTINGS } from "@/lib/env";
 import { asLocale, getDictionary } from "@/lib/i18n";
 
@@ -19,20 +19,26 @@ export async function generateMetadata(props: Readonly<{ params: Promise<{ local
 export default async function AccountKeysPage({ params }: Readonly<{ params: Promise<{ locale: string }> }>) {
   const locale = asLocale((await params).locale);
   const account = await accountOfPage(locale, `/${locale}/account/keys`);
-  const t = getDictionary(locale).accountKeys;
+  const dictionary = getDictionary(locale);
+  const t = dictionary.accountKeys;
   const keys = await accountKeysOf().list(account.id);
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-10">
-      <PageHeader
-        title={t.title}
-        description={t.description}
-        actions={
-          <Link href={`/${locale}/account`} className="text-sm font-medium text-fg-accent hover:underline">
-            {t.back}
-          </Link>
-        }
-      />
-      <AccountKeys locale={locale} keys={keys} labels={t} defaultExpiryDays={SETTINGS.storageKeys.defaultExpiryDays} />
-    </main>
+    <SignedInShell
+      locale={locale}
+      account={{ email: account.email, isAdmin: account.role === ACCOUNT_ROLE.admin }}
+      current={SHELL_PAGE.keys}
+      title={t.title}
+      labels={dictionary.shell}
+    >
+      <div className="mx-auto flex max-w-4xl flex-col gap-4 p-6">
+        <p className="text-sm text-fg-muted">{t.description}</p>
+        <AccountKeys
+          locale={locale}
+          keys={keys}
+          labels={t}
+          defaultExpiryDays={SETTINGS.storageKeys.defaultExpiryDays}
+        />
+      </div>
+    </SignedInShell>
   );
 }

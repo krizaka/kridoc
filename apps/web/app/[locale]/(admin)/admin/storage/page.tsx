@@ -1,11 +1,11 @@
 import { ActivityFeed } from "@krizaka/ui/activity-feed";
-import { PageHeader } from "@krizaka/ui/page-header";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { storageAdminRuntime } from "@/app/storage-admin-edge";
 import { systemClock } from "@/app/system-clock";
+import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
 import { StorageSettingsForm } from "@/components/StorageSettingsForm";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
@@ -80,24 +80,33 @@ export default async function StorageAdminPage({ params }: Readonly<{ params: Pr
   if (readEnv().AUTH_ENABLED !== "on") notFound();
   const runtime = storageAdminRuntime();
   const actor = await administratorOf(runtime, locale);
-  const t = getDictionary(locale).storageAdmin;
+  const dictionary = getDictionary(locale);
+  const t = dictionary.storageAdmin;
   const [settings, recent] = await Promise.all([runtime.admin.current(actor), runtime.admin.recent(actor)]);
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-10">
-      <PageHeader title={t.title} description={t.description} />
-      <StorageSettingsForm locale={locale} {...formPropsOf(t, settings)} />
-      <section aria-labelledby="storage-audit" className="flex flex-col gap-3">
-        <h2 id="storage-audit" className="text-lg font-semibold text-fg">
-          {t.auditTitle}
-        </h2>
-        <ActivityFeed
-          aria-label={t.auditTitle}
-          locale={locale}
-          now={systemClock.now()}
-          events={recent.map((entry) => storageAuditEventOf(entry, t.actions))}
-          empty={t.auditEmpty}
-        />
-      </section>
-    </main>
+    <SignedInShell
+      locale={locale}
+      account={{ email: actor.label, isAdmin: true }}
+      current={SHELL_PAGE.storage}
+      title={t.title}
+      labels={dictionary.shell}
+    >
+      <div className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
+        <p className="text-sm text-fg-muted">{t.description}</p>
+        <StorageSettingsForm locale={locale} {...formPropsOf(t, settings)} />
+        <section aria-labelledby="storage-audit" className="flex flex-col gap-3">
+          <h2 id="storage-audit" className="text-lg font-semibold text-fg">
+            {t.auditTitle}
+          </h2>
+          <ActivityFeed
+            aria-label={t.auditTitle}
+            locale={locale}
+            now={systemClock.now()}
+            events={recent.map((entry) => storageAuditEventOf(entry, t.actions))}
+            empty={t.auditEmpty}
+          />
+        </section>
+      </div>
+    </SignedInShell>
   );
 }

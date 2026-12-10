@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AccountProviders } from "@/components/AccountProviders";
 import { SignInForm } from "@/components/SignInForm";
 import { readEnv } from "@/lib/env";
 import { asLocale, getDictionary } from "@/lib/i18n";
@@ -47,7 +48,9 @@ export default async function SignInPage({
         )
       }
     >
-      <SignInForm labels={t} locale={locale} next={returnTo} />
+      <AccountProviders>
+        <SignInForm labels={t} locale={locale} next={returnTo} />
+      </AccountProviders>
     </AuthLayout>
   );
 }

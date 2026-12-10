@@ -1,8 +1,7 @@
-import { PageHeader } from "@krizaka/ui/page-header";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { accountDirectory, administratorOfPage } from "@/app/account-pages-edge";
+import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
 import { UsersTable } from "@/components/UsersTable";
 import { asLocale, getDictionary } from "@/lib/i18n";
 
@@ -16,21 +15,21 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** The administrator's users screen: every account, its role and status. Not found for anyone else; accounts are made with `pnpm auth:create-admin`. */
 export default async function UsersAdminPage({ params }: Readonly<{ params: Promise<{ locale: string }> }>) {
   const locale = asLocale((await params).locale);
-  await administratorOfPage(locale, `/${locale}/admin/users`);
-  const t = getDictionary(locale).usersAdmin;
+  const account = await administratorOfPage(locale, `/${locale}/admin/users`);
+  const t = getDictionary(locale);
   const users = await accountDirectory().list();
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-10">
-      <PageHeader
-        title={t.title}
-        description={t.description}
-        actions={
-          <Link href={`/${locale}/admin/storage`} className="text-sm font-medium text-fg-accent hover:underline">
-            {t.storageLink}
-          </Link>
-        }
-      />
-      <UsersTable users={users} labels={t} />
-    </main>
+    <SignedInShell
+      locale={locale}
+      account={{ email: account.email, isAdmin: true }}
+      current={SHELL_PAGE.users}
+      title={t.usersAdmin.title}
+      labels={t.shell}
+    >
+      <div className="mx-auto flex max-w-4xl flex-col gap-4 p-6">
+        <p className="text-sm text-fg-muted">{t.usersAdmin.description}</p>
+        <UsersTable users={users} labels={t.usersAdmin} />
+      </div>
+    </SignedInShell>
   );
 }
