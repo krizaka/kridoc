@@ -10,9 +10,11 @@ test.describe("the client space", () => {
     await page.waitForURL("**/en/account");
     await expect(page.getByRole("heading", { level: 1, name: en.account.title })).toBeVisible();
     await expect(page.getByText(MEMBER.email)).toBeVisible();
+    await page.goto("/en/documents");
     await expect(page.getByText(en.account.documents.empty)).toBeVisible();
 
-    await page.getByRole("button", { name: en.account.signOut }).click();
+    await page.getByRole("button", { name: en.shell.accountMenu }).click();
+    await page.getByRole("menuitem", { name: en.shell.signOut }).click();
     await page.waitForURL("**/en/sign-in");
     // The session is gone: the space sends back to the sign-in.
     await page.goto("/en/account");
@@ -29,6 +31,7 @@ test.describe("the client space", () => {
     await signIn(page, MEMBER, "fr");
     await page.waitForURL("**/fr/account");
     await expect(page.getByRole("heading", { level: 1, name: fr.account.title })).toBeVisible();
+    await page.goto("/fr/documents");
     await expect(page.getByText(fr.account.documents.empty)).toBeVisible();
   });
 
@@ -42,7 +45,7 @@ test.describe("the admin", () => {
   test("an administrator signs in and lists the users with their roles", async ({ page }) => {
     await signIn(page, ADMIN);
     await page.waitForURL("**/en/account");
-    await page.getByRole("link", { name: en.account.adminLink }).click();
+    await page.getByRole("link", { name: en.shell.users }).click();
     await page.waitForURL("**/en/admin/users");
     await expect(page.getByRole("heading", { level: 1, name: en.usersAdmin.title })).toBeVisible();
     const table = page.getByRole("table", { name: en.usersAdmin.caption });
@@ -50,7 +53,7 @@ test.describe("the admin", () => {
     await expect(table.getByText(MEMBER.email)).toBeVisible();
     await expect(table.getByText(en.usersAdmin.roles.ADMIN, { exact: true })).toBeVisible();
     await expect(table.getByText(en.usersAdmin.roles.USER, { exact: true })).toBeVisible();
-    await page.getByRole("link", { name: en.usersAdmin.storageLink }).click();
+    await page.getByRole("link", { name: en.shell.storage }).click();
     await page.waitForURL("**/en/admin/storage");
   });
 
@@ -59,6 +62,6 @@ test.describe("the admin", () => {
     await page.waitForURL("**/en/account");
     expect((await page.goto("/en/admin/users"))?.status()).toBe(404);
     await page.goto("/en/account");
-    await expect(page.getByRole("link", { name: en.account.adminLink })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: en.shell.users })).toHaveCount(0);
   });
 });

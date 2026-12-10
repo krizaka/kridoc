@@ -154,8 +154,6 @@
       "title": "Your account"
     },
     "title": "Your account",
-    "signOut": "Sign out",
-    "adminLink": "Administration",
     "documents": {
       "title": "Your documents",
       "empty": "No documents yet",
@@ -167,9 +165,22 @@
         "size": "Size",
         "added": "Added",
         "kilobytes": "KB"
+      },
+      "meta": {
+        "title": "Your documents"
       }
     },
-    "keysLink": "API keys"
+    "settings": {
+      "profileTitle": "Profile",
+      "profileDescription": "Who is signed in.",
+      "verified": "Address verified",
+      "unverified": "Address not verified",
+      "language": "Language",
+      "languageDescription": "The language of the pages.",
+      "title": "Account settings",
+      "description": "Your profile and the language of the pages.",
+      "navigation": "Settings sections"
+    }
   },
   "usersAdmin": {
     "meta": {
@@ -177,7 +188,6 @@
     },
     "title": "Users",
     "description": "Every account, its role and its status. Accounts are created by an administrator.",
-    "storageLink": "Storage settings",
     "caption": "Kridoc users",
     "email": "Email address",
     "role": "Role",
@@ -199,7 +209,6 @@
     },
     "title": "API keys",
     "description": "The keys your products use to keep files with Kridoc. A key is shown once, when you create it.",
-    "back": "Your account",
     "empty": "No keys yet",
     "emptyHint": "Create a key to let a product keep its files with Kridoc.",
     "noClient": "Your account has no storage space set up yet, so it cannot hold keys.",
@@ -251,5 +260,22 @@
       "API_KEY_SCOPE_UNKNOWN": "Choose at least one right.",
       "API_KEY_SCOPE": "Choose at least one right."
     }
+  },
+  "shell": {
+    "brand": "Kridoc",
+    "navigation": "Kridoc navigation",
+    "skip": "Skip to content",
+    "closeMenu": "Close the menu",
+    "openMenu": "Open the menu",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "accountMenu": "Account",
+    "signOut": "Sign out",
+    "documents": "Documents",
+    "account": "Account settings",
+    "keys": "API keys",
+    "admin": "Administration",
+    "users": "Users",
+    "storage": "Storage settings"
   }
 }
