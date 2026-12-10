@@ -43,6 +43,12 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   `storageApi.errors`), limits `SETTINGS.storageApi`. Same switch as the documents (`MEDIA_STORAGE_ENABLED`, off: every route 404). The
   contract with Verikora is `docs/architecture/kridoc-storage-api.v1.openapi.yaml` (Verikora generates its types from a copy) and
   `objectStoreContract`, run against the routes through `lib/storage/kridoc-api-store.ts`.
+- **An API key belongs to an account** (krizaka-internal#6295): `api_keys.owner_id` is the id of the account that issued the key, and
+  `storage_client.account_id` links the account to the tenant its keys open (`infra/migrations/2026-12-10-api-keys-account-owner.sql` attaches the
+  existing clients and keys to the oldest administrator). The account lists, creates (shown once) and revokes its keys on `/{locale}/account/keys`
+  (`components/AccountKeys.tsx`, route `/api/account/keys`, words under `accountKeys`); `lib/storage/account-keys.ts` only calls
+  `@krizaka/api-keys` with the account as owner, so another account's key is never listed or revoked. An account with no active storage client
+  cannot issue (`ACCOUNT_KEYS_NO_CLIENT`); an account with several clients opens its newest one. Limits: `SETTINGS.storageKeys`. Journey: `e2e/account-keys.journey.mts`.
 - **Storage API v1.1** (krizaka-internal#4041, OpenAPI `1.1.0`): `Repr-Digest` both ways (`lib/storage/object-digest.ts`), create-only with `If-None-Match: *`
   (200 + `Idempotent-Replayed`, or 412; atomic per tenant inside one instance through `lib/storage/tenant-write-lock.ts`), `DELETE` answers a deletion
   record (also an audit line). List pages with `after` + `limit` and answers `{ objects, next, truncated }`; `GET /ping` and `GET /usage`; the quota

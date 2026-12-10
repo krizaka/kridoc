@@ -168,7 +168,8 @@
         "added": "Ajouté le",
         "kilobytes": "Ko"
       }
-    }
+    },
+    "keysLink": "Clés d'API"
   },
   "usersAdmin": {
     "meta": {
@@ -190,6 +191,65 @@
     "states": {
       "ACTIVE": "Actif",
       "LOCKED": "Verrouillé"
+    }
+  },
+  "accountKeys": {
+    "meta": {
+      "title": "Clés d'API"
+    },
+    "title": "Clés d'API",
+    "description": "Les clés que vos produits utilisent pour conserver leurs fichiers chez Kridoc. Une clé n'est affichée qu'une fois, à sa création.",
+    "back": "Votre compte",
+    "empty": "Aucune clé pour l'instant",
+    "emptyHint": "Créez une clé pour qu'un produit conserve ses fichiers chez Kridoc.",
+    "noClient": "Votre compte n'a pas encore d'espace de stockage : il ne peut pas détenir de clés.",
+    "table": {
+      "caption": "Vos clés d'API",
+      "name": "Nom",
+      "key": "Clé",
+      "scopes": "Droits",
+      "lastUsed": "Dernier usage",
+      "expires": "Expire",
+      "status": "État",
+      "never": "Jamais",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "active": "Active",
+      "expired": "Expirée",
+      "revoked": "Révoquée",
+      "rotated": "Remplacée"
+    },
+    "scopes": {
+      "put": "Écrire",
+      "get": "Lire",
+      "delete": "Supprimer",
+      "sign": "Partager par lien"
+    },
+    "form": {
+      "title": "Créer une clé",
+      "name": "Nom",
+      "nameHint": "À quoi sert la clé, par exemple le produit.",
+      "expires": "Durée (jours)",
+      "scopes": "Droits",
+      "create": "Créer la clé"
+    },
+    "created": {
+      "title": "Copiez votre clé maintenant",
+      "hint": "Elle n'est affichée qu'une seule fois. Gardez-la dans le coffre de secrets de votre produit.",
+      "done": "Je l'ai copiée"
+    },
+    "revoke": "Révoquer",
+    "revokeConfirm": "Confirmer",
+    "failed": "Une erreur est survenue. Réessayez.",
+    "errors": {
+      "API_KEY_NOT_FOUND": "Cette clé n'existe pas.",
+      "API_KEY_LIMIT": "Vous avez atteint le nombre de clés autorisé. Révoquez-en une d'abord.",
+      "ACCOUNT_KEYS_NO_CLIENT": "Votre compte n'a pas encore d'espace de stockage.",
+      "API_KEY_NAME": "Donnez à la clé un nom de 1 à 80 caractères.",
+      "API_KEY_EXPIRY": "Choisissez une durée plus courte pour cette clé.",
+      "API_KEY_SCOPE_UNKNOWN": "Choisissez au moins un droit.",
+      "API_KEY_SCOPE": "Choisissez au moins un droit."
     }
   }
 }

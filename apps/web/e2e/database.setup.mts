@@ -33,5 +33,11 @@ export default async function setup(): Promise<void> {
       await hashPassword(who.password),
       role,
     ]);
+  // The administrator's storage space (a product's client owned by the account): the keys of `/account/keys` open its tenant.
+  await db.query(
+    `INSERT INTO storage_client (product, tenant_id, token_hash, scopes, created_at, account_id)
+     SELECT 'verikora', 'verikora-e2e', repeat('c', 64), ARRAY['put', 'get'], now(), id FROM account WHERE email = $1`,
+    [ADMIN.email],
+  );
   await db.end();
 }

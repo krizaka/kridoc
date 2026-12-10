@@ -28,7 +28,7 @@ export interface StorageApiKeysDeps {
 }
 
 export interface StorageApiKeys {
-  /** Issue, rotate, revoke and list: a key's owner is the id of its storage client. */
+  /** Issue, rotate, revoke and list: a key's owner is the id of the account that issued it. */
   keys: ApiKeys;
   /**
    * The client of a bearer token: a `kdk_<env>_…` key (checked for the scope, its expiry and its grace) or a `kst1.` token.
@@ -46,7 +46,7 @@ const rulesOf = (rules: StorageKeyRules): ApiKeyRules => ({
   lastUsedEveryMinutes: rules.lastUsedEveryMinutes,
 });
 
-/** The products' keys on @krizaka/api-keys, owned by a storage client; the old tokens still open the API until they are reissued. */
+/** The products' keys on @krizaka/api-keys, owned by an account (its storage client is found by the account); the old tokens still open the API until they are reissued. */
 export function createStorageApiKeys(deps: StorageApiKeysDeps): StorageApiKeys {
   if (!ENV.test(deps.rules.env)) throw new Error("storage key environment: 2 to 8 lowercase letters");
   const keys = createApiKeys({ store: deps.store, rules: rulesOf(deps.rules), clock: deps.clock });
@@ -56,7 +56,7 @@ export function createStorageApiKeys(deps: StorageApiKeysDeps): StorageApiKeys {
     async authenticate(token, scope) {
       if (!token?.startsWith(prefix)) return deps.legacy.authenticate(token);
       const result = await keys.authenticate(`Bearer ${token}`, scope);
-      const client = result.ok ? await deps.clients.findActive(result.key.ownerId) : null;
+      const client = result.ok ? await deps.clients.findActiveByAccount(result.key.ownerId) : null;
       if (!client) throw new StorageApiError(STORAGE_API_ERROR.unauthenticated);
       return client;
     },

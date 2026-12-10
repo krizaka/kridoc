@@ -23,6 +23,14 @@ export const SETTINGS = {
     listMax: 1000,
     rateLimit: { perSubject: 600, windowSeconds: 60 },
   },
+  /** The API keys an account issues on `/account/keys`: the longest a key lives, the grace of a rotation, how often « last use » is written, the live keys one account may hold. */
+  storageKeys: {
+    maxExpiryDays: 365,
+    rotationGraceHours: 168,
+    lastUsedEveryMinutes: 5,
+    maxActive: 20,
+    defaultExpiryDays: 90,
+  },
   /** The bounds of one retention sweep run: what it may touch at most (the rest is for the next run). */
   retentionSweep: { expired: 200, owners: 50, objectsPerOwner: 1000 },
 } as const;
