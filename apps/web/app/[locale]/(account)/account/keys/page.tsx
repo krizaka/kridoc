@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { accountKeysOf } from "@/app/account-keys-edge";
 import { accountOfPage } from "@/app/account-pages-edge";
-import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
 import { AccountKeys } from "@/components/AccountKeys";
+import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { SETTINGS } from "@/lib/env";
 import { asLocale, getDictionary } from "@/lib/i18n";
