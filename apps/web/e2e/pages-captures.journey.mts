@@ -13,10 +13,12 @@ const SIZES = [
 ] as const;
 
 /** The pages a visitor and an administrator land on, each captured in both themes on desktop and phone (set PAGES_CAPTURES_DIR). */
+// The journey exists only when a folder is named: a plain `test:e2e` run has nothing to capture.
+const dir = CAPTURES;
 test.describe("the pages on the current @krizaka/ui", () => {
+  if (!dir) return;
   test("sign-in, documents and the administration pages render in both themes", async ({ page }) => {
-    if (!CAPTURES) return;
-    mkdirSync(CAPTURES, { recursive: true });
+    mkdirSync(dir, { recursive: true });
     const capture = async (name: string, path: string) => {
       for (const [size, viewport] of SIZES)
         for (const theme of THEMES) {
@@ -25,7 +27,7 @@ test.describe("the pages on the current @krizaka/ui", () => {
           await page.goto(path);
           if (theme === "light") await expect(page.locator("html")).toHaveClass(/light/);
           else await expect(page.locator("html")).not.toHaveClass(/light/);
-          await page.screenshot({ path: `${CAPTURES}/${name}-${size}-${theme}.png`, fullPage: true });
+          await page.screenshot({ path: `${dir}/${name}-${size}-${theme}.png`, fullPage: true });
         }
     };
     await capture("sign-in", "/en/sign-in");
