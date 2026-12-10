@@ -161,6 +161,12 @@ describe("production environment of the documents feature (krizaka-internal#3719
       "MEDIA_S3_SECRET_ACCESS_KEY is not set (the documents feature is on)",
     ]);
   });
+  it("starts with the documents on the AWS bucket of Montréal (krizaka-internal#4039, #4197)", () => {
+    const montreal = { MEDIA_S3_ENDPOINT: "https://s3.ca-central-1.amazonaws.com", MEDIA_S3_REGION: "ca-central-1" };
+    expect(
+      productionProblems(production({ ...ACCOUNTS_ON, ...TORONTO, ...montreal, MEDIA_STORAGE_ENABLED: "on" })),
+    ).toEqual([]);
+  });
   it("starts with the documents on a Toronto bucket", () => {
     expect(productionProblems(production({ ...ACCOUNTS_ON, ...TORONTO, MEDIA_STORAGE_ENABLED: "on" }))).toEqual([]);
   });
