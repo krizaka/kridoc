@@ -19,6 +19,17 @@ export const documentIdOfKey = (key: string): string | null => {
   return isDocumentId(id) ? id : null;
 };
 
+/** The ids of the document keys in a listing, in order, at most `limit`; a key that is not a document's is skipped. */
+export const documentIdsOfKeys = (keys: Iterable<string>, limit: number): string[] => {
+  const ids: string[] = [];
+  for (const key of keys) {
+    if (ids.length >= limit) break;
+    const id = documentIdOfKey(key);
+    if (id !== null) ids.push(id);
+  }
+  return ids;
+};
+
 /** The prefix under which a store lists its documents. */
 export const DOCUMENT_KEY_PREFIX = DOCUMENT_PREFIX;
 

@@ -1,6 +1,6 @@
 import { subHours } from "@krizaka/time";
 
-import { DOCUMENT_KEY_PREFIX, documentAuditOf, documentIdOfKey, documentKeyOf } from "./document-address";
+import { DOCUMENT_KEY_PREFIX, documentAuditOf, documentIdsOfKeys, documentKeyOf } from "./document-address";
 import type { OwnerObjects } from "./document-port";
 import type { RetentionStore, SweepCursor } from "./retention-port";
 import { unlessShredded } from "./shredded-reads";
@@ -58,13 +58,13 @@ async function removeExpired(deps: SweepDeps, cutoff: Date): Promise<number> {
   return expired.length;
 }
 
-/** The ids of the document objects an owner's store holds (a key that is not `documents/<uuid>` is not ours to judge), or none for a shredded owner. */
+/** The ids of the document objects an owner's store holds (a key that is not a document address is not ours to judge), or none for a shredded owner. */
 async function objectIdsOf(deps: SweepDeps, ownerId: string): Promise<string[]> {
   const listed = await unlessShredded(() => deps.objects.of(ownerId).list(DOCUMENT_KEY_PREFIX), []);
-  return listed
-    .map((object) => documentIdOfKey(object.key))
-    .filter((id): id is string => id !== null)
-    .slice(0, deps.limits.objectsPerOwner);
+  return documentIdsOfKeys(
+    listed.map((object) => object.key),
+    deps.limits.objectsPerOwner,
+  );
 }
 
 /** An owner's objects that have no row: each is asked again right before it goes, so a document being uploaded (bytes first, row second) is spared. */
