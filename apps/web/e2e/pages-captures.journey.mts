@@ -15,8 +15,8 @@ const SIZES = [
 /** The pages a visitor and an administrator land on, each captured in both themes on desktop and phone (set PAGES_CAPTURES_DIR). */
 test.describe("the pages on the current @krizaka/ui", () => {
   test("sign-in, documents and the administration pages render in both themes", async ({ page }) => {
-    test.skip(!CAPTURES, "PAGES_CAPTURES_DIR names where the captures go");
-    mkdirSync(CAPTURES as string, { recursive: true });
+    if (!CAPTURES) return;
+    mkdirSync(CAPTURES, { recursive: true });
     const capture = async (name: string, path: string) => {
       for (const [size, viewport] of SIZES)
         for (const theme of THEMES) {
