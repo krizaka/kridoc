@@ -86,7 +86,8 @@ services:
         type: SECRET
       # Kridoc's own documents (krizaka-internal#3719): off until the founder turns them on. With MEDIA_STORAGE_ENABLED on, the boot
       # requires AUTH_ENABLED on, the s3 provider, MEDIA_DOCUMENTS_TENANT, MEDIA_VAULT_KEY and the bucket's settings with a Canadian region (Law 25,
-      # apps/web/lib/env.ts). Bucket and keys by the founder, in the secret store.
+      # apps/web/lib/env.ts). The bucket is the AWS one of Montréal (krizaka-internal#4197, ca-central-1), its name and keys in the secret store.
+      # Stays off until #4197 is applied, #3500 (restore proof) and #3720 (Law 25 record) are done (krizaka-internal#4039).
       - key: MEDIA_STORAGE_ENABLED
         scope: RUN_TIME
         value: "off"
@@ -102,10 +103,10 @@ services:
         type: SECRET
       - key: MEDIA_S3_ENDPOINT
         scope: RUN_TIME
-        value: https://tor1.digitaloceanspaces.com
+        value: https://s3.ca-central-1.amazonaws.com
       - key: MEDIA_S3_REGION
         scope: RUN_TIME
-        value: tor1
+        value: ca-central-1
       - key: MEDIA_S3_BUCKET
         scope: RUN_TIME
         type: SECRET
