@@ -19,7 +19,7 @@ test.describe("the account's API keys", () => {
   }) => {
     const t = en.accountKeys;
     await signedIn(page, ADMIN);
-    await page.getByRole("link", { name: en.account.keysLink }).click();
+    await page.getByRole("link", { name: en.shell.keys }).click();
     await page.waitForURL("**/en/account/keys");
     await expect(page.getByText(t.empty)).toBeVisible();
 
