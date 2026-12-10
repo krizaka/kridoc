@@ -4,16 +4,12 @@ import { expect, type Page, test } from "@playwright/test";
 
 import en from "../messages/en.json" with { type: "json" };
 import fr from "../messages/fr.json" with { type: "json" };
-import { ADMIN, MEMBER } from "./accounts.mts";
+import { ADMIN, MEMBER, signIn } from "./accounts.mts";
 
 const CAPTURES = process.env.KEYS_CAPTURES_DIR;
 
-async function signIn(page: Page, who: { email: string; password: string }, locale: "en" | "fr" = "en") {
-  const t = (locale === "en" ? en : fr).auth.signIn;
-  await page.goto(`/${locale}/sign-in`);
-  await page.getByLabel(t.email).fill(who.email);
-  await page.getByLabel(t.password).fill(who.password);
-  await page.getByRole("button", { name: t.submit }).click();
+async function signedIn(page: Page, who: { email: string; password: string }, locale: "en" | "fr" = "en") {
+  await signIn(page, who, locale);
   await page.waitForURL(`**/${locale}/account`);
 }
 
@@ -22,7 +18,7 @@ test.describe("the account's API keys", () => {
     page,
   }) => {
     const t = en.accountKeys;
-    await signIn(page, ADMIN);
+    await signedIn(page, ADMIN);
     await page.getByRole("link", { name: en.account.keysLink }).click();
     await page.waitForURL("**/en/account/keys");
     await expect(page.getByText(t.empty)).toBeVisible();
@@ -51,7 +47,7 @@ test.describe("the account's API keys", () => {
   test("an account without a storage space is refused with the catalogue's words, and sees no other account's keys", async ({
     page,
   }) => {
-    await signIn(page, MEMBER);
+    await signedIn(page, MEMBER);
     await page.goto("/en/account/keys");
     await expect(page.getByText(en.accountKeys.empty)).toBeVisible();
     await page.getByLabel(en.accountKeys.form.name).fill("mine");
@@ -61,7 +57,7 @@ test.describe("the account's API keys", () => {
   });
 
   test("the page speaks French, and is captured in both themes on desktop and phone", async ({ page }) => {
-    await signIn(page, ADMIN, "fr");
+    await signedIn(page, ADMIN, "fr");
     await page.goto("/fr/account/keys");
     await expect(page.getByRole("heading", { level: 1, name: fr.accountKeys.title })).toBeVisible();
     await expect(page.getByText(fr.accountKeys.table.caption)).toBeVisible();

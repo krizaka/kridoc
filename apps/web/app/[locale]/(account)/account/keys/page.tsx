@@ -10,9 +10,9 @@ import { asLocale, getDictionary } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const t = getDictionary(asLocale((await params).locale));
-  return { title: t.accountKeys.meta.title, robots: { index: false, follow: false } };
+export async function generateMetadata(props: Readonly<{ params: Promise<{ locale: string }> }>): Promise<Metadata> {
+  const { locale } = await props.params;
+  return { title: getDictionary(asLocale(locale)).accountKeys.meta.title, robots: { index: false } };
 }
 
 /** The signed-in account's API keys: listed with their rights and last use, created (shown once) and revoked. Only its own, never another's. */

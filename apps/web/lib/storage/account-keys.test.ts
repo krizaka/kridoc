@@ -1,32 +1,15 @@
-import { memoryApiKeyStore } from "@krizaka/api-keys";
 import { describe, expect, it } from "vitest";
 
 import { ACCOUNT_KEYS_ERROR, createAccountKeys } from "./account-keys";
 import { STORAGE_PRODUCT, STORAGE_SCOPE } from "./client-port";
-import { clientTokensOf } from "./client-tokens";
-import { memoryStorageClientStore } from "./memory-client-store";
-import { createStorageApiKeys } from "./storage-api-keys";
-import { createStorageClients } from "./storage-clients";
+import { storageKeysKit } from "./storage-keys-test-kit";
 
 const ME = "00000000-0000-4000-8000-0000000000a1";
 const OTHER = "00000000-0000-4000-8000-0000000000a2";
 
 async function setup() {
   const clock = { now: () => new Date("2026-12-10T12:00:00Z") };
-  const clients = memoryStorageClientStore();
-  const legacy = createStorageClients({
-    store: clients,
-    tokens: clientTokensOf(new Uint8Array(32).fill(7)),
-    clock,
-    audit: async () => {},
-  });
-  const api = createStorageApiKeys({
-    store: memoryApiKeyStore(),
-    clients,
-    legacy,
-    clock,
-    rules: { env: "test", maxExpiryDays: 365, rotationGraceHours: 168, lastUsedEveryMinutes: 5 },
-  });
+  const { clients, legacy, api } = storageKeysKit(clock);
   await legacy.issue({
     product: STORAGE_PRODUCT.verikora,
     tenantId: "verikora-test",

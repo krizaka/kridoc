@@ -1,16 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import en from "../messages/en.json" with { type: "json" };
 import fr from "../messages/fr.json" with { type: "json" };
-import { ADMIN, MEMBER } from "./accounts.mts";
-
-async function signIn(page: Page, who: { email: string; password: string }, locale: "en" | "fr" = "en") {
-  const t = (locale === "en" ? en : fr).auth.signIn;
-  await page.goto(`/${locale}/sign-in`);
-  await page.getByLabel(t.email).fill(who.email);
-  await page.getByLabel(t.password).fill(who.password);
-  await page.getByRole("button", { name: t.submit }).click();
-}
+import { ADMIN, MEMBER, signIn } from "./accounts.mts";
 
 test.describe("the client space", () => {
   test("a member signs in, sees their account and an empty documents list, then signs out", async ({ page }) => {
