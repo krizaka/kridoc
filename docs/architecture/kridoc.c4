@@ -49,6 +49,50 @@ model {
       }
     }
 
+    // The data model of docs/architecture/data-model.md (krizaka-internal#3903, approved 2026-12-11; slices of krizaka-internal#6455).
+    organisations = container 'Organisations and members' {
+      #planned
+      description 'Personal and team organisations that own the documents; members with a role as data (owner, admin, member, guest, auditor), guests and auditors always expire; groups.'
+      technology '@krizaka/auth roles, PostgreSQL'
+      metadata {
+        issue 'krizaka-internal#6569'
+      }
+    }
+
+    access = container 'Access policy' {
+      #planned
+      description 'The AccessPolicy port: view < contribute < edit < manage on spaces, folders and documents, inherited, restricted folders, break-glass; lists filtered in the query; a row-level fence by tenant and organisation under it.'
+      technology 'PostgreSQL'
+      metadata {
+        issue 'krizaka-internal#6575'
+      }
+    }
+
+    sharing = container 'External links' {
+      #planned
+      description 'A link is a principal on one node: expiry required, optional password, downloads on or off, drop links with their receipts, an optional identified recipient; checked against the current policy on every use (K2).'
+      metadata {
+        issue 'krizaka-internal#6579'
+      }
+    }
+
+    versions = container 'Versions and derivatives' {
+      #planned
+      description 'Immutable versions of a document and their processor outputs (preview, PDF/A, OCR, extracted text), with no rights of their own; only a clean version is served.'
+      metadata {
+        issue 'krizaka-internal#6571'
+      }
+    }
+
+    search = container 'Full-text search' {
+      #planned
+      description 'A text index of the versions, off by default per organisation (readable lexemes); every result passes the access policy.'
+      technology 'PostgreSQL full-text search'
+      metadata {
+        issue 'krizaka-internal#6583'
+      }
+    }
+
     storage = library 'Storage library' {
       #planned
       description 'The port every adapter implements: put, get, head, delete, list, signed link; the tenant vault seals each object.'
@@ -81,6 +125,14 @@ model {
   kridoc.api -> kridoc.catalog 'reads and writes the catalogue' { #planned }
   kridoc.api -> kridoc.storage 'puts and gets objects through' { #planned }
   kridoc.storage -> kridoc.bucket 'stores sealed objects' { #planned }
+
+  kridoc.site -> kridoc.access 'checks every read, list and write of a document' { #planned }
+  kridoc.access -> kridoc.organisations 'reads roles, terms and groups' { #planned }
+  kridoc.access -> kridoc.catalog 'reads grants and the folder tree in one query' { #planned }
+  kridoc.organisations -> kridoc.catalog 'keeps organisations and members' { #planned }
+  kridoc.sharing -> kridoc.access 'opens one node as a link principal' { #planned }
+  kridoc.search -> kridoc.access 'filters every result' { #planned }
+  kridoc.versions -> kridoc.storage 'seals versions and derivatives under the organisation key' { #planned }
 
   verikora -> kridoc.api 'keeps documents, with its tenant key, server to server' { #planned }
   folioviv -> kridoc.api 'keeps private business files, server to server' { #planned }
