@@ -17,7 +17,7 @@ const SIZES = [
 const dir = CAPTURES;
 test.describe("the pages on the current @krizaka/ui", () => {
   if (!dir) return;
-  test("sign-in, documents and the administration pages render in both themes", async ({ page }) => {
+  test("sign-in, account, documents and the administration pages render in both themes", async ({ page }) => {
     mkdirSync(dir, { recursive: true });
     const capture = async (name: string, path: string) => {
       for (const [size, viewport] of SIZES)
@@ -33,6 +33,7 @@ test.describe("the pages on the current @krizaka/ui", () => {
     await capture("sign-in", "/en/sign-in");
     await signIn(page, ADMIN);
     await page.waitForURL("**/en/account");
+    await capture("account", "/en/account");
     await capture("documents", "/en/documents");
     await capture("admin-users", "/en/admin/users");
     await capture("admin-storage", "/en/admin/storage");
