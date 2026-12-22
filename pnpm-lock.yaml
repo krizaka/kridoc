@@ -98,8 +98,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@krizaka/config':
-        specifier: ^0.25.0
-        version: 0.25.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
+        specifier: ^0.29.3
+        version: 0.29.3(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -776,6 +776,21 @@ packages:
 
   '@krizaka/config@0.25.0':
     resolution: {integrity: sha512-2TmRzvHqZ8KF43+TSKlMT/+YmZk4+Z0lk7mujVxqeG++XQQ2NiPZow1W4MZvL83u8Gafv/VBX8CDgFMehOTiFg==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      eslint: ^9 || ^10
+      eslint-config-next: '>=16'
+      prettier: ^3
+      typescript: ^5 || ^6
+    peerDependenciesMeta:
+      eslint-config-next:
+        optional: true
+      prettier:
+        optional: true
+
+  '@krizaka/config@0.29.3':
+    resolution: {integrity: sha512-Zd9D61QNAehMLysj7vOje+UfndC167ncgzY7y03fTPTYeqcQJYrECZcNgn6lUTIqj2PTP+aRpVetBTDRXzm4SQ==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -4384,6 +4399,11 @@ packages:
   yaml-ast-parser@0.0.43:
     resolution: {integrity: sha512-2PTINUwsRqSd+s8XxKaJWQlUuEMHJQyEuh2edBbW8KNJz0SJPwUSD2zRWqezFEdN7IzAgeuYHFUCF7o8zRdZ0A==}
 
+  yaml@2.8.3:
+    resolution: {integrity: sha512-AvbaCLOO2Otw/lW5bmh9d/WEdcDFdQp2Z2ZUH3pX9U2ihyUY0nvLv7J6TrWowklRGPYbB/IuIMfYgxaCPg5Bpg==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
@@ -4949,6 +4969,25 @@ snapshots:
       tinyglobby: 0.2.17
       typescript: 5.9.3
       typescript-eslint: 8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3)
+    optionalDependencies:
+      eslint-config-next: 16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3)
+      prettier: 3.9.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@krizaka/config@0.29.3(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)':
+    dependencies:
+      '@eslint/js': 10.0.1(eslint@10.13.0(jiti@2.7.0))
+      dependency-cruiser: 18.7.0
+      eslint: 10.13.0(jiti@2.7.0)
+      eslint-plugin-react-hooks: 7.1.1(eslint@10.13.0(jiti@2.7.0))
+      eslint-plugin-simple-import-sort: 14.0.0(eslint@10.13.0(jiti@2.7.0))
+      eslint-plugin-sonarjs: 4.2.2(eslint@10.13.0(jiti@2.7.0))
+      globals: 17.13.0
+      tinyglobby: 0.2.17
+      typescript: 5.9.3
+      typescript-eslint: 8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3)
+      yaml: 2.8.3
     optionalDependencies:
       eslint-config-next: 16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3)
       prettier: 3.9.10
@@ -8701,6 +8740,8 @@ snapshots:
   yallist@3.1.1: {}
 
   yaml-ast-parser@0.0.43: {}
+
+  yaml@2.8.3: {}
 
   yaml@2.9.1: {}
 
