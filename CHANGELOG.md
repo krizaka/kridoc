@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/krizaka/kridoc/compare/v0.16.0...v0.16.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** vite past CVE-2026-140097 (krizaka-internal[#6886](https://github.com/krizaka/kridoc/issues/6886)) ([#138](https://github.com/krizaka/kridoc/issues/138)) ([b331e5e](https://github.com/krizaka/kridoc/commit/b331e5ea19e694514ec789885694d06caa26828f))
+
 ## [0.16.0](https://github.com/krizaka/kridoc/compare/v0.15.3...v0.16.0) (2026-12-10)
 
 
