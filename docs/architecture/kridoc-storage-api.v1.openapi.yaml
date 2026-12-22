@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kridoc storage API for Krizaka's products
-  version: 1.1.0
+  version: 1.2.0
   summary: Objects of one product's tenant behind a bearer token, sealed under that tenant's key, data in Canada (krizaka-internal#3756).
   description: |
     The contract of `/api/storage/v1` (slice 5 of krizaka-internal#3719; design in `docs/design/storage-service.md`). **Built**: the
@@ -38,9 +38,13 @@ info:
     bytes exactly one wins and the other is `412`. TypeScript types of this document are generated
     (`apps/web/lib/storage/storage-api.generated.d.ts`) and a test fails when they drift.
 
+    **Scan (v1.2)**: every written object is held in a quarantine and scanned before it is sealed into the tenant's store; only a clean one is ever
+    readable or listed. An infected one is `422 STORAGE_OBJECT_INFECTED` (deleted); a scanner that cannot answer is `503 STORAGE_SCANNER_UNAVAILABLE`
+    with `Retry-After` (nothing is served for the key; retry the same write).
+
     **Refusals** are Problem Details (RFC 9457) with a stable `code`: `STORAGE_API_OFF` 404, `STORAGE_UNAUTHENTICATED` 401,
     `STORAGE_SCOPE_REFUSED` 403, `STORAGE_OBJECT_NOT_FOUND` 404, `STORAGE_KEY_REFUSED` 400, `STORAGE_OBJECT_TOO_BIG` 413,
-    `STORAGE_TYPE_REFUSED` 415, `STORAGE_LINK_REFUSED` 403, `STORAGE_DIGEST_MISMATCH` 400, `STORAGE_OBJECT_EXISTS` 412, `STORAGE_QUOTA_EXCEEDED` 403, `STORAGE_INVALID_INPUT` 400, `RATE_LIMITED` 429 (with `Retry-After`),
+    `STORAGE_TYPE_REFUSED` 415, `STORAGE_OBJECT_INFECTED` 422, `STORAGE_SCANNER_UNAVAILABLE` 503 (with `Retry-After`), `STORAGE_LINK_REFUSED` 403, `STORAGE_DIGEST_MISMATCH` 400, `STORAGE_OBJECT_EXISTS` 412, `STORAGE_QUOTA_EXCEEDED` 403, `STORAGE_INVALID_INPUT` 400, `RATE_LIMITED` 429 (with `Retry-After`),
     `INTERNAL` 500.
 servers:
   - url: https://www.kridoc.com
@@ -103,6 +107,8 @@ paths:
         "403": { $ref: "#/components/responses/Refusal" }
         "413": { $ref: "#/components/responses/Refusal" }
         "415": { $ref: "#/components/responses/Refusal" }
+        "422": { $ref: "#/components/responses/Refusal" }
+        "503": { $ref: "#/components/responses/Refusal" }
         "429": { $ref: "#/components/responses/Refusal" }
     get:
       operationId: getObject
@@ -331,6 +337,8 @@ components:
                   - STORAGE_KEY_REFUSED
                   - STORAGE_OBJECT_TOO_BIG
                   - STORAGE_TYPE_REFUSED
+                  - STORAGE_OBJECT_INFECTED
+                  - STORAGE_SCANNER_UNAVAILABLE
                   - STORAGE_LINK_REFUSED
                   - STORAGE_DIGEST_MISMATCH
                   - STORAGE_OBJECT_EXISTS

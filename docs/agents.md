@@ -70,6 +70,7 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   (rules unreadable or a store failing: the run stops, nothing more is deleted). Only Kridoc's own documents are swept: a product's tenant
   (`verikora-prod`) keeps its objects until the product deletes them. The journey is `pnpm test:e2e` (Playwright, `apps/web/e2e/`; needs `DATABASE_URL`
   on a throwaway server: it makes and drops its own database `kridoc_e2e`).
+- **Storage API scan** (krizaka-internal#7504): a product's `PUT` goes through the same quarantine and `screenQuarantined` before it is sealed into the tenant's store, inside the tenant's write lock; infected is `422 STORAGE_OBJECT_INFECTED`, a scanner that cannot answer is `503 STORAGE_SCANNER_UNAVAILABLE` (`Retry-After`, held in quarantine, nothing served). There is no bypass: with the API on, `MEDIA_SCAN_CLAMD_HOST` must be set. Production has `MEDIA_STORAGE_ENABLED` off (`.do/app.yaml`).
 - **Intake** (krizaka-internal#4196): an upload is never a document until it has passed, in order, the **quarantine** (a store of its own, `quarantineStoreOf`;
   `quarantine/<owner>/<id>`), the **size** (a HEAD: a refused file is not read), the real **type** by magic number, the **scan** (`MalwareScanner` of
   `@krizaka/storage`: clamd through `scanDaemon`, `lib/storage/document-scanner.ts`; no `MEDIA_SCAN_CLAMD_HOST` means a scanner that always errors, so nothing is

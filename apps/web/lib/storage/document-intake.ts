@@ -29,9 +29,11 @@ export interface ScreenedFile {
 /**
  * The intake's steps on a file already in quarantine: size from a HEAD (before any byte is read), type by magic number, then the scanner.
  * A refused file is deleted from the quarantine; a scanner that cannot answer keeps it there and the upload is not published.
+ * `declaredType`: a type the caller already judged (the storage API accepts the opaque `application/octet-stream` of a product's ciphertext,
+ * which sniffs as nothing); the scan still runs. Without it the bytes must sniff as an accepted type.
  * @throws DocumentError `FILE_TOO_BIG`, `FILE_TYPE_REFUSED`, `FILE_INFECTED` (deleted), `SCANNER_UNAVAILABLE` (kept), `DOCUMENT_NOT_FOUND`
  */
-export async function screenQuarantined(deps: IntakeDeps, key: string): Promise<ScreenedFile> {
+export async function screenQuarantined(deps: IntakeDeps, key: string, declaredType?: string): Promise<ScreenedFile> {
   const refuse = async (code: DocumentErrorCode): Promise<never> => {
     await deps.quarantine.delete(key);
     await deps.note(INTAKE_OUTCOME.refused, code);
@@ -43,7 +45,7 @@ export async function screenQuarantined(deps: IntakeDeps, key: string): Promise<
   if (info.size === 0 || info.size > rules.maxBytes) return refuse(DOCUMENT_ERROR.tooBig);
   const found = await deps.quarantine.get(key);
   if (!found) throw new DocumentError(DOCUMENT_ERROR.notFound);
-  const mediaType = sniffType(found.bytes);
+  const mediaType = declaredType ?? sniffType(found.bytes);
   if (mediaType === null || !rules.types.includes(mediaType)) return refuse(DOCUMENT_ERROR.badType);
   const verdict = await deps.scanner.scan({ key }, { timeoutMs: rules.scanTimeoutSeconds * 1000 });
   // One answer per verdict, checked exhaustive by the type: only « clean » publishes; an error keeps the file in quarantine.
