@@ -82,6 +82,8 @@
       "STORAGE_KEY_REFUSED": "Cette clé n'est pas acceptée.",
       "STORAGE_OBJECT_TOO_BIG": "Cet objet est vide ou trop gros.",
       "STORAGE_TYPE_REFUSED": "Ce type de contenu n'est pas accepté.",
+      "STORAGE_OBJECT_INFECTED": "Ce contenu a été jugé malveillant et refusé. Rien n'a été conservé.",
+      "STORAGE_SCANNER_UNAVAILABLE": "L'analyse antivirus n'a pas pu s'exécuter. Rien n'a été conservé : réessayez sous peu.",
       "STORAGE_LINK_REFUSED": "Ce lien n'est pas valide ou a expiré.",
       "STORAGE_DIGEST_MISMATCH": "Le contenu ne correspond pas à l'empreinte annoncée. Rien n'a été enregistré.",
       "STORAGE_OBJECT_EXISTS": "Un objet existe déjà sous cette clé avec un autre contenu.",

@@ -82,6 +82,8 @@
       "STORAGE_KEY_REFUSED": "This key is not accepted.",
       "STORAGE_OBJECT_TOO_BIG": "This object is empty or too large.",
       "STORAGE_TYPE_REFUSED": "This type of content is not accepted.",
+      "STORAGE_OBJECT_INFECTED": "This content was found to be malicious and was refused. Nothing was stored.",
+      "STORAGE_SCANNER_UNAVAILABLE": "The malware scan could not run. Nothing was stored: try again shortly.",
       "STORAGE_LINK_REFUSED": "This link is not valid or has expired.",
       "STORAGE_DIGEST_MISMATCH": "The content does not match its declared digest. Nothing was stored.",
       "STORAGE_OBJECT_EXISTS": "An object with this key already exists with other content.",

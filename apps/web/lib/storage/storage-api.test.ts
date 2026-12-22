@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { createLimiter, memoryLimitStore, RateLimited } from "@krizaka/rate-limit";
 import {
   memoryKeyService,
+  memoryMalwareScanner,
   memoryObjectStore,
   memoryTenantKeyStore,
   type ObjectStore,
@@ -41,6 +42,8 @@ describe("the storage API for products (krizaka-internal#3756)", () => {
   let clients: StorageClients;
   let api: StorageApi;
   let inner: ObjectStore;
+  let quarantine: ObjectStore;
+  let scannerOptions: Parameters<typeof memoryMalwareScanner>[1] = {};
   let audit: StorageAuditLine[];
   let rate = { perSubject: 1000, windowSeconds: 60 };
   const clock = { now: () => now };
@@ -65,6 +68,8 @@ describe("the storage API for products (krizaka-internal#3756)", () => {
     api = createStorageApi({
       clients,
       objectsOf: (tenantId) => tenantStore(inner, vault, tenantId),
+      quarantine,
+      scanner: memoryMalwareScanner(quarantine, scannerOptions),
       limiter: createLimiter({ store: memoryLimitStore(), clock, limits: { [STORAGE_API_ACTION]: rate } }),
       links: signedLinksOf(randomBytes(32)),
       clock,
@@ -78,6 +83,8 @@ describe("the storage API for products (krizaka-internal#3756)", () => {
     rules = DEFAULT_RULES;
     now = new Date("2026-11-15T12:00:00Z");
     inner = memoryObjectStore();
+    quarantine = memoryObjectStore();
+    scannerOptions = {};
     audit = [];
     rate = { perSubject: 1000, windowSeconds: 60 };
     build();
@@ -124,6 +131,40 @@ describe("the storage API for products (krizaka-internal#3756)", () => {
       await expect(
         clients.issue({ product: "verikora", tenantId: "verikora-prod", scopes: ["admin" as "get"] }),
       ).rejects.toMatchObject({ code: STORAGE_API_ERROR.invalidInput });
+    });
+  });
+
+  describe("the scan before any read (krizaka-internal#7504)", () => {
+    it("an infected write is refused and kept out", async () => {
+      scannerOptions = { signatures: { Test: "EICAR" } };
+      build();
+      const client = await api.authenticate((await issue()).token);
+      const bad = new TextEncoder().encode("%PDF-1.7\nEICAR\n%%EOF\n");
+      await expect(api.put(client, "docs/bad.pdf", bad, "application/pdf")).rejects.toMatchObject({
+        code: STORAGE_API_ERROR.infected,
+      });
+      await expect(api.get(client, "docs/bad.pdf")).rejects.toMatchObject({ code: STORAGE_API_ERROR.notFound });
+      expect((await api.list(client, "")).objects).toEqual([]);
+      expect(await quarantine.list("")).toEqual([]);
+    });
+
+    it("a write is held when the scanner is down", async () => {
+      scannerOptions = { down: true };
+      build();
+      const client = await api.authenticate((await issue()).token);
+      await expect(api.put(client, "docs/a.pdf", PDF, "application/pdf")).rejects.toMatchObject({
+        code: STORAGE_API_ERROR.scannerUnavailable,
+      });
+      await expect(api.get(client, "docs/a.pdf")).rejects.toMatchObject({ code: STORAGE_API_ERROR.notFound });
+      expect((await api.list(client, "")).objects).toEqual([]);
+      expect((await quarantine.list("")).length).toBe(1);
+    });
+
+    it("a clean write leaves nothing in quarantine", async () => {
+      const client = await api.authenticate((await issue()).token);
+      const done = await api.put(client, "docs/a.pdf", PDF, "application/pdf");
+      expect(done.sha256).toBe(PDF_SHA256);
+      expect(await quarantine.list("")).toEqual([]);
     });
   });
 
@@ -256,7 +297,7 @@ describe("the storage API for products (krizaka-internal#3756)", () => {
         tenant: "verikora-prod",
         scopes: ["get"],
         keyExpiresAt: null,
-        api: "1.1.0",
+        api: "1.2.0",
       });
     });
 

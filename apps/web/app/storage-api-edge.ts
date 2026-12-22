@@ -10,7 +10,8 @@ import type { StorageClient } from "@/lib/storage/client-port";
 import { clientTokensOf } from "@/lib/storage/client-tokens";
 import { derivedSecretOf, SECRET_PURPOSE } from "@/lib/storage/derived-secrets";
 import { installationVaultOf } from "@/lib/storage/document-vault";
-import { objectStoreOf, platformFetch } from "@/lib/storage/object-store";
+import { documentScannerOf } from "@/lib/storage/document-scanner";
+import { objectStoreOf, platformFetch, quarantineStoreOf } from "@/lib/storage/object-store";
 import { signedLinksOf } from "@/lib/storage/signed-links";
 import { createStorageApi, type LinkQuery, STORAGE_API_ACTION, type StorageApi } from "@/lib/storage/storage-api";
 import { callLineOf } from "@/lib/storage/storage-audit";
@@ -71,12 +72,16 @@ export function storageApiRuntime(env: Env = readEnv()): StorageApiRuntime {
   const { query } = databaseOf(env);
   const rootKey = vaultRootKeyOf(env);
   const vault = installationVaultOf({ rootKey, keys: dbTenantKeyStore(query), clock: systemClock, audit: logKeyEvent });
-  const installation = objectStoreOf(storageConfigOf(env), { fetch: platformFetch, clock: systemClock });
+  const adapters = { fetch: platformFetch, clock: systemClock };
+  const installation = objectStoreOf(storageConfigOf(env), adapters);
+  const quarantine = quarantineStoreOf(storageConfigOf(env), adapters);
   const clients = storageClientsOf(env);
   const rules = storageRulesFor(env);
   const api = createStorageApi({
     clients,
     objectsOf: (tenantId) => tenantStore(installation, vault, tenantId),
+    quarantine,
+    scanner: documentScannerOf({ host: env.MEDIA_SCAN_CLAMD_HOST, port: env.MEDIA_SCAN_CLAMD_PORT }, quarantine),
     limiter,
     links: signedLinksOf(derivedSecretOf(parseVaultKey(rootKey), SECRET_PURPOSE.signedLink)),
     clock: systemClock,

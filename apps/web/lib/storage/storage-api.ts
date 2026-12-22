@@ -1,10 +1,19 @@
 import type { Clock } from "@krizaka/db";
 import type { Limiter } from "@krizaka/rate-limit";
-import { assertKey, type ObjectInfo, type ObjectStore, sniffType, type StoredObject } from "@krizaka/storage";
+import {
+  assertKey,
+  type MalwareScanner,
+  type ObjectInfo,
+  type ObjectStore,
+  sniffType,
+  type StoredObject,
+} from "@krizaka/storage";
 
 import { STORAGE_API_ERROR, StorageApiError } from "./api-errors";
 import { STORAGE_SCOPE, type StorageClient, type StorageScope } from "./client-port";
+import { DOCUMENT_ERROR, DocumentError } from "./errors";
 import { sha256Of } from "./object-digest";
+import { INTAKE_OUTCOME, type IntakeOutcome, quarantineKeyOf, screenQuarantined } from "./document-intake";
 import { unlessShredded } from "./shredded-reads";
 import type { LinkClaim, SignedLinks } from "./signed-links";
 import { AUDIT_ACTOR, keyHashOf, STORAGE_AUDIT, type StorageAudit, type StorageAuditAction } from "./storage-audit";
@@ -14,7 +23,7 @@ import { tenantWriteLock } from "./tenant-write-lock";
 
 /** The version of this contract (the OpenAPI document's `info.version`), told by `GET /ping`. */
 // @fixed: the contract's own version, bumped with docs/architecture/kridoc-storage-api.v1.openapi.yaml
-export const STORAGE_API_VERSION = "1.1.0";
+export const STORAGE_API_VERSION = "1.2.0";
 /** The limiter's action of every API call, counted per client (`perSubject`, the client's id). */
 export const STORAGE_API_ACTION = "storage.api";
 
@@ -28,6 +37,10 @@ export interface StorageApiDeps {
   clients: StorageClients;
   /** The sealed store of one tenant (`tenantStore` of @krizaka/storage over the installation's store). */
   objectsOf(tenantId: string): ObjectStore;
+  /** The installation's quarantine (`quarantineStoreOf`): a write waits there, plain, until the scanner has judged it. */
+  quarantine: ObjectStore;
+  /** Judges the bytes in `quarantine`; one that cannot answer holds the write (never a bypass). */
+  scanner: MalwareScanner;
   limiter: Pick<Limiter, "enforce">;
   links: SignedLinks;
   clock: Clock;
@@ -88,6 +101,8 @@ export interface StorageApi {
    * `options.sha256`: the digest the client declares; the bytes received are hashed and a mismatch writes nothing (`STORAGE_DIGEST_MISMATCH`).
    * `options.createOnly`: the key is never replaced: the same digest is a replay (`replayed`), another is `STORAGE_OBJECT_EXISTS`; the
    * check and the write are one turn of the tenant's write lock, so two concurrent writes cannot both win.
+   * Every write is scanned before it is sealed into the tenant's store: `STORAGE_OBJECT_INFECTED` (refused, deleted) or
+   * `STORAGE_SCANNER_UNAVAILABLE` (retryable: held in quarantine, nothing served for the key).
    * A write past the tenant's quota (bytes or objects) is refused before anything is stored: `STORAGE_QUOTA_EXCEEDED`.
    */
   put(
@@ -260,6 +275,29 @@ function linksOf(deps: StorageApiDeps, acts: ReturnType<typeof actsOf>): Pick<St
   };
 }
 
+/** The intake's judgement of a write waiting in quarantine, as the API's refusals. @throws StorageApiError `STORAGE_OBJECT_INFECTED`, `STORAGE_SCANNER_UNAVAILABLE` */
+async function scanned(
+  deps: StorageApiDeps,
+  acts: ReturnType<typeof actsOf>,
+  client: StorageClient,
+  key: string,
+  contentType: string,
+): Promise<Uint8Array> {
+  const note = async (outcome: IntakeOutcome, code: string) =>
+    acts.note(outcome === INTAKE_OUTCOME.held ? STORAGE_AUDIT.intakeHeld : STORAGE_AUDIT.intakeRefused, client, key, {
+      code,
+    });
+  try {
+    const intake = { quarantine: deps.quarantine, scanner: deps.scanner, rules: deps.rules, note };
+    return (await screenQuarantined(intake, quarantineKeyOf(client.tenantId, keyHashOf(key)), contentType)).bytes;
+  } catch (error) {
+    if (!(error instanceof DocumentError)) throw error;
+    if (error.code === DOCUMENT_ERROR.infected) throw refused(STORAGE_API_ERROR.infected);
+    if (error.code === DOCUMENT_ERROR.scannerUnavailable) throw refused(STORAGE_API_ERROR.scannerUnavailable);
+    throw error;
+  }
+}
+
 /** The write: type and size judged, digest checked, then create-only and the quota in one turn of the tenant's write lock. */
 function putOf(deps: StorageApiDeps, acts: ReturnType<typeof actsOf>): StorageApi["put"] {
   const { note, storeOf } = acts;
@@ -279,7 +317,11 @@ function putOf(deps: StorageApiDeps, acts: ReturnType<typeof actsOf>): StorageAp
         return { ...info, replayed: true };
       }
       await assertRoom(store, checked, bytes.byteLength, quota);
-      await store.put(checked, bytes, { contentType });
+      const pending = quarantineKeyOf(client.tenantId, keyHashOf(checked));
+      await deps.quarantine.put(pending, bytes, { contentType });
+      const clean = await scanned(deps, acts, client, checked, contentType);
+      await store.put(checked, clean, { contentType });
+      await deps.quarantine.delete(pending);
       await note(STORAGE_AUDIT.uploaded, client, checked, { size: bytes.byteLength });
       return { ...info, replayed: false };
     });

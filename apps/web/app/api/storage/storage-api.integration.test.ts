@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -68,12 +69,29 @@ const bearer = (token: string, init: RequestInit = {}): RequestInit => ({
 });
 const objectUrl = (key: string) => `${ORIGIN}/api/storage/v1/objects/${key}`;
 
+/** A clamd stand-in on a local port: it speaks INSTREAM, answers « FOUND » for the EICAR marker and « OK » otherwise. */
+function fakeClamd(): Promise<{ server: Server; port: number }> {
+  const server = createServer((socket) => {
+    const chunks: Buffer[] = [];
+    socket.on("data", (data) => {
+      chunks.push(data);
+      const all = Buffer.concat(chunks);
+      if (!all.subarray(-4).equals(Buffer.alloc(4))) return;
+      socket.end(all.includes("EICAR") ? "stream: Eicar-Test FOUND\0" : "stream: OK\0");
+    });
+  });
+  return new Promise((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve({ server, port: (server.address() as { port: number }).port })),
+  );
+}
+
 describe("the storage API for products through its routes (krizaka-internal#3756)", () => {
   const { poolOn, all } = integrationPools(url);
   let testDatabase: TestDatabase;
   let db: pg.Pool;
   let root: string;
   let tenants = 0;
+  let clamd: Server;
 
   const issue = async (tenantId: string, scopes: StorageScope[] = ALL) =>
     storageApiRuntime().clients.issue({ product: "verikora", tenantId, scopes });
@@ -88,6 +106,8 @@ describe("the storage API for products through its routes (krizaka-internal#3756
     });
     const target = new URL(url!);
     target.pathname = `/${testDatabase.name}`;
+    const scanner = await fakeClamd();
+    clamd = scanner.server;
     root = await mkdtemp(join(tmpdir(), "kridoc-store-api-"));
     for (const [key, value] of Object.entries({
       MEDIA_STORAGE_ENABLED: "on",
@@ -98,6 +118,8 @@ describe("the storage API for products through its routes (krizaka-internal#3756
       DATABASE_URL: target.toString(),
       MEDIA_VAULT_KEY: randomBytes(32).toString("base64"),
       APP_PUBLIC_URL: ORIGIN,
+      MEDIA_SCAN_CLAMD_HOST: "127.0.0.1",
+      MEDIA_SCAN_CLAMD_PORT: String(scanner.port),
     }))
       vi.stubEnv(key, value);
     db = poolOn(testDatabase.name);
@@ -105,6 +127,7 @@ describe("the storage API for products through its routes (krizaka-internal#3756
 
   afterAll(async () => {
     vi.unstubAllEnvs();
+    clamd?.close();
     await endPool(pool({ DATABASE_URL: url }));
     for (const made of all()) await endPool(made);
     await testDatabase?.drop();
@@ -137,7 +160,7 @@ describe("the storage API for products through its routes (krizaka-internal#3756
       tenant: "verikora-pages",
       scopes: ["put", "get"],
       keyExpiresAt: null,
-      api: "1.1.0",
+      api: "1.2.0",
     });
     const used = await (await route(new Request(`${ORIGIN}/api/storage/v1/usage`, bearer(token)))).json();
     expect(used).toMatchObject({ objects: 3, quota: { bytes: 10_240 * 1024 * 1024, objects: 100_000 } });
@@ -269,6 +292,29 @@ describe("the storage API for products through its routes (krizaka-internal#3756
       new Request(`${ORIGIN}/api/storage/v1/links/a.pdf`, bearer(token, { method: "POST", body: "{" })),
     );
     expect(bad.status).toBe(400);
+  });
+
+  it("a clean write is stored and replayable; an infected one is refused (krizaka-internal#7504)", async () => {
+    const { token } = await issue("verikora-scan", ["put", "get"]);
+    const write = (key: string, body: Uint8Array, init: Record<string, string> = {}) =>
+      route(
+        new Request(
+          objectUrl(key),
+          bearer(token, { method: "PUT", body, headers: { "content-type": "application/pdf", ...init } }),
+        ),
+      );
+    const created = await write("scan/ok.pdf", PDF, { "if-none-match": "*" });
+    expect(created.status).toBe(201);
+    expect((await route(new Request(objectUrl("scan/ok.pdf"), bearer(token)))).headers.get("repr-digest")).toBe(
+      PDF_DIGEST,
+    );
+    const replay = await write("scan/ok.pdf", PDF, { "if-none-match": "*" });
+    expect(replay.headers.get("idempotent-replayed")).toBe("true");
+
+    const bad = await write("scan/bad.pdf", new TextEncoder().encode("%PDF-1.7\nEICAR\n%%EOF\n"));
+    expect(bad.status).toBe(422);
+    expect((await bad.json()).code).toBe("STORAGE_OBJECT_INFECTED");
+    expect((await route(new Request(objectUrl("scan/bad.pdf"), bearer(token)))).status).toBe(404);
   });
 
   it("v1.1: refuses a wrong Repr-Digest, replays a create-only write, refuses another body, and answers a deletion record", async () => {

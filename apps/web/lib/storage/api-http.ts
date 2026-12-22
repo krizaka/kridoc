@@ -24,9 +24,13 @@ export function storageApiCodeOf(error: unknown): StorageApiErrorCode {
   return STORAGE_API_ERROR.internal;
 }
 
+// @fixed: a hint for a client's retry of a held write, not a rule an administrator tunes
+const SCANNER_RETRY_SECONDS = 30;
+
 /** The headers a refusal carries: the scheme to use when unauthenticated, when to come back when limited. */
 function refusalHeaders(error: unknown, code: StorageApiErrorCode): Record<string, string> {
   if (error instanceof RateLimited) return error.headers;
+  if (code === STORAGE_API_ERROR.scannerUnavailable) return { "Retry-After": String(SCANNER_RETRY_SECONDS) };
   return code === STORAGE_API_ERROR.unauthenticated ? { "WWW-Authenticate": 'Bearer realm="kridoc-storage"' } : {};
 }
 

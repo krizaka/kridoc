@@ -140,7 +140,7 @@ export interface components {
                     title: string;
                     status: number;
                     /** @enum {string} */
-                    code: "STORAGE_API_OFF" | "STORAGE_UNAUTHENTICATED" | "STORAGE_SCOPE_REFUSED" | "STORAGE_OBJECT_NOT_FOUND" | "STORAGE_KEY_REFUSED" | "STORAGE_OBJECT_TOO_BIG" | "STORAGE_TYPE_REFUSED" | "STORAGE_LINK_REFUSED" | "STORAGE_DIGEST_MISMATCH" | "STORAGE_OBJECT_EXISTS" | "STORAGE_QUOTA_EXCEEDED" | "STORAGE_INVALID_INPUT" | "RATE_LIMITED" | "INTERNAL";
+                    code: "STORAGE_API_OFF" | "STORAGE_UNAUTHENTICATED" | "STORAGE_SCOPE_REFUSED" | "STORAGE_OBJECT_NOT_FOUND" | "STORAGE_KEY_REFUSED" | "STORAGE_OBJECT_TOO_BIG" | "STORAGE_TYPE_REFUSED" | "STORAGE_OBJECT_INFECTED" | "STORAGE_SCANNER_UNAVAILABLE" | "STORAGE_LINK_REFUSED" | "STORAGE_DIGEST_MISMATCH" | "STORAGE_OBJECT_EXISTS" | "STORAGE_QUOTA_EXCEEDED" | "STORAGE_INVALID_INPUT" | "RATE_LIMITED" | "INTERNAL";
                     detail: string;
                 };
             };
@@ -234,7 +234,9 @@ export interface operations {
             412: components["responses"]["Refusal"];
             413: components["responses"]["Refusal"];
             415: components["responses"]["Refusal"];
+            422: components["responses"]["Refusal"];
             429: components["responses"]["Refusal"];
+            503: components["responses"]["Refusal"];
         };
     };
     deleteObject: {
