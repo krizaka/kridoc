@@ -11,9 +11,9 @@ import {
 
 import { STORAGE_API_ERROR, StorageApiError } from "./api-errors";
 import { STORAGE_SCOPE, type StorageClient, type StorageScope } from "./client-port";
+import { INTAKE_OUTCOME, type IntakeOutcome, quarantineKeyOf, screenQuarantined } from "./document-intake";
 import { DOCUMENT_ERROR, DocumentError } from "./errors";
 import { sha256Of } from "./object-digest";
-import { INTAKE_OUTCOME, type IntakeOutcome, quarantineKeyOf, screenQuarantined } from "./document-intake";
 import { unlessShredded } from "./shredded-reads";
 import type { LinkClaim, SignedLinks } from "./signed-links";
 import { AUDIT_ACTOR, keyHashOf, STORAGE_AUDIT, type StorageAudit, type StorageAuditAction } from "./storage-audit";

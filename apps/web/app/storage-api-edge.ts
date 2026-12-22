@@ -9,8 +9,8 @@ import { bearerOf, requestIdOf, storageApiRefusal, withRequestId } from "@/lib/s
 import type { StorageClient } from "@/lib/storage/client-port";
 import { clientTokensOf } from "@/lib/storage/client-tokens";
 import { derivedSecretOf, SECRET_PURPOSE } from "@/lib/storage/derived-secrets";
-import { installationVaultOf } from "@/lib/storage/document-vault";
 import { documentScannerOf } from "@/lib/storage/document-scanner";
+import { installationVaultOf } from "@/lib/storage/document-vault";
 import { objectStoreOf, platformFetch, quarantineStoreOf } from "@/lib/storage/object-store";
 import { signedLinksOf } from "@/lib/storage/signed-links";
 import { createStorageApi, type LinkQuery, STORAGE_API_ACTION, type StorageApi } from "@/lib/storage/storage-api";
