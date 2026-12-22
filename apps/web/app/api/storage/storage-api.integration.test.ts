@@ -294,7 +294,7 @@ describe("the storage API for products through its routes (krizaka-internal#3756
     expect(bad.status).toBe(400);
   });
 
-  it("a clean write is stored and replayable; an infected one is refused (krizaka-internal#7504)", async () => {
+  it("a clean write is stored and replayable", async () => {
     const { token } = await issue("verikora-scan", ["put", "get"]);
     const write = (key: string, body: Uint8Array<ArrayBuffer>, init: Record<string, string> = {}) =>
       route(
