@@ -11,7 +11,7 @@ import {
 import type { DocumentRecord, DocumentStore, OwnerObjects } from "./document-port";
 import { DOCUMENT_ERROR, DocumentError } from "./errors";
 import { unlessShredded } from "./shredded-reads";
-import { AUDIT_ACTOR, STORAGE_AUDIT, type StorageAudit, type StorageAuditAction } from "./storage-audit";
+import { AUDIT_ACTOR, keyHashOf, STORAGE_AUDIT, type StorageAudit, type StorageAuditAction } from "./storage-audit";
 import type { StorageRulesSource } from "./storage-settings";
 
 export interface DocumentServiceDeps {
@@ -129,8 +129,18 @@ async function seal(
       sizeBytes: screened.bytes.byteLength,
     });
   } catch (error) {
-    await objects.delete(documentKeyOf(id));
-    throw error;
+    throw await withCleanup(error, () => objects.delete(documentKeyOf(id)), keyHashOf(documentKeyOf(id)));
+  }
+}
+
+/** The error to throw after a failed insert: the insert error itself, or, when the cleanup fails too, both (insert first); one log line, the key's hash only. */
+async function withCleanup(insertError: unknown, cleanup: () => Promise<void>, keyHash: string): Promise<unknown> {
+  try {
+    await cleanup();
+    return insertError;
+  } catch (cleanupError) {
+    console.warn(`documents: cleanup after a failed insert failed, key ${keyHash}`);
+    return new AggregateError([insertError, cleanupError], "the document insert failed and its cleanup failed too");
   }
 }
 
