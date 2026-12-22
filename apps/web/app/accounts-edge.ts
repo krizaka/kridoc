@@ -19,7 +19,11 @@ import { systemClock } from "./system-clock";
 const limiter = createLimiter({
   store: memoryLimitStore(),
   clock: systemClock,
-  limits: { signIn: { ...SETTINGS.signIn }, signUp: { ...SETTINGS.signUp } },
+  limits: {
+    signIn: { ...SETTINGS.signIn },
+    signUp: { ...SETTINGS.signUp },
+    passwordChange: { ...SETTINGS.passwordChange },
+  },
   onStoreError: (_error, action) => console.error(`accounts: the limiter failed on ${action}`),
 });
 
@@ -41,6 +45,8 @@ export function accountsRuntime(env: Env = readEnv()) {
     decoy: decoyHash,
     openSession: (accountId, caller) => sessions.create(accountId, caller),
     closeSession: (token) => sessions.revoke(token),
+    closeOtherSessions: (accountId, keepToken) => sessions.revokeOthers(accountId, keepToken),
+    audit: (line) => console.info(JSON.stringify({ kind: "account.audit", ...line })),
     signupOpen: env.AUTH_SIGNUP === "open",
     maxFailedSignIns: SETTINGS.maxFailedSignIns,
   });

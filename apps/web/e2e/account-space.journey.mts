@@ -21,6 +21,35 @@ test.describe("the client space", () => {
     await page.waitForURL("**/en/sign-in?next=%2Fen%2Faccount");
   });
 
+  for (const [locale, t] of [
+    ["en", en],
+    ["fr", fr],
+  ] as const) {
+    for (const scheme of ["light", "dark"] as const) {
+      test(`the account page shows the password section in ${locale}, ${scheme} theme, on a phone`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.emulateMedia({ colorScheme: scheme });
+        await signIn(page, MEMBER, locale);
+        await page.waitForURL(`**/${locale}/account`);
+        await expect(page.getByRole("heading", { name: t.account.settings.passwordTitle })).toBeVisible();
+        await expect(page.getByLabel(t.account.settings.passwordCurrent)).toBeVisible();
+        await expect(page.getByLabel(t.account.settings.passwordNext)).toBeVisible();
+        await expect(page.getByRole("button", { name: t.account.settings.passwordSubmit })).toBeVisible();
+      });
+    }
+  }
+
+  test("a wrong current password is refused with the catalogue's words", async ({ page }) => {
+    await signIn(page, MEMBER);
+    await page.waitForURL("**/en/account");
+    await page.getByLabel(en.account.settings.passwordCurrent).fill("not-the-password-123");
+    await page.getByLabel(en.account.settings.passwordNext).fill("a-brand-new-journey-password");
+    await page.getByRole("button", { name: en.account.settings.passwordSubmit }).click();
+    await expect(page.getByText(en.auth.errors.CURRENT_PASSWORD_WRONG)).toBeVisible();
+  });
+
   test("a visitor without a session is sent to the sign-in", async ({ page }) => {
     await page.goto("/fr/account");
     await page.waitForURL("**/fr/sign-in?next=%2Ffr%2Faccount");

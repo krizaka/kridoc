@@ -42,6 +42,7 @@ describe("Kridoc's accounts on a real database", () => {
         limits: {
           signIn: { perIp: 100, perSubject: 100, windowSeconds: 900 },
           signUp: { perIp: 100, windowSeconds: 3600 },
+          passwordChange: { perIp: 100, perSubject: 100, windowSeconds: 900 },
         },
       }),
       hash: hashPassword,
@@ -49,6 +50,8 @@ describe("Kridoc's accounts on a real database", () => {
       decoy: decoyHash,
       openSession: (id, caller) => sessions.create(id, caller),
       closeSession: (token) => sessions.revoke(token),
+      closeOtherSessions: (id, keep) => sessions.revokeOthers(id, keep),
+      audit: () => undefined,
       signupOpen: false,
       maxFailedSignIns: 3,
       ...overrides,

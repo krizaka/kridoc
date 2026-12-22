@@ -55,6 +55,7 @@
       "EMAIL_TAKEN": "Cette adresse a déjà un compte.",
       "PASSWORD_TOO_SHORT": "Le mot de passe est trop court (12 caractères au moins).",
       "PASSWORD_TOO_LONG": "Le mot de passe est trop long (256 caractères au plus).",
+      "CURRENT_PASSWORD_WRONG": "Le mot de passe actuel est incorrect. Rien n'a été modifié.",
       "RATE_LIMITED": "Trop d'essais. Patientez un instant puis réessayez.",
       "UNAUTHENTICATED": "Connectez-vous pour continuer.",
       "INTERNAL": "Un problème est survenu de notre côté. Réessayez plus tard."
@@ -181,7 +182,16 @@
       "languageDescription": "La langue des pages.",
       "title": "Réglages du compte",
       "description": "Votre profil et la langue des pages.",
-      "navigation": "Sections des réglages"
+      "navigation": "Sections des réglages",
+      "passwordTitle": "Mot de passe",
+      "passwordDescription": "Changez votre mot de passe. Vos autres sessions sont fermées.",
+      "passwordForm": "Changer le mot de passe",
+      "passwordCurrent": "Mot de passe actuel",
+      "passwordNext": "Nouveau mot de passe",
+      "passwordNextHint": "12 caractères au moins.",
+      "passwordSubmit": "Changer le mot de passe",
+      "passwordDone": "Mot de passe changé. Vos autres sessions sont fermées.",
+      "passwordFailed": "Une erreur est survenue. Réessayez."
     }
   },
   "usersAdmin": {

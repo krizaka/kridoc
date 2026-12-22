@@ -18,6 +18,12 @@ function memoryAccounts(): AccountStore & { rows: Map<string, AccountRecord> } {
     async findByEmail(email) {
       return [...rows.values()].find((r) => r.email === email) ?? null;
     },
+    async findById(id) {
+      return rows.get(id) ?? null;
+    },
+    async setPasswordHash(id, passwordHash) {
+      rows.get(id)!.passwordHash = passwordHash;
+    },
     async create(account) {
       if ([...rows.values()].some((r) => r.email === account.email)) return null;
       const record: AccountRecord = {
@@ -70,7 +76,11 @@ function setup(overrides: Partial<AuthServiceDeps> = {}, clock = { now: () => ne
     limiter: createLimiter({
       store: memoryLimitStore(),
       clock,
-      limits: { signIn: { perIp: 50, perSubject: 8, windowSeconds: 900 }, signUp: { perIp: 10, windowSeconds: 3600 } },
+      limits: {
+        signIn: { perIp: 50, perSubject: 8, windowSeconds: 900 },
+        signUp: { perIp: 10, windowSeconds: 3600 },
+        passwordChange: { perIp: 50, perSubject: 8, windowSeconds: 900 },
+      },
     }),
     hash: async () => "hash-of-" + "x",
     verify: verifyPassword,
@@ -80,6 +90,8 @@ function setup(overrides: Partial<AuthServiceDeps> = {}, clock = { now: () => ne
     },
     openSession: (id, caller) => sessions.create(id, caller),
     closeSession: (token) => sessions.revoke(token),
+    closeOtherSessions: async () => undefined,
+    audit: () => undefined,
     signupOpen: false,
     maxFailedSignIns: MAX,
     ...overrides,

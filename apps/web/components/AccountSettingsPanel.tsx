@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 
 import { LOCALES, type Messages } from "@/lib/i18n";
 
+import { PasswordChangeForm } from "./PasswordChangeForm";
+
 const NAMES: Readonly<Record<string, string>> = { fr: "Français", en: "English" };
 
 /** `/account` on @krizaka/ui's account settings: the profile card and the language (a change goes to the same page in that language). */
@@ -22,7 +24,10 @@ export function AccountSettingsPanel({
       className="w-full"
       title={labels.title}
       description={labels.description}
-      nav={[{ id: "profile", label: labels.profileTitle, href: `/${locale}/account`, current: true }]}
+      nav={[
+        { id: "profile", label: labels.profileTitle, href: `/${locale}/account`, current: true },
+        { id: "password", label: labels.passwordTitle, href: `/${locale}/account#password` },
+      ]}
       navLabel={labels.navigation}
       linkAs={Link}
     >
@@ -49,6 +54,20 @@ export function AccountSettingsPanel({
             languages={LOCALES.map((code) => ({ code, name: NAMES[code] ?? code }))}
           />
         </SettingsRow>
+      </SettingsSection>
+      <SettingsSection variant="flat" title={labels.passwordTitle} description={labels.passwordDescription}>
+        <PasswordChangeForm
+          locale={locale}
+          labels={{
+            formTitle: labels.passwordForm,
+            current: labels.passwordCurrent,
+            next: labels.passwordNext,
+            nextHint: labels.passwordNextHint,
+            submit: labels.passwordSubmit,
+            done: labels.passwordDone,
+            failed: labels.passwordFailed,
+          }}
+        />
       </SettingsSection>
     </SettingsLayout>
   );

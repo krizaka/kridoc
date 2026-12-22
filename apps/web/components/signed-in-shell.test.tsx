@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { getDictionary } from "@/lib/i18n";
 
+import { AccountProviders } from "./AccountProviders";
 import { AccountSettingsPanel } from "./AccountSettingsPanel";
 import { SignedInShell } from "./SignedInShell";
 
@@ -52,10 +53,13 @@ describe("SignedInShell", () => {
 describe("account settings", () => {
   it("renders the profile card on AccountSettings", () => {
     const html = renderToStaticMarkup(
-      <AccountSettingsPanel locale="en" email="demo.member@example.com" labels={t.account.settings} />,
+      <AccountProviders>
+        <AccountSettingsPanel locale="en" email="demo.member@example.com" labels={t.account.settings} />
+      </AccountProviders>,
     );
     expect(html).toContain("demo.member@example.com");
     expect(html).toContain(t.account.settings.language);
+    expect(html).toContain(t.account.settings.passwordCurrent);
   });
 
   it("leaves no hand-built frame: the old layouts and the old sign-out button are gone", () => {
