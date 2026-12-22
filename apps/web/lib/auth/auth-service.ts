@@ -1,9 +1,14 @@
-import { passwordProblem } from "@krizaka/auth";
 import type { Limiter } from "@krizaka/rate-limit";
 
 import { ACCOUNT_STATUS, type AccountRecord, type AccountStore } from "./account-store";
 import type { PasswordChangeInput, SignInInput, SignUpInput } from "./credentials";
 import { AUTH_ERROR, AuthError } from "./errors";
+import {
+  assertPasswordPolicy,
+  createPasswordChange,
+  type PasswordAuditLine,
+  type PasswordChangeContext,
+} from "./password-change";
 
 /** Who is asking: the address the limiter counts and what the session remembers. */
 export interface Caller {
@@ -25,19 +30,7 @@ export interface OpenedSession {
   expires: Date;
 }
 
-export interface PasswordAuditLine {
-  action: "account.password.changed" | "account.password.refused";
-  accountId: string;
-  /** The typed refusal's code, when refused. */
-  reason?: string;
-}
-
-/** Who changes the password: the signed-in account, the token of its current session, and where the call comes from. */
-export interface PasswordChangeContext {
-  accountId: string;
-  token: string | undefined;
-  caller: Caller;
-}
+export type { PasswordAuditLine, PasswordChangeContext };
 
 export interface AuthServiceDeps {
   accounts: AccountStore;
@@ -86,33 +79,16 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     return record;
   }
 
-  async function enforce(
-    action: "signIn" | "signUp" | "passwordChange",
-    caller: Caller,
-    subject?: string,
-  ): Promise<void> {
+  async function enforce(action: "signIn" | "signUp", caller: Caller, subject?: string): Promise<void> {
     await deps.limiter.enforce(action, { ip: caller.ip, subject });
-  }
-
-  /** The new password's length, as a typed refusal. */
-  function assertPolicy(password: string): void {
-    const problem = passwordProblem(password);
-    if (problem === "TOO_SHORT") throw new AuthError(AUTH_ERROR.passwordTooShort);
-    if (problem === "TOO_LONG") throw new AuthError(AUTH_ERROR.passwordTooLong);
-  }
-
-  /** The checks of a change, in order: the right current password, then the policy. Nothing is written here. */
-  async function assertMayChange(input: PasswordChangeInput, accountId: string): Promise<void> {
-    const record = await deps.accounts.findById(accountId);
-    const right = await deps.verify(input.current, record?.passwordHash ?? (await deps.decoy()));
-    if (!record || !right) throw new AuthError(AUTH_ERROR.currentPasswordWrong);
-    assertPolicy(input.next);
   }
 
   const opened = async (record: AccountRecord, caller: Caller): Promise<OpenedSession> => ({
     account: accountOf(record),
     ...(await deps.openSession(record.id, caller)),
   });
+
+  const changePassword = createPasswordChange(deps);
 
   return {
     async signIn(input, caller) {
@@ -124,7 +100,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     async signUp(input, caller) {
       if (!deps.signupOpen) throw new AuthError(AUTH_ERROR.signupClosed);
       await enforce("signUp", caller);
-      assertPolicy(input.password);
+      assertPasswordPolicy(input.password);
       const record = await deps.accounts.create({
         email: input.email,
         passwordHash: await deps.hash(input.password),
@@ -133,21 +109,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       if (!record) throw new AuthError(AUTH_ERROR.emailTaken);
       return opened(record, caller);
     },
-    async changePassword(input, context) {
-      const { accountId, token, caller } = context;
-      await enforce("passwordChange", caller, accountId);
-      try {
-        await assertMayChange(input, accountId);
-      } catch (error) {
-        if (error instanceof AuthError)
-          deps.audit({ action: "account.password.refused", accountId, reason: error.code });
-        throw error;
-      }
-      await deps.accounts.setPasswordHash(accountId, await deps.hash(input.next));
-      await deps.closeOtherSessions(accountId, token);
-      await deps.limiter.forget("passwordChange", { ip: caller.ip, subject: accountId });
-      deps.audit({ action: "account.password.changed", accountId });
-    },
+    changePassword,
     signOut: (token) => deps.closeSession(token),
   };
 }
