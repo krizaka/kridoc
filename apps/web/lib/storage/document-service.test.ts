@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { memoryMalwareScanner, memoryObjectStore, memoryTenantKeyStore, type ObjectStore } from "@krizaka/storage";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { documentKeyOf } from "./document-address";
 import type { OwnerObjects } from "./document-port";
@@ -98,6 +98,54 @@ describe("Kridoc's documents on the local adapter", () => {
       sizeBytes: PDF.byteLength,
       createdAt: AT.toISOString(),
     });
+  });
+
+  const serviceWith = (overrides: { add?: () => Promise<never>; deleteObject?: () => Promise<never> }) =>
+    createDocumentService({
+      documents: { ...documents, add: overrides.add ?? documents.add.bind(documents) },
+      objects: {
+        ...objects,
+        of: (ownerId) => {
+          const store = objects.of(ownerId);
+          return { ...store, delete: overrides.deleteObject ?? store.delete.bind(store) };
+        },
+      },
+      quarantine,
+      scanner: memoryMalwareScanner(quarantine),
+      newId: () => "00000000-0000-4000-8000-100000000001",
+      rules: async () => rules,
+      audit: async () => {},
+    });
+
+  it("a failed insert deletes the sealed object", async () => {
+    const insertError = new Error("insert failed");
+    const failing = serviceWith({
+      add: async () => {
+        throw insertError;
+      },
+    });
+    await expect(failing.upload(A, { bytes: PDF, name: "bail.pdf" })).rejects.toBe(insertError);
+    expect(await objects.of(A).head(documentKeyOf("00000000-0000-4000-8000-100000000001"))).toBeNull();
+  });
+
+  it("a failed cleanup keeps the insert error", async () => {
+    const insertError = new Error("insert failed");
+    const cleanupError = new Error("cleanup failed");
+    const failing = serviceWith({
+      add: async () => {
+        throw insertError;
+      },
+      deleteObject: async () => {
+        throw cleanupError;
+      },
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const caught = await failing.upload(A, { bytes: PDF, name: "bail.pdf" }).catch((error: unknown) => error);
+    expect(caught).toBeInstanceOf(AggregateError);
+    expect((caught as AggregateError).errors).toEqual([insertError, cleanupError]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).not.toContain("00000000-0000-4000-8000-100000000001");
+    warn.mockRestore();
   });
 
   it("never lets user B read, list or delete user A's document", async () => {
