@@ -9,6 +9,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "check:code-names": "krizaka-code-names messages",
+    "build:public": "node scripts/build-public.mjs",
+    "check:public": "node scripts/check-public-export.mjs",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
     "auth:create-admin": "esbuild scripts/create-admin.mts --bundle --platform=node --format=esm '--external:@krizaka/*' --external:pg --external:zod --log-level=warning --outfile=node_modules/.cache/create-admin.mjs && node node_modules/.cache/create-admin.mjs",
@@ -41,7 +43,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@krizaka/config": "^0.25.0",
+    "@krizaka/config": "^0.29.3",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.19.2",
