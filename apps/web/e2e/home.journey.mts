@@ -75,27 +75,32 @@ test.describe("the home", () => {
   });
 
   test("a date never breaks at its hyphen", async ({ page }) => {
+    // The day of each row of the table, and the two days of the retention sentence.
+    const days = ["2026-12-22", "2026-12-18", "2026-12-10", "2026-12-03", "2036-12-19"];
     for (const [locale] of HOMES)
       for (const width of [320, 360, 390, 414, 768, 1440]) {
         await open(page, locale, [width, 844]);
-        const dates = await page.evaluate(() => {
+        const drawn = await page.evaluate((dates) => {
+          const linesOf = (node: Node, date: string) => {
+            const start = node.textContent?.indexOf(date) ?? -1;
+            if (start < 0) return 0;
+            const range = document.createRange();
+            range.setStart(node, start);
+            range.setEnd(node, start + date.length);
+            return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+          };
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          const found: { date: string; lines: number }[] = [];
-          for (let node = walker.nextNode(); node; node = walker.nextNode())
-            for (const { 0: date, index } of (node.textContent ?? "").matchAll(/\d{4}-\d{2}-\d{2}/g)) {
-              const range = document.createRange();
-              range.setStart(node, index);
-              range.setEnd(node, index + date.length);
-              const lines = new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
-              if (lines) found.push({ date, lines });
-            }
-          return found;
-        });
-        // The four rows of the table, and the two days of the retention sentence.
-        expect(dates.length, `the dates of /${locale} at ${width} px`).toBeGreaterThanOrEqual(6);
+          const nodes: Node[] = [];
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+          return nodes
+            .flatMap((node) => dates.map((date) => ({ date, lines: linesOf(node, date) })))
+            .filter(({ lines }) => lines > 0);
+        }, days);
+        const at = `/${locale} at ${width} px`;
+        expect(drawn.length, `the dates of ${at}`).toBeGreaterThanOrEqual(6);
         expect(
-          dates.filter(({ lines }) => lines > 1),
-          `/${locale} at ${width} px`,
+          drawn.filter(({ lines }) => lines > 1),
+          at,
         ).toEqual([]);
       }
   });

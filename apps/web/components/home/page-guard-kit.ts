@@ -27,8 +27,15 @@ export function dataOf(value: unknown): string[] {
   return typeof type === "function" ? [...own, ...dataOf(drawnBy(type as Component, props))] : own;
 }
 
-const ADDRESS = /^(?:https?:\/\/|\/)/;
-const DOOR = /\/(?:sign-?in|sign-?up|login|register|account|documents|admin)(?:[/?#\\]|$)/;
+/** The parts of an address that open the application. */
+const DOORS = new Set(["sign-in", "signin", "sign-up", "signup", "login", "register", "account", "documents", "admin"]);
+
+/** Whether a quoted text is an address, whole or of this site, with a door in its path. */
+function leadsToDoor(text: string): boolean {
+  if (!text.startsWith("/") && !URL.canParse(text)) return false;
+  const site = "https://www.kridoc.com";
+  return URL.canParse(text, site) && new URL(text, site).pathname.split("/").some((part) => DOORS.has(part));
+}
 
 /**
  * The addresses that lead to a door of the application, in the links of a page and in its data. The data counts: a closed menu is
@@ -36,6 +43,6 @@ const DOOR = /\/(?:sign-?in|sign-?up|login|register|account|documents|admin)(?:[
  * names it. The words are not judged: the home itself says that sign-in is closed.
  */
 export const doorsOf = (page: string): string[] => {
-  const quoted = [...page.matchAll(/"([^"\s]*)/g)].map(([, text = ""]) => text.replace(/\\$/, ""));
-  return [...new Set(quoted.filter((text) => ADDRESS.test(text) && DOOR.test(text)))];
+  const quoted = page.split('"').map((text) => (text.endsWith("\\") ? text.slice(0, -1) : text));
+  return [...new Set(quoted.filter(leadsToDoor))];
 };
