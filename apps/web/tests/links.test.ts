@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
-
+import { ThemeProvider } from "@krizaka/ui/theme";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import Home from "@/app/[locale]/page";
 import { LOCALES } from "@/lib/i18n";
 import { contactUrl, productsUrl, releaseNotesUrl } from "@/lib/site";
 import en from "@/messages/en.json";
@@ -17,23 +19,33 @@ describe("the links of the waiting page", () => {
     expect(productsUrl("en")).toBe("https://www.krizaka.com/en#products");
     expect(releaseNotesUrl("fr")).toBe("https://www.krizaka.com/fr/changelog?produit=kridoc");
   });
-  it("are on the page, each once: the one action, and the footer's three links", () => {
-    const page = readFileSync(new URL("../app/[locale]/page.tsx", import.meta.url), "utf8");
-    for (const href of ["contactUrl(locale)", "productsUrl(locale)", "releaseNotesUrl(locale)", "REPO_URL"])
-      expect(page.split(`href={${href}}`).length - 1).toBe(1);
+  it("the footer links no code", async () => {
+    for (const locale of LOCALES) {
+      const page = createElement(ThemeProvider, null, await Home({ params: Promise.resolve({ locale }) }));
+      const html = renderToStaticMarkup(page);
+      const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+      expect([...footer.matchAll(/href="([^"]*)"/g)].map(([, href]) => href.replaceAll("&amp;", "&"))).toEqual([
+        // The column: the contact, the products, the release notes.
+        `https://www.krizaka.com/${locale}/contact?topic=kridoc&source=kridoc-com`,
+        `https://www.krizaka.com/${locale}#products`,
+        `https://www.krizaka.com/${locale}/changelog?produit=kridoc`,
+        // The company: its site and its legal pages.
+        "https://www.krizaka.com",
+        `https://www.krizaka.com/${locale}/privacy`,
+        `https://www.krizaka.com/${locale}/terms`,
+      ]);
+    }
   });
-  it("say « Nous écrire », and the footer's « Journal des versions · Code source · Nos produits »", () => {
-    expect([fr.home.contact, fr.footer.releaseNotes, fr.footer.source, fr.footer.products]).toEqual([
+  it("say « Nous écrire », and the footer's « Nos produits · Journal des versions »", () => {
+    expect([fr.home.contact, fr.footer.products, fr.footer.releaseNotes]).toEqual([
       "Nous écrire",
-      "Journal des versions",
-      "Code source",
       "Nos produits",
+      "Journal des versions",
     ]);
-    expect([en.home.contact, en.footer.releaseNotes, en.footer.source, en.footer.products]).toEqual([
+    expect([en.home.contact, en.footer.products, en.footer.releaseNotes]).toEqual([
       "Contact us",
-      "Release notes",
-      "Source code",
       "Our products",
+      "Release notes",
     ]);
   });
   it("list French first: the first language is the default one", () => {
