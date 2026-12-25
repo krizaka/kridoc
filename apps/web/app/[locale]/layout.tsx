@@ -35,12 +35,12 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!LOCALES.includes(locale as Locale)) notFound();
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className="brand-kridoc" data-surface="product" suppressHydrationWarning>
       <head>
-        <ThemeScript defaultMode="dark" />
+        <ThemeScript />
       </head>
       <body className="min-h-screen bg-surface-0 text-fg antialiased">
-        <ThemeProvider defaultMode="dark">
+        <ThemeProvider>
           {children}
           <MotionObserver />
         </ThemeProvider>

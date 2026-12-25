@@ -37,6 +37,13 @@ describe("SignedInShell", () => {
     expect(html.match(new RegExp(`aria-label="${t.shell.accountMenu}"`, "g"))).toHaveLength(1);
   });
 
+  it("draws the current Kridoc mark", () => {
+    const brand = /<svg[^>]*viewBox="80 80 240 240"[\s\S]*?<\/svg>/.exec(shellOf(false))?.[0];
+    expect(brand).toContain('fill="#2c6ae8"');
+    expect(brand).toContain('fill="#2355ba"');
+    expect(brand).not.toContain("Gradient");
+  });
+
   it("marks the current destination", () => {
     expect(shellOf(false, "account")).toMatch(/aria-current="page"[^>]*>|>[^<]*<[^>]*aria-current="page"/);
   });
