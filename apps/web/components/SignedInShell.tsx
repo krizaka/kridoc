@@ -9,18 +9,9 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import type { Messages } from "@/lib/i18n";
+import { SHELL_PAGE, type ShellPage } from "@/lib/shell-page";
 
 import { AccountProviders } from "./AccountProviders";
-
-/** The destinations of the signed-in pages: a closed set, the shell marks the current one. */
-export const SHELL_PAGE = {
-  documents: "documents",
-  account: "account",
-  keys: "keys",
-  users: "users",
-  storage: "storage",
-} as const;
-export type ShellPage = (typeof SHELL_PAGE)[keyof typeof SHELL_PAGE];
 
 export interface ShellAccount {
   email: string;

@@ -1,10 +1,37 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import en from "../messages/en.json" with { type: "json" };
 import fr from "../messages/fr.json" with { type: "json" };
 import { ADMIN, MEMBER, signIn } from "./accounts.mts";
 
+/** The signed-in pages and the menu entry each one owns. */
+const MEMBER_PAGES = [
+  ["documents", en.shell.documents],
+  ["account", en.shell.account],
+  ["account/keys", en.shell.keys],
+] as const;
+const ADMIN_PAGES = [...MEMBER_PAGES, ["admin/users", en.shell.users], ["admin/storage", en.shell.storage]] as const;
+
+/**
+ * Opens each page: its own menu entry is the one marked as current, and no other entry of the menu is. The count stays
+ * inside the menu: a page's own section nav (the account settings' « Profile ») marks its current section too.
+ */
+async function expectEachPageMarked(page: Page, pages: readonly (readonly [string, string])[]) {
+  const menu = page.getByRole("navigation", { name: en.shell.navigation });
+  for (const [path, label] of pages) {
+    await page.goto(`/en/${path}`);
+    await expect(menu.getByRole("link", { name: label, exact: true }), path).toHaveAttribute("aria-current", "page");
+    await expect(menu.locator('[aria-current="page"]'), path).toHaveCount(1);
+  }
+}
+
 test.describe("the client space", () => {
+  test("the menu marks the open page, and only it, for a member", async ({ page }) => {
+    await signIn(page, MEMBER);
+    await page.waitForURL("**/en/account");
+    await expectEachPageMarked(page, MEMBER_PAGES);
+  });
+
   test("a member signs in, sees their account and an empty documents list, then signs out", async ({ page }) => {
     await signIn(page, MEMBER);
     await page.waitForURL("**/en/account");
@@ -55,6 +82,12 @@ test.describe("the admin", () => {
     await expect(table.getByText(en.usersAdmin.roles.USER, { exact: true })).toBeVisible();
     await page.getByRole("link", { name: en.shell.storage }).click();
     await page.waitForURL("**/en/admin/storage");
+  });
+
+  test("the menu marks the open page, and only it, for an administrator", async ({ page }) => {
+    await signIn(page, ADMIN);
+    await page.waitForURL("**/en/account");
+    await expectEachPageMarked(page, ADMIN_PAGES);
   });
 
   test("a member does not find the users screen", async ({ page }) => {
