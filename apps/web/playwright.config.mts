@@ -25,6 +25,8 @@ export default defineConfig({
   globalSetup: ["./e2e/database.setup.mts", "./e2e/scanner.setup.mts"],
   fullyParallel: false,
   workers: 1,
+  // A page is compiled on its first visit (development mode): on a CI runner the first journey takes 15 s, half of Playwright's default limit.
+  timeout: 60_000,
   reporter: [["list"]],
   use: { baseURL: BASE_URL },
   webServer: {
