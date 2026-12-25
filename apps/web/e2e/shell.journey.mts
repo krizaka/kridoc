@@ -33,7 +33,7 @@ test.describe("the shell of every page", () => {
 
   test("the accent is Kridoc's sapphire in both themes", async ({ page }) => {
     for (const [colorScheme, sapphire] of [
-      ["light", "rgb(0, 0, 0)"],
+      ["light", "rgb(26, 80, 188)"],
       ["dark", "rgb(117, 158, 240)"],
     ] as const) {
       await page.emulateMedia({ colorScheme });
