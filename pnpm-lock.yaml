@@ -19,8 +19,8 @@ importers:
         specifier: ^0.25.0
         version: 0.25.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
       '@krizaka/i18n':
-        specifier: ^0.2.4
-        version: 0.2.4(react@19.3.1)(typescript@5.9.3)
+        specifier: ^0.2.9
+        version: 0.2.9(react@19.3.1)(typescript@5.9.3)
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -52,8 +52,8 @@ importers:
         specifier: 0.5.4
         version: 0.5.4
       '@krizaka/i18n':
-        specifier: ^0.2.4
-        version: 0.2.4(react@19.3.1)(typescript@5.9.3)
+        specifier: ^0.2.9
+        version: 0.2.9(react@19.3.1)(typescript@5.9.3)
       '@krizaka/icons':
         specifier: ^0.12.0
         version: 0.12.0(react@19.3.1)
@@ -822,8 +822,8 @@ packages:
     resolution: {integrity: sha512-fEpuff5bQzjy5vkHQnNIiqL2KFL2BGEqh4xs6QghWJl4SZGk8cvIZJbTXiXK/7/gdDd/VN8yEBXqXaXF/ZfATg==}
     engines: {node: '>=22'}
 
-  '@krizaka/i18n@0.2.4':
-    resolution: {integrity: sha512-X0j1A/E01ZsZj0FKwSIOlj6KmuKk+Xjsnpe1sosqQAILyBd+7MpWNgXyXOu9dJiYudGUsrU9lHoz37TasRCVbQ==}
+  '@krizaka/i18n@0.2.9':
+    resolution: {integrity: sha512-CIcztNcU9fi4An9M8qoym/dQ392Q1vdVBNyvDdQOLeoB/usvW9yY1ben0MMj8XJpd/LCKSCi/QD/9HZt+DE8Lg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -844,10 +844,6 @@ packages:
     peerDependenciesMeta:
       react-native-svg:
         optional: true
-
-  '@krizaka/intl@0.3.0':
-    resolution: {integrity: sha512-O6WO2KcsErEcBHk3tSIdlyA700+UOt4jlQRRHgKKVzJ+OlQvsaPKC4wKJmskWfCzV/OhmYxFJbRvOUhzxDRbqg==}
-    engines: {node: '>=22'}
 
   '@krizaka/intl@0.4.1':
     resolution: {integrity: sha512-mxk3T8OBwdHYC2nJMUDqNzts3mu2gcvdcqZ7qBFRq64D8cfxqR1d3hTy6lYpMjyCnxmsuBBZ6ACrc1+tlnjB8g==}
@@ -5016,9 +5012,9 @@ snapshots:
 
   '@krizaka/fonts@0.5.4': {}
 
-  '@krizaka/i18n@0.2.4(react@19.3.1)(typescript@5.9.3)':
+  '@krizaka/i18n@0.2.9(react@19.3.1)(typescript@5.9.3)':
     dependencies:
-      '@krizaka/intl': 0.3.0
+      '@krizaka/intl': 0.4.1
     optionalDependencies:
       react: 19.3.1
       typescript: 5.9.3
@@ -5026,8 +5022,6 @@ snapshots:
   '@krizaka/icons@0.12.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
-
-  '@krizaka/intl@0.3.0': {}
 
   '@krizaka/intl@0.4.1': {}
 
