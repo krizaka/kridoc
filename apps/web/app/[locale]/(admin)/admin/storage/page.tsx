@@ -5,12 +5,13 @@ import { notFound, redirect } from "next/navigation";
 
 import { storageAdminRuntime } from "@/app/storage-admin-edge";
 import { systemClock } from "@/app/system-clock";
-import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
+import { SignedInShell } from "@/components/SignedInShell";
 import { StorageSettingsForm } from "@/components/StorageSettingsForm";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { readEnv } from "@/lib/env";
 import { asLocale, format, getDictionary, type Messages } from "@/lib/i18n";
+import { SHELL_PAGE } from "@/lib/shell-page";
 import { storageAuditEventOf } from "@/lib/storage/storage-audit-view";
 import { STORAGE_SETTING } from "@/lib/storage/storage-settings";
 import type { StorageSettingView } from "@/lib/storage/storage-settings-admin";

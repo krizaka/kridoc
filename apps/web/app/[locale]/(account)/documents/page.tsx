@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import { accountOfPage } from "@/app/account-pages-edge";
 import { documentsRuntime } from "@/app/documents-edge";
 import { DocumentsTable } from "@/components/DocumentsTable";
-import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
+import { SignedInShell } from "@/components/SignedInShell";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { readEnv } from "@/lib/env";
 import { asLocale, getDictionary } from "@/lib/i18n";
+import { SHELL_PAGE } from "@/lib/shell-page";
 import { type DocumentView, documentView } from "@/lib/storage/document-service";
 
 export const dynamic = "force-dynamic";
