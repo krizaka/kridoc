@@ -10,19 +10,21 @@
 > **Kridoc by Krizaka**: one name everywhere, the repository, the packages, the ids and every word a visitor reads (the catalogues
 > `apps/web/messages/*.json`). The former code name is history only (krizaka-internal#2659); a test fails if it comes back in a rendered word.
 
-**Status: in design.** Kridoc is Krizaka's document storage. Its need and scope are being settled; nothing is built or offered
-yet: no sign-up, no waiting list, no date.
+**Status: in development.** Kridoc is Krizaka's document storage: it keeps the documents the clients of a small business hand it.
+Access is by invitation: sign-up and sign-in are closed, with no waiting list and no date.
 
 [![CI](https://github.com/krizaka/kridoc/actions/workflows/ci.yml/badge.svg)](https://github.com/krizaka/kridoc/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 ## What is here
 
-Today, one thing: the **coming-soon page** of `www.kridoc.com` (`apps/web`; its hosting is being decided), French by default and English, built with
-`@krizaka/ui` and `@krizaka/fonts`, in both themes. It says what Kridoc is in one line, that it is in design, and links back to
-[krizaka.com](https://www.krizaka.com). It holds no customer data.
+`apps/web` holds two things, French by default and English, in both themes, built with `@krizaka/ui` and `@krizaka/fonts`:
 
-The product's code arrives here once its scope is decided. krizaka.com shows Kridoc as a card « En conception » / « In design ».
+- the **home** of `www.kridoc.com` (`app/[locale]/page.tsx`, `components/home/`, `lib/home/`): what Kridoc promises and for whom, that access is
+  closed, the app's own documents table and retention setting to try on invented documents, what is still missing, and one way to write;
+- the **application** (accounts, documents, storage settings), off by default: [docs/agents.md](docs/agents.md).
+
+It holds no customer data. The home's journeys: `pnpm --filter @kridoc/web test:e2e` over a local PostgreSQL (`DATABASE_URL`).
 
 ## Commands
 

@@ -4,7 +4,7 @@
 
 ## Project context
 
-- Kridoc's coming-soon site (www.kridoc.com); Kridoc, Krizaka's document storage, is in design.
+- Kridoc, Krizaka's document storage: its public home (www.kridoc.com) and its application; in development, sign-up and sign-in closed.
 - Kind: `site` · team: `krizaka` · registry entry: [repos.json](https://github.com/krizaka/.github/blob/main/repos.json).
 - Read this file first, then the section of [docs/agents.md](docs/agents.md) for what you touch.
 - `CLAUDE.md` is the one line `@AGENTS.md` (or a symlink to this file): never a second copy of it.

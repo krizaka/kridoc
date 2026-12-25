@@ -23,8 +23,9 @@ export async function GET() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        padding: 80,
-        gap: 28,
+        padding: "60px 80px",
+        gap: 24,
+        lineHeight: 1.2,
         background: c.surface0,
         color: c.textPrimary,
       }}
@@ -41,14 +42,20 @@ export async function GET() {
         />
         {fr.title}
       </div>
-      <div style={{ fontSize: 60, fontWeight: 700 }}>{`${fr.hero.kept} ${fr.hero.erased}`}</div>
-      <div style={{ fontSize: 32, color: c.textSecondary }}>{fr.hero.lead}</div>
-      <div style={{ fontSize: 28, color: c.textMuted }}>{`${en.hero.kept} ${en.hero.erased} ${en.hero.lead}`}</div>
+      {/* Two lines, as the page's h1; no line of the card shrinks, or its words run over the next one. */}
+      <div style={{ display: "flex", flexDirection: "column", flexShrink: 0, fontSize: 56, fontWeight: 700 }}>
+        <div>{fr.hero.kept}</div>
+        <div>{fr.hero.erased}</div>
+      </div>
+      <div style={{ flexShrink: 0, fontSize: 32, color: c.textSecondary }}>{fr.hero.lead}</div>
+      <div
+        style={{ flexShrink: 0, fontSize: 28, color: c.textMuted }}
+      >{`${en.hero.kept} ${en.hero.erased} ${en.hero.lead}`}</div>
       <div
         style={{
           display: "flex",
           alignSelf: "flex-start",
-          marginTop: 16,
+          flexShrink: 0,
           padding: "8px 20px",
           border: `3px solid ${c.borderStrong}`,
           fontSize: 28,
