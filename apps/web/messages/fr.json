@@ -1,29 +1,59 @@
 {
   "meta": {
     "siteName": "Kridoc",
-    "titleTemplate": "{title} · Kridoc",
-    "description": "Kridoc : vos documents d'entreprise, rangés et retrouvés. En développement : pas encore ouvert."
+    "title": "Kridoc : les documents de vos clients, gardés au Canada",
+    "titleTemplate": "{title} · Kridoc"
   },
   "home": {
     "title": "Kridoc",
-    "lead": "Vos documents d'entreprise, rangés et retrouvés.",
     "status": "En développement",
-    "byline": "Un produit Krizaka",
+    "access": "Accès sur invitation : les inscriptions et la connexion sont fermées, et ouvriront quand notre objectif sera atteint.",
+    "contact": "Nous contacter",
     "language": "Langue",
     "theme": "Thème",
-    "contact": "Nous écrire",
-    "contactAria": "Écrire à Krizaka à propos de Kridoc (le formulaire, en français)",
-    "notOpen": "Pas encore ouvert. Inscriptions fermées. Une question, un besoin ? Écrivez-nous.",
     "navLabel": "Navigation principale",
-    "back": "Krizaka",
-    "backAria": "Retour sur krizaka.com (en français)"
+    "bar": {
+      "home": "Kridoc, haut de la page",
+      "limits": "Ce qui manque",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu",
+      "preferences": "Préférences",
+      "skip": "Aller au contenu"
+    },
+    "hero": {
+      "kept": "Gardés au Canada.",
+      "erased": "Effacés à l’échéance.",
+      "lead": "Kridoc garde les documents que vos clients vous confient. Pour les petites entreprises du Québec.",
+      "listCaption": "Le tableau de l’écran Documents de Kridoc, avec des documents inventés. Il se trie comme dans l’application.",
+      "ruleCaption": "Le réglage de conservation, tenu par l’administrateur de Kridoc. À l’essai : ici il calcule, et n’enregistre rien.",
+      "ruleResult": "« {title} », ajouté le {added}, est effacé après le {erased}."
+    },
+    "documents": {
+      "lease": "Bail, logement 4 (exemple)",
+      "insurance": "Preuve d’assurance, locataire (exemple)",
+      "income": "Relevé de revenu, candidat (exemple)",
+      "employer": "Lettre de l’employeur, candidat (exemple)"
+    },
+    "limits": {
+      "title": "Ce qui manque encore.",
+      "items": {
+        "keepsNothing": "Kridoc ne garde encore aucun document. L’effacement à l’échéance est écrit, mais il n’est pas encore en service.",
+        "noUpload": "Vous ne déposez pas encore un fichier depuis l’écran : la liste se lit et se trie.",
+        "noFolders": "Pas encore de dossiers, de recherche ni de partage.",
+        "oneRetention": "Une seule durée de conservation, la même pour tous les comptes : vous ne la choisissez pas encore.",
+        "heldKeys": "Kridoc détient les clés de chiffrement : ce n’est pas un chiffrement de bout en bout.",
+        "notLegalAdvice": "Il ne remplace pas l’avis d’un juriste sur la Loi 25."
+      }
+    },
+    "closing": {
+      "title": "Quels documents vos clients vous confient-ils ?"
+    }
   },
   "footer": {
     "label": "Pied de page",
-    "releaseNotes": "Journal des versions",
-    "releaseNotesAria": "Le journal des versions de Kridoc sur krizaka.com (en français)",
-    "products": "Nos produits",
-    "productsAria": "Les produits Krizaka sur krizaka.com (en français)"
+    "page": "Sur cette page",
+    "publisher": "Éditeur",
+    "krizaka": "Krizaka"
   },
   "auth": {
     "meta": {

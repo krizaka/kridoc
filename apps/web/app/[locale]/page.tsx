@@ -1,97 +1,51 @@
-/* The coming-soon page of www.kridoc.com (krizaka-internal#3595), shaped like krizaka-coming-soon's: Kridoc is in development, not
-   open. The mark, the name, its one line, its true stage, one sentence (not open, sign-up closed, write to us), one action; then the
-   family's footer. No feature, no date, no sign-up, no waiting list, no stock picture (the hero's `aside` stays empty until a reel exists).
-   Words: messages/<locale>.json; the contact page and the legal line: @krizaka/org; the mark and the blocks: @krizaka/ui. */
-import { org } from "@krizaka/org";
-import { KridocLogo } from "@krizaka/ui";
-import { Button } from "@krizaka/ui/button";
-import { languagesFor } from "@krizaka/ui/language-switch/server";
-import { NavBarActions, NavBarBrand, NavBarItems, NavBarLanguage, NavBarLink, NavBarRoot } from "@krizaka/ui/nav-bar";
-import { PageHero } from "@krizaka/ui/page-hero";
-import { SiteFooter, SiteFooterColumn, SiteFooterLink } from "@krizaka/ui/site-footer";
-import { familyLabels } from "@krizaka/ui/sites";
-import { Stamp } from "@krizaka/ui/specimen-tag";
-import { ThemeToggle } from "@krizaka/ui/theme";
+/* The home of www.kridoc.com, first part (krizaka-internal#8010; the validated mockup is #8028): the promise and the closed state,
+   the app's own table and retention rule to try, what is missing, one way to write. Kridoc is in development: no way in, no date.
+   Words: messages/<locale>.json; the contact page and the legal line: @krizaka/org; the blocks: @krizaka/ui. */
+import { Section } from "@krizaka/ui/page";
+import { SkipLink } from "@krizaka/ui/skip-link";
+import type { Metadata } from "next";
 
-import { getDictionary, type Locale, LOCALES } from "@/lib/i18n";
-import { siteJsonLd } from "@/lib/seo";
-import { contactUrl, KRIZAKA_URL, productsUrl, releaseNotesUrl } from "@/lib/site";
+import { AccessState } from "@/components/home/AccessState";
+import { ContactButton } from "@/components/home/ContactButton";
+import { HomeBar } from "@/components/home/HomeBar";
+import { HomeFooter } from "@/components/home/HomeFooter";
+import { HomeHero } from "@/components/home/HomeHero";
+import { SentenceRows } from "@/components/home/SentenceRows";
+import { anchorHref, HOME_ANCHOR } from "@/lib/home/anchors";
+import { closedState } from "@/lib/home/closed-state";
+import { footerSettings } from "@/lib/home/footer-settings";
+import { asLocale, getDictionary } from "@/lib/i18n";
+import { pageMetadata, siteJsonLd } from "@/lib/seo";
 
-type Dictionary = ReturnType<typeof getDictionary>;
+type HomeProps = Readonly<{ params: Promise<{ locale: string }> }>;
 
-/** The bar: the mark, a plain link to krizaka.com (no family switcher), the language and the theme. */
-function Bar({ locale, t }: Readonly<{ locale: Locale; t: Dictionary }>) {
-  return (
-    <NavBarRoot label={t.home.navLabel} floating={false} compactAfter={false}>
-      <NavBarBrand href={`/${locale}/`}>
-        <KridocLogo size={24} title={t.home.title} />
-        {t.home.title}
-      </NavBarBrand>
-      <NavBarItems>
-        <NavBarLink href={`${KRIZAKA_URL}/${locale}`} aria-label={t.home.backAria}>
-          {t.home.back}
-        </NavBarLink>
-      </NavBarItems>
-      <NavBarActions>
-        <NavBarLanguage label={t.home.language} current={locale} languages={languagesFor(`/${locale}`, LOCALES)} />
-        <ThemeToggle label={t.home.theme} variant="ghost" />
-      </NavBarActions>
-    </NavBarRoot>
-  );
+/** The page's own title: the layout names every page without one « Kridoc ». */
+export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
+  return pageMetadata(asLocale((await params).locale));
 }
 
-/* Follow-up #3562: the footer's links come from the org JSON (`footerFor`) once Kridoc is a site of it; `org` itself is not passed
-   to the client footer (47 KB of facts), only the legal links are read from it. */
-function FamilyFooter({ locale, t }: Readonly<{ locale: Locale; t: Dictionary }>) {
-  const legal = org.footer.legal.map((l) => (
-    <SiteFooterLink key={l.id} href={l.url[locale]}>
-      {l.label[locale]}
-    </SiteFooterLink>
-  ));
-  return (
-    <SiteFooter
-      current="krizaka"
-      family={false}
-      labels={familyLabels[locale]}
-      aria-label={t.footer.label}
-      legal={legal}
-    >
-      <SiteFooterColumn title={t.footer.label}>
-        <SiteFooterLink href={contactUrl(locale)} aria-label={t.home.contactAria}>
-          {t.home.contact}
-        </SiteFooterLink>
-        <SiteFooterLink href={productsUrl(locale)} aria-label={t.footer.productsAria}>
-          {t.footer.products}
-        </SiteFooterLink>
-        <SiteFooterLink href={releaseNotesUrl(locale)} aria-label={t.footer.releaseNotesAria}>
-          {t.footer.releaseNotes}
-        </SiteFooterLink>
-      </SiteFooterColumn>
-    </SiteFooter>
-  );
-}
-
-export default async function Home({ params }: Readonly<{ params: Promise<{ locale: string }> }>) {
-  const locale = (await params).locale as Locale;
+export default async function Home({ params }: HomeProps) {
+  const locale = asLocale((await params).locale);
   const t = getDictionary(locale);
   return (
-    <>
+    // One width for the whole page: the bar, the h1, the table, the headings and the footer (the frame's own knob).
+    <div className="[--kz-page-max:80rem]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd(locale)) }} />
-      <Bar locale={locale} t={t} />
-      <main>
-        <PageHero align="start" backdrop="plain" eyebrow={t.home.byline} title={t.home.title} lead={t.home.lead}>
-          <div className="flex flex-col items-start gap-5">
-            <Stamp tone="wip">{t.home.status}</Stamp>
-            <p className="max-w-xl text-fg-secondary">{t.home.notOpen}</p>
-            <Button asChild variant="primary" size="lg">
-              <a href={contactUrl(locale)} aria-label={t.home.contactAria}>
-                {t.home.contact}
-              </a>
-            </Button>
+      <SkipLink href={anchorHref("content")}>{t.home.bar.skip}</SkipLink>
+      <HomeBar locale={locale} t={t.home} />
+      <main id={HOME_ANCHOR.content}>
+        <HomeHero locale={locale} t={t} />
+        <Section id={HOME_ANCHOR.limits} title={t.home.limits.title}>
+          <SentenceRows items={Object.values(t.home.limits.items)} />
+        </Section>
+        <Section id={HOME_ANCHOR.closing} title={t.home.closing.title}>
+          <div className="grid justify-items-start gap-5">
+            <ContactButton locale={locale} label={t.home.contact} />
+            <AccessState>{closedState(t.home)}</AccessState>
           </div>
-        </PageHero>
+        </Section>
       </main>
-      <FamilyFooter locale={locale} t={t} />
-    </>
+      <HomeFooter settings={footerSettings(locale, t)} words={t.footer} />
+    </div>
   );
 }

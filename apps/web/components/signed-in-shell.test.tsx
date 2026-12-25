@@ -37,22 +37,28 @@ function localFileOf(from: string, specifier: string): string | undefined {
   return [`${base}.ts`, `${base}.tsx`].find((file) => existsSync(file));
 }
 
+/** The names the other file exports, whatever this one calls them; a namespace brings every export, so it is named as a whole. */
+function boundNamesOf(bindings: ts.NamedImportBindings | undefined): string[] {
+  if (!bindings) return [];
+  if (ts.isNamespaceImport(bindings)) return [`* as ${bindings.name.text}`];
+  return bindings.elements
+    .filter((element) => !element.isTypeOnly)
+    .map((element) => (element.propertyName ?? element.name).text);
+}
+
 /** What an import brings at run time: the types are erased, so they cross the client boundary freely. */
 function valueNamesOf({ importClause }: ts.ImportDeclaration): string[] {
   if (!importClause || importClause.isTypeOnly) return [];
-  const named =
-    importClause.namedBindings && ts.isNamedImports(importClause.namedBindings)
-      ? importClause.namedBindings.elements.filter((element) => !element.isTypeOnly).map((element) => element.name.text)
-      : [];
+  const named = boundNamesOf(importClause.namedBindings);
   return importClause.name ? [importClause.name.text, ...named] : named;
 }
 
 const isComponentName = (name: string) => /^[A-Z][a-z]/.test(name);
 
 /** The values, other than components, that a server file takes from a client file: each one arrives as a client reference. */
-function valuesTakenFromClientFiles(file: string): string[] {
-  return sourceOf(file)
-    .statements.filter((statement) => ts.isImportDeclaration(statement))
+function valuesTakenFromClientFiles(file: string, source = sourceOf(file)): string[] {
+  return source.statements
+    .filter((statement) => ts.isImportDeclaration(statement))
     .flatMap((statement) => {
       const target = localFileOf(file, (statement.moduleSpecifier as ts.StringLiteral).text);
       if (!target || !isClientFile(target)) return [];
@@ -120,8 +126,23 @@ describe("SignedInShell", () => {
       expect(readFileSync(here(importer), "utf8"), importer).toContain('from "@/lib/shell-page"');
   });
 
+  it.each([
+    ["a value", 'import { shellNames } from "./SignedInShell";', ["shellNames"]],
+    ["a value renamed as a component", 'import { shellNames as Names } from "./SignedInShell";', ["shellNames"]],
+    ["a namespace", 'import * as Shell from "./SignedInShell";', ["* as Shell"]],
+    ["a component renamed as a value", 'import { SignedInShell as shell } from "./SignedInShell";', []],
+    ["a type", 'import { type ShellLabels as labels } from "./SignedInShell";', []],
+    ["a server file", 'import * as pages from "@/lib/shell-page";', []],
+  ])("the client-file guard reads %s", (_case, text, taken) => {
+    const file = here("./page.tsx");
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+    expect(valuesTakenFromClientFiles(file, source)).toEqual(
+      taken.map((name) => `components/page.tsx takes ${name} from components/SignedInShell.tsx`),
+    );
+  });
+
   it("no server file takes a value from a client file", () => {
-    expect(serverFiles().flatMap(valuesTakenFromClientFiles)).toEqual([]);
+    expect(serverFiles().flatMap((file) => valuesTakenFromClientFiles(file))).toEqual([]);
   });
 
   it("shows the Admin entries to an administrator only", () => {

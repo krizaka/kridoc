@@ -111,6 +111,22 @@ describe("the shared export guard", () => {
   });
 });
 
+/** The links that lead to a door of the application. The words are not judged: the home itself says that sign-in is closed. */
+const doorsOf = (html: string) =>
+  [...html.matchAll(/href="([^"]*)"/g)]
+    .map(([, href = ""]) => href)
+    .filter((href) => /\/(?:sign-in|account|documents|admin)(?:[/?#]|$)/.test(href));
+
+describe("the doors of an exported page", () => {
+  it("are its links, not its words", () => {
+    expect(doorsOf('<p>sign-up and sign-in are closed</p><a href="#limites">What is missing</a>')).toEqual([]);
+    expect(doorsOf('<a href="/en/sign-in?next=/en">Sign in</a><a href="/en/account">Account</a>')).toEqual([
+      "/en/sign-in?next=/en",
+      "/en/account",
+    ]);
+  });
+});
+
 /** The built folder (present after `pnpm build:public`): the home in both languages, no server part, no sign-in link. */
 describe.skipIf(!existsSync(join(__dirname, "../../out-public")))("the built export", () => {
   const out = join(__dirname, "../../out-public");
@@ -122,6 +138,6 @@ describe.skipIf(!existsSync(join(__dirname, "../../out-public")))("the built exp
   it.each(["fr", "en"])("has the %s home with no sign-in link", (locale) => {
     const html = readFileSync(join(out, locale, "index.html"), "utf8");
     expect(html).toContain(`lang="${locale}"`);
-    expect(html).not.toMatch(/sign-in|\/account|\/admin/);
+    expect(doorsOf(html)).toEqual([]);
   });
 });
