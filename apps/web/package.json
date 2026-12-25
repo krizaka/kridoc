@@ -43,6 +43,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@krizaka/a11y-audit": "^0.3.0",
     "@krizaka/config": "^0.29.3",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",

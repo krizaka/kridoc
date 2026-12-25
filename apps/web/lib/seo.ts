@@ -2,6 +2,7 @@
    and the JSON-LD of the site, every node leading back to the Krizaka Organization (the publisher). */
 import type { Metadata } from "next";
 
+import { closedState } from "@/lib/home/closed-state";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { KRIZAKA_URL, SITE_URL } from "@/lib/site";
 
@@ -30,28 +31,28 @@ export const CRAWLERS = [
 ] as const;
 
 export function pageMetadata(locale: Locale): Metadata {
-  const t = getDictionary(locale);
+  const { home, meta } = getDictionary(locale);
   const url = `${SITE_URL}/${locale}`;
   return {
-    title: { absolute: t.meta.siteName },
-    description: t.meta.description,
+    title: { absolute: meta.title },
+    description: home.hero.lead,
     alternates: {
       canonical: url,
       languages: { en: `${SITE_URL}/en`, fr: `${SITE_URL}/fr`, "x-default": `${SITE_URL}/fr` },
     },
     openGraph: {
       type: "website",
-      siteName: t.meta.siteName,
-      title: t.meta.siteName,
-      description: t.meta.description,
+      siteName: meta.siteName,
+      title: meta.title,
+      description: home.hero.lead,
       url,
       locale: locale === "en" ? "en_CA" : "fr_CA",
-      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: t.meta.siteName }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: meta.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: t.meta.siteName,
-      description: t.meta.description,
+      title: meta.title,
+      description: home.hero.lead,
       images: [OG_IMAGE],
     },
   };
@@ -68,7 +69,7 @@ export function siteJsonLd(locale: Locale) {
         "@id": `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: t.meta.siteName,
-        description: t.meta.description,
+        description: t.home.hero.lead,
         inLanguage: ["fr", "en"],
         publisher: ORG,
       },
@@ -78,15 +79,15 @@ export function siteJsonLd(locale: Locale) {
 
 /** llms.txt (llmstxt.org): what the site is, its key pages, and the way back to the family. Words come from messages/. */
 export function llmsText(): string {
-  const en = getDictionary("en");
-  return `# ${en.meta.siteName}
+  const { home, meta } = getDictionary("en");
+  return `# ${meta.siteName}
 
-> ${en.meta.description}
+> ${home.hero.lead}
 
 ## Key pages
 
-- [${getDictionary("fr").home.title} (fr)](${SITE_URL}/fr)
-- [${en.home.title} (en)](${SITE_URL}/en): ${en.home.lead} ${en.home.status}.
+- [${home.title} (fr)](${SITE_URL}/fr)
+- [${home.title} (en)](${SITE_URL}/en): ${home.hero.kept} ${home.hero.erased} ${closedState(home)}
 
 ## Publisher
 

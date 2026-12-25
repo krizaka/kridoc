@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
-
 import { org } from "@krizaka/org";
 import { describe, expect, it } from "vitest";
 
+import { homeHtml, linksOf } from "@/components/home/home-test-kit";
 import { LOCALES } from "@/lib/i18n";
 import { contactUrl } from "@/lib/site";
 import en from "@/messages/en.json";
@@ -19,11 +18,13 @@ describe("one-contact-path: every contact link goes to krizaka.com's contact pag
     expect(url.searchParams.get("topic")).toBe("kridoc");
     expect(url.searchParams.get("source")).toBe("kridoc-com");
   });
-  it("the page has no other contact: no mailto, no address typed, no contact link but contactUrl", () => {
-    const page = readFileSync(new URL("../app/[locale]/page.tsx", import.meta.url), "utf8");
-    expect(page).not.toMatch(/mailto:|\/contact["'`]/);
-    // The page's action and the footer's entry (krizaka-internal#8051): both are contactUrl.
-    expect(page.split("href={contactUrl(locale)}").length - 1).toBe(2);
+  it("every contact link of the home is the one contact address", async () => {
+    for (const locale of LOCALES) {
+      const html = await homeHtml(locale);
+      // The hero's action, the closing's and the footer's entry.
+      expect(linksOf(html).filter((href) => href.includes("/contact"))).toEqual(Array(3).fill(contactUrl(locale)));
+      expect(html).not.toContain("mailto:");
+    }
     expect(JSON.stringify({ fr, en })).not.toMatch(/mailto:|[\w.-]+@[\w-]+\.\w+/);
   });
 });

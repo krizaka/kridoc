@@ -1,29 +1,59 @@
 {
   "meta": {
     "siteName": "Kridoc",
-    "titleTemplate": "{title} · Kridoc",
-    "description": "Kridoc: your company documents, filed and found. In development: not open yet."
+    "title": "Kridoc: your clients’ documents, kept in Canada",
+    "titleTemplate": "{title} · Kridoc"
   },
   "home": {
     "title": "Kridoc",
-    "lead": "Your company documents, filed and found.",
     "status": "In development",
-    "byline": "A Krizaka product",
+    "access": "Access is by invitation: sign-up and sign-in are closed, and will open when our goal is reached.",
+    "contact": "Contact us",
     "language": "Language",
     "theme": "Theme",
-    "contact": "Contact us",
-    "contactAria": "Write to Krizaka about Kridoc (the form, in English)",
-    "notOpen": "Not open yet. Sign-up closed. A question, a need? Write to us.",
     "navLabel": "Main navigation",
-    "back": "Krizaka",
-    "backAria": "Back to krizaka.com (in English)"
+    "bar": {
+      "home": "Kridoc, top of the page",
+      "limits": "What is missing",
+      "openMenu": "Open the menu",
+      "closeMenu": "Close the menu",
+      "preferences": "Preferences",
+      "skip": "Skip to content"
+    },
+    "hero": {
+      "kept": "Kept in Canada.",
+      "erased": "Erased when due.",
+      "lead": "Kridoc keeps the documents your clients hand you. For small businesses in Québec.",
+      "listCaption": "The table of Kridoc’s Documents screen, with made-up documents. It sorts as it does in the app.",
+      "ruleCaption": "The retention setting, held by Kridoc’s administrator. To try: here it only computes, and saves nothing.",
+      "ruleResult": "“{title}”, added on {added}, is erased from {erased} on."
+    },
+    "documents": {
+      "lease": "Lease, unit 4 (example)",
+      "insurance": "Proof of insurance, tenant (example)",
+      "income": "Income statement, applicant (example)",
+      "employer": "Employer’s letter, applicant (example)"
+    },
+    "limits": {
+      "title": "What is still missing.",
+      "items": {
+        "keepsNothing": "Kridoc keeps no document yet. Erasing when due is written, but it is not in service yet.",
+        "noUpload": "You cannot send a file from the screen yet: the list is read and sorted.",
+        "noFolders": "No folders, search or sharing yet.",
+        "oneRetention": "One retention period, the same for every account: you do not choose it yet.",
+        "heldKeys": "Kridoc holds the encryption keys: this is not end-to-end encryption.",
+        "notLegalAdvice": "It does not replace a lawyer’s advice on Law 25."
+      }
+    },
+    "closing": {
+      "title": "Which documents do your clients hand you?"
+    }
   },
   "footer": {
     "label": "Footer",
-    "releaseNotes": "Release notes",
-    "releaseNotesAria": "Kridoc's release notes on krizaka.com (in English)",
-    "products": "Our products",
-    "productsAria": "Krizaka's products on krizaka.com (in English)"
+    "page": "On this page",
+    "publisher": "Publisher",
+    "krizaka": "Krizaka"
   },
   "auth": {
     "meta": {

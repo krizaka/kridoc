@@ -3,9 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 const host = vi.hoisted(() => ({ value: "www.kridoc.com" }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: host.value }) }));
 
+import { generateMetadata } from "@/app/[locale]/page";
 import { GET } from "@/app/llms.txt/route";
 import { llmsText } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import en from "@/messages/en.json";
+import fr from "@/messages/fr.json";
 
 describe("llms.txt", () => {
   it("names the site, links its pages and its sitemap, and leads back to Krizaka", () => {
@@ -42,6 +45,39 @@ describe("the family SEO contract", () => {
     expect(meta.openGraph?.images).toBeDefined();
     expect(meta.twitter).toBeDefined();
     expect(JSON.stringify(siteJsonLd("en"))).toContain("https://www.krizaka.com/#organization");
+  });
+});
+
+/* krizaka-internal#8010: the tab, the search result, the card and llms.txt say the promise of the home. */
+const PROMISE = {
+  fr: {
+    title: "Kridoc\u00a0: les documents de vos clients, gardés au Canada",
+    lead: "Kridoc garde les documents que vos clients vous confient. Pour les petites entreprises du Québec.",
+  },
+  en: {
+    title: "Kridoc: your clients’ documents, kept in Canada",
+    lead: "Kridoc keeps the documents your clients hand you. For small businesses in Québec.",
+  },
+} as const;
+
+describe("the promise outside the page", () => {
+  it("the metadata says the validated promise", async () => {
+    for (const locale of ["fr", "en"] as const) {
+      const { title, lead } = PROMISE[locale];
+      const meta = await generateMetadata({ params: Promise.resolve({ locale }) });
+      // Absolute: the layout's own title is « Kridoc », and its template would add the name a second time.
+      expect(meta.title).toEqual({ absolute: title });
+      expect(meta.description).toBe(lead);
+      expect(meta.openGraph).toMatchObject({ title, description: lead });
+      expect(meta.twitter).toMatchObject({ title, description: lead });
+      expect(siteJsonLd(locale)["@graph"][0]?.description).toBe(lead);
+    }
+    expect([fr.meta.title, en.meta.title]).toEqual([PROMISE.fr.title, PROMISE.en.title]);
+    const lines = llmsText().split("\n");
+    expect(lines).toContain(`> ${PROMISE.en.lead}`);
+    expect(lines).toContain(
+      `- [Kridoc (en)](${SITE_URL}/en): Kept in Canada. Erased when due. In development. Access is by invitation: sign-up and sign-in are closed, and will open when our goal is reached.`,
+    );
   });
 });
 
