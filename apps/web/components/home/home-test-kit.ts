@@ -18,7 +18,7 @@ export const linksOf = (html: string): string[] =>
 /** The words of a piece of HTML, as they are read. */
 export const textOf = (html: string): string =>
   html
-    .replaceAll(/<[^>]*>/g, " ")
+    .replaceAll(/<[^<>]*>/g, " ")
     .replaceAll("&#x27;", "'")
     .replaceAll("&quot;", '"')
     .replaceAll("&amp;", "&")
