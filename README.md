@@ -46,6 +46,7 @@ every Krizaka site), and the rules for agents are in [AGENTS.md](AGENTS.md) and 
 
 What runs in the Actions tab of this repository.
 
+- **Bump @krizaka packages** (`bump-krizaka.yml`): Moves every late @krizaka package after a release: one auto-merged PR for patches and minors, one apart for what may break. Runs when another repository triggers it, on demand.
 - **CI** (`ci.yml`): Lint, tests and build of the repository. Runs on push, on every pull request, in the merge queue.
 - **Dependabot auto-merge** (`dependabot-automerge.yml`): Auto-merges safe Dependabot updates. Runs on every pull request.
 - **Template drift** (`drift.yml`): Checks the repository against the template it started from. Runs on demand.
