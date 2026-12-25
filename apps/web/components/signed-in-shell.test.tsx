@@ -1,7 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { getDictionary } from "@/lib/i18n";
@@ -13,6 +15,61 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refres
 
 const t = getDictionary("en");
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+const APP_ROOT = here("../");
+
+const sourceOf = (file: string) => ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest);
+
+const isClientFile = (file: string) => {
+  const [first] = sourceOf(file).statements;
+  return (
+    !!first &&
+    ts.isExpressionStatement(first) &&
+    ts.isStringLiteral(first.expression) &&
+    first.expression.text === "use client"
+  );
+};
+
+/** The file a local import names (`@/…` or relative); a package's import is none of ours. */
+function localFileOf(from: string, specifier: string): string | undefined {
+  if (!specifier.startsWith("@/") && !specifier.startsWith(".")) return undefined;
+  const base = specifier.startsWith("@/") ? resolve(APP_ROOT, specifier.slice(2)) : resolve(dirname(from), specifier);
+  return [`${base}.ts`, `${base}.tsx`].find((file) => existsSync(file));
+}
+
+/** What an import brings at run time: the types are erased, so they cross the client boundary freely. */
+function valueNamesOf({ importClause }: ts.ImportDeclaration): string[] {
+  if (!importClause || importClause.isTypeOnly) return [];
+  const named =
+    importClause.namedBindings && ts.isNamedImports(importClause.namedBindings)
+      ? importClause.namedBindings.elements.filter((element) => !element.isTypeOnly).map((element) => element.name.text)
+      : [];
+  return importClause.name ? [importClause.name.text, ...named] : named;
+}
+
+const isComponentName = (name: string) => /^[A-Z][a-z]/.test(name);
+
+/** The values, other than components, that a server file takes from a client file: each one arrives as a client reference. */
+function valuesTakenFromClientFiles(file: string): string[] {
+  return sourceOf(file)
+    .statements.filter((statement) => ts.isImportDeclaration(statement))
+    .flatMap((statement) => {
+      const target = localFileOf(file, (statement.moduleSpecifier as ts.StringLiteral).text);
+      if (!target || !isClientFile(target)) return [];
+      return valueNamesOf(statement)
+        .filter((name) => !isComponentName(name))
+        .map((name) => `${file.slice(APP_ROOT.length)} takes ${name} from ${target.slice(APP_ROOT.length)}`);
+    });
+}
+
+const serverFiles = () =>
+  ["app", "components"]
+    .flatMap((folder) =>
+      readdirSync(resolve(APP_ROOT, folder), { recursive: true, encoding: "utf8" }).map((path) =>
+        resolve(APP_ROOT, folder, path),
+      ),
+    )
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes(".test.") && !isClientFile(file));
 
 function shellOf(isAdmin: boolean, current: "documents" | "account" | "users" | "storage" = "documents") {
   return renderToStaticMarkup(
@@ -46,6 +103,25 @@ describe("SignedInShell", () => {
 
   it("marks the current destination", () => {
     expect(shellOf(false, "account")).toMatch(/aria-current="page"[^>]*>|>[^<]*<[^>]*aria-current="page"/);
+  });
+
+  it("the page names live outside the client file", () => {
+    const owner = here("../lib/shell-page.ts");
+    expect(existsSync(owner)).toBe(true);
+    expect(isClientFile(owner)).toBe(false);
+    for (const importer of [
+      "./SignedInShell.tsx",
+      "../app/[locale]/(account)/documents/page.tsx",
+      "../app/[locale]/(account)/account/page.tsx",
+      "../app/[locale]/(account)/account/keys/page.tsx",
+      "../app/[locale]/(admin)/admin/storage/page.tsx",
+      "../app/[locale]/(admin)/admin/users/page.tsx",
+    ])
+      expect(readFileSync(here(importer), "utf8"), importer).toContain('from "@/lib/shell-page"');
+  });
+
+  it("no server file takes a value from a client file", () => {
+    expect(serverFiles().flatMap(valuesTakenFromClientFiles)).toEqual([]);
   });
 
   it("shows the Admin entries to an administrator only", () => {
