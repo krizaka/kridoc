@@ -1,5 +1,5 @@
 import { isLocalReturn } from "@krizaka/auth";
-import { KridocLogo } from "@krizaka/ui";
+import { ProductLogo } from "@krizaka/ui";
 import { AuthLayout } from "@krizaka/ui/auth-layout";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -33,7 +33,7 @@ export default async function SignInPage({
     <AuthLayout
       brand={
         <Link href={`/${locale}`} className="inline-flex items-center gap-2">
-          <KridocLogo size={28} /> Kridoc
+          <ProductLogo id="kridoc" size={28} /> Kridoc
         </Link>
       }
       promise={t.promise}

@@ -1,7 +1,7 @@
 "use client";
 
 import { krizakaFetch, useMutation } from "@krizaka/query";
-import { KridocLogo } from "@krizaka/ui";
+import { ProductLogo } from "@krizaka/ui";
 import { AccountMenu } from "@krizaka/ui/account-menu";
 import { AppShell } from "@krizaka/ui/app-shell";
 import Link from "next/link";
@@ -112,7 +112,7 @@ export function SignedInShell({
           label={labels.navigation}
           brand={
             <>
-              <KridocLogo size={24} /> {labels.brand}
+              <ProductLogo id="kridoc" size={24} /> {labels.brand}
             </>
           }
           closeLabel={labels.closeMenu}

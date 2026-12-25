@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-import { KridocLogo } from "@krizaka/ui";
+import { ProductLogo } from "@krizaka/ui";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -8,22 +8,22 @@ import { describe, expect, it } from "vitest";
 import { GET as socialCard } from "@/app/og.png/route";
 import { BRAND_MARK_FILE } from "@/lib/brand-mark";
 
-/* krizaka-internal#4212: kridoc.com shows the current Kridoc mark of @krizaka/ui (the sapphire crane: neck, beak, two wings, a lit
-   eye), never the older glyph. The mark's own paths carry the proof: a gradient neck stroke, a beak, wings, an eye core. */
-const still = () => renderToStaticMarkup(createElement(KridocLogo, { size: 64, animated: false }));
+/* krizaka-internal#4212, #7981: Kridoc shows the current mark of @krizaka/ui, never an older drawing. The file is the small drawing
+   (below 32 px), still, in fixed colours: a favicon has no page theme. */
+const small = () =>
+  renderToStaticMarkup(createElement(ProductLogo, { id: "kridoc", size: 24, animated: false, theme: "light" }));
 
 describe("the Kridoc logo", () => {
-  it("is the crane mark of the latest @krizaka/ui", () => {
-    const svg = renderToStaticMarkup(createElement(KridocLogo, { size: 24, title: "Kridoc" }));
-    expect(svg).toContain("<linearGradient");
-    expect(svg).toContain('stroke-linecap="round"');
-    expect(svg.match(/<path/g)?.length).toBeGreaterThanOrEqual(4);
-    expect(svg.match(/<circle/g)?.length).toBeGreaterThanOrEqual(3);
+  it("is the flat two-blue crane of the current @krizaka/ui", () => {
+    const svg = small();
+    expect(svg).toContain('fill="#2c6ae8"');
+    expect(svg).toContain('fill="#2355ba"');
+    expect(svg).not.toContain("Gradient");
   });
 
   it("is the favicon file (app/icon.svg), in step with the installed package", () => {
-    if (process.env.UPDATE_BRAND_MARK === "1") writeFileSync(BRAND_MARK_FILE, `${still()}\n`);
-    expect(readFileSync(BRAND_MARK_FILE, "utf8").trim()).toBe(still());
+    if (process.env.UPDATE_BRAND_MARK === "1") writeFileSync(BRAND_MARK_FILE, `${small()}\n`);
+    expect(readFileSync(BRAND_MARK_FILE, "utf8").trim()).toBe(small());
   });
 
   it("is on the social card", async () => {
