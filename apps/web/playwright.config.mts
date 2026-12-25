@@ -5,10 +5,12 @@ import { join } from "node:path";
 
 import { defineConfig } from "@playwright/test";
 
+import { SCANNER } from "./e2e/scanner.setup.mts";
+
 /**
  * The journeys of the product through a real browser (`pnpm test:e2e`): the app in development mode on a throwaway port, over a real
  * PostgreSQL named by DATABASE_URL (the journeys make and drop their own database `kridoc_e2e` on it), the local storage adapter in a
- * temporary folder. Never production, never a real secret: every value below is made up for the run.
+ * temporary folder, a real malware scanner in Docker. Never production, never a real secret: every value below is made up for the run.
  */
 const PORT = 3107;
 const BASE_URL = `http://localhost:${PORT}`;
@@ -20,9 +22,11 @@ database.pathname = "/kridoc_e2e";
 export default defineConfig({
   testDir: "e2e",
   testMatch: /\.journey\.mts$/,
-  globalSetup: "./e2e/database.setup.mts",
+  globalSetup: ["./e2e/database.setup.mts", "./e2e/scanner.setup.mts"],
   fullyParallel: false,
   workers: 1,
+  // A page is compiled on its first visit (development mode): on a CI runner the first journey takes 15 s, half of Playwright's default limit.
+  timeout: 60_000,
   reporter: [["list"]],
   use: { baseURL: BASE_URL },
   webServer: {
@@ -40,6 +44,8 @@ export default defineConfig({
       MEDIA_STORAGE_ROOT: mkdtempSync(join(tmpdir(), "kridoc-e2e-")),
       MEDIA_DOCUMENTS_TENANT: "kridoc-e2e",
       MEDIA_VAULT_KEY: randomBytes(32).toString("base64"),
+      MEDIA_SCAN_CLAMD_HOST: SCANNER.host,
+      MEDIA_SCAN_CLAMD_PORT: String(SCANNER.port),
     },
   },
 });

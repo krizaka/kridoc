@@ -30,7 +30,13 @@ jobs:
       postgres-name: kridoc_db
       env: |
         DATABASE_URL=postgresql://kridoc_db:ci-only-password@localhost:5432/kridoc_db
+        PAGES_CAPTURES_DIR=/tmp/kridoc-captures
       after-build: scripts/ci-after-build.sh
+      # The browser journeys (apps/web/e2e/*.journey.mts, krizaka-internal#8143): a red one turns the gate, so the required check, red.
+      # One browser, one machine, and only when a file they cover changed. The pages journey exists only when PAGES_CAPTURES_DIR is set.
+      e2e-script: e2e:ci
+      e2e-browsers: chromium
+      e2e-relevant: '^apps/web/|^infra/migrations/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.npmrc)$|^\.github/workflows/ci\.yml$'
       # SonarCloud CI analysis with the coverage of apps/web (krizaka-internal#3553); the CTO turns Automatic Analysis off.
       sonar: true
       sonar-coverage-paths: apps/web/coverage/lcov.info

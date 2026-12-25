@@ -12,6 +12,7 @@
     "check:i18n": "krizaka-i18n check apps/web/messages",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test && vitest run && node --test --test-timeout=120000 --test-force-exit scripts/check-template-drift.test.mjs scripts/promote-production.test.mjs scripts/ci-triggers.test.mjs",
+    "e2e:ci": "sh -c 'pnpm --filter @kridoc/web exec playwright test \"$@\"'",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
     "drift": "node scripts/check-template-drift.mjs",
     "seo:check": "krizaka-seo-family --base http://localhost:3000 --host https://www.kridoc.com --types WebSite",
@@ -26,6 +27,7 @@
     "@ast-grep/cli": "0.51.0",
     "@krizaka/config": "^0.25.0",
     "@krizaka/i18n": "^0.2.4",
+    "@playwright/test": "^1.65.1",
     "prettier": "^3.9.10",
     "turbo": "^2.11.7",
     "vitest": "^5.0.5"
