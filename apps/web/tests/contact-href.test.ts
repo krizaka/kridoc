@@ -22,7 +22,8 @@ describe("one-contact-path: every contact link goes to krizaka.com's contact pag
   it("the page has no other contact: no mailto, no address typed, no contact link but contactUrl", () => {
     const page = readFileSync(new URL("../app/[locale]/page.tsx", import.meta.url), "utf8");
     expect(page).not.toMatch(/mailto:|\/contact["'`]/);
-    expect(page.split("contactUrl(locale)").length - 1).toBe(1);
+    // The page's action and the footer's entry (krizaka-internal#8051): both are contactUrl.
+    expect(page.split("href={contactUrl(locale)}").length - 1).toBe(2);
     expect(JSON.stringify({ fr, en })).not.toMatch(/mailto:|[\w.-]+@[\w-]+\.\w+/);
   });
 });

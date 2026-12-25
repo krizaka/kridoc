@@ -59,11 +59,11 @@ describe("a site for a product in development", () => {
   });
 });
 
-describe("the product names its own licence (krizaka-internal#4148)", () => {
-  it("llms.txt says FSL-1.1-ALv2 with a link to LICENSE.md and makes no open-source claim", () => {
+// The repository turns private and the public pages show no link to the code (krizaka-internal#8051); the licence of the code is unchanged.
+describe("llms.txt and the code", () => {
+  it("llms.txt links no code", () => {
     const text = llmsText();
-    expect(text).toContain("FSL-1.1-ALv2");
-    expect(text).toContain("https://github.com/krizaka/kridoc/blob/main/LICENSE.md");
+    expect(text).not.toMatch(/github|repository|licen[cs]e|## Source/i);
     expect(text).not.toMatch(/Apache|\bMIT\b|open[- ]source|\blibre\b/i);
   });
 });

@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 
 import { getDictionary, type Locale } from "@/lib/i18n";
-import { KRIZAKA_URL, LICENSE_URL, REPO_URL, SITE_URL } from "@/lib/site";
+import { KRIZAKA_URL, SITE_URL } from "@/lib/site";
 
 export const ORG_ID = `${KRIZAKA_URL}/#organization`;
 const ORG = { "@type": "Organization", "@id": ORG_ID, name: "Krizaka", url: KRIZAKA_URL };
@@ -76,7 +76,7 @@ export function siteJsonLd(locale: Locale) {
   };
 }
 
-/** llms.txt (llmstxt.org): what the site is, its key pages, its source, and the way back to the family. Words come from messages/. */
+/** llms.txt (llmstxt.org): what the site is, its key pages, and the way back to the family. Words come from messages/. */
 export function llmsText(): string {
   const en = getDictionary("en");
   return `# ${en.meta.siteName}
@@ -87,10 +87,6 @@ export function llmsText(): string {
 
 - [${getDictionary("fr").home.title} (fr)](${SITE_URL}/fr)
 - [${en.home.title} (en)](${SITE_URL}/en): ${en.home.lead} ${en.home.status}.
-
-## Source
-
-- [Repository](${REPO_URL}) (FSL-1.1-ALv2, [licence](${LICENSE_URL}))
 
 ## Publisher
 
