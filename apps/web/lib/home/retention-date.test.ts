@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ownerObjectsOf } from "@/lib/storage/document-vault";
 import { sweepStorage } from "@/lib/storage/retention-sweep";
 
-import { erasedAfter, retentionOf } from "./retention-date";
+import { erasedFrom, retentionOf } from "./retention-date";
 
 const ADDED = "2026-12-22T15:04:00.000Z";
 const BOUNDS = { min: 30, max: 3650 };
@@ -49,16 +49,19 @@ async function erasedAt(now: string, retentionDays: number): Promise<number> {
 
 describe("the day a document is erased", () => {
   it("the default retention erases ten years later", () => {
-    expect(erasedAfter(ADDED, 3650)).toBe("2036-12-19");
+    expect(erasedFrom(ADDED, 3650)).toBe("2036-12-19");
   });
 
   it("the date follows the cutoff of the retention job", async () => {
-    for (const [days, day, next] of [
-      [3650, "2036-12-19", "2036-12-20"],
-      [30, "2027-01-21", "2027-01-22"],
+    for (const [days, eve, day, next] of [
+      [3650, "2036-12-18", "2036-12-19", "2036-12-20"],
+      [30, "2027-01-20", "2027-01-21", "2027-01-22"],
     ] as const) {
-      expect(erasedAfter(ADDED, days)).toBe(day);
-      expect(await erasedAt(`${day}T00:00:00.000Z`, days)).toBe(0);
+      expect(erasedFrom(ADDED, days)).toBe(day);
+      expect(await erasedAt(`${eve}T23:59:59.000Z`, days)).toBe(0);
+      // On the day itself the hour decides: the document was added at 15:04, so a run at noon keeps it and one at 16:00 erases it.
+      expect(await erasedAt(`${day}T12:00:00.000Z`, days)).toBe(0);
+      expect(await erasedAt(`${day}T16:00:00.000Z`, days)).toBe(1);
       expect(await erasedAt(`${next}T00:00:00.000Z`, days)).toBe(1);
     }
   });

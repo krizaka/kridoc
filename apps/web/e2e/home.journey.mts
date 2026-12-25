@@ -74,6 +74,32 @@ test.describe("the home", () => {
       }
   });
 
+  test("a date never breaks at its hyphen", async ({ page }) => {
+    for (const [locale] of HOMES)
+      for (const width of [320, 360, 390, 414, 768, 1440]) {
+        await open(page, locale, [width, 844]);
+        const dates = await page.evaluate(() => {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const found: { date: string; lines: number }[] = [];
+          for (let node = walker.nextNode(); node; node = walker.nextNode())
+            for (const { 0: date, index } of (node.textContent ?? "").matchAll(/\d{4}-\d{2}-\d{2}/g)) {
+              const range = document.createRange();
+              range.setStart(node, index);
+              range.setEnd(node, index + date.length);
+              const lines = new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+              if (lines) found.push({ date, lines });
+            }
+          return found;
+        });
+        // The four rows of the table, and the two days of the retention sentence.
+        expect(dates.length, `the dates of /${locale} at ${width} px`).toBeGreaterThanOrEqual(6);
+        expect(
+          dates.filter(({ lines }) => lines > 1),
+          `/${locale} at ${width} px`,
+        ).toEqual([]);
+      }
+  });
+
   test("the home passes the accessibility audit", async ({ page }) => {
     for (const [locale, t] of HOMES)
       for (const colorScheme of THEMES)

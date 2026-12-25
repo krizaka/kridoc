@@ -1,5 +1,5 @@
 import { ThemeProvider } from "@krizaka/ui/theme";
-import { createElement, isValidElement, type ReactNode, useId } from "react";
+import { createElement, type ReactNode, useId } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -7,6 +7,7 @@ import SignInPage, { generateMetadata as signInMetadata } from "@/app/[locale]/(
 import Home, { generateMetadata as homeMetadata } from "@/app/[locale]/page";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { dataOf } from "@/components/home/page-guard-kit";
 import { getDictionary, LOCALES } from "@/lib/i18n";
 import { llmsText } from "@/lib/seo";
 
@@ -35,31 +36,6 @@ const render = (page: ReactNode) =>
   renderToStaticMarkup(createElement(ThemeProvider, null, page))
     .replaceAll(/ class="[^"]*"/g, "")
     .replaceAll(/<path [^>]*>/g, "");
-
-type Component = (props: unknown) => ReactNode;
-
-/** What a component draws, or nothing when it is the browser's: a hook outside a render throws, and its props are its data. */
-function drawnBy(component: Component, props: unknown): ReactNode {
-  try {
-    return component(props);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The data of a built page: what the server hands to the components of the browser is written in the page, drawn or not
- * (krizaka-internal#8010: the footer's words named the code host while no line of the page showed it).
- */
-function dataOf(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.flatMap(dataOf);
-  if (!value || typeof value !== "object") return [];
-  if (!isValidElement<Record<string, unknown>>(value)) return Object.values(value).flatMap(dataOf);
-  const { type, props } = value;
-  const own = Object.entries(props).flatMap(([name, prop]) => (name === "className" ? [] : dataOf(prop)));
-  return typeof type === "function" ? [...own, ...dataOf(drawnBy(type as Component, props))] : own;
-}
 
 async function publicTexts() {
   const texts: [string, string][] = [

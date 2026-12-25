@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { NavBarItems, NavBarLink, NavBarMobile, NavBarMobileLink, NavBarRoot } from "@krizaka/ui/nav-bar";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import Home from "@/app/[locale]/page";
 import { LOCALES } from "@/lib/i18n";
 
 import { homeHtml, linksOf, pieceOf, textOf } from "./home-test-kit";
+import { dataOf, doorsOf } from "./page-guard-kit";
 
 /* The home of www.kridoc.com, first part (krizaka-internal#8010): the validated words, no door, no dead anchor. */
 const HERO = {
@@ -44,7 +48,14 @@ const sectionOf = (html: string, id: string) =>
     .map(([section]) => section)
     .find((s) => s.includes(`id="${id}"`));
 
+/** The doors in what the server hands to the browser: the links of a closed menu are there, never in the rendered page. */
+const doorsInData = (page: unknown) => doorsOf(JSON.stringify(dataOf(page)));
+
 describe("the home", () => {
+  // React also logs each hook that throws while the data is read (page-guard-kit.ts).
+  beforeAll(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+  afterAll(() => vi.restoreAllMocks());
+
   it("the hero says the promise, for whom, and that access is closed", async () => {
     for (const locale of LOCALES) {
       const html = await homeHtml(locale);
@@ -63,12 +74,33 @@ describe("the home", () => {
       const html = await homeHtml(locale);
       const links = linksOf(html);
       expect(links.length).toBeGreaterThan(5);
-      expect(links.filter((href) => /sign-?(in|up)|login|register|\/account|\/admin|\/documents/i.test(href))).toEqual(
-        [],
-      );
+      expect(doorsOf(html)).toEqual([]);
+      expect(doorsInData(await Home({ params: Promise.resolve({ locale }) }))).toEqual([]);
       expect(links.filter((href) => /github|gitlab|bitbucket/i.test(href))).toEqual([]);
       expect(html).not.toContain("<form");
     }
+  });
+
+  it("a door is seen in the desktop bar, and in the phone menu that the page does not draw", () => {
+    const desktop = (
+      <NavBarRoot label="Navigation">
+        <NavBarItems>
+          <NavBarLink href="/fr/sign-in">Se connecter</NavBarLink>
+        </NavBarItems>
+      </NavBarRoot>
+    );
+    expect(doorsOf(renderToStaticMarkup(desktop))).toEqual(["/fr/sign-in"]);
+    expect(doorsInData(desktop)).toEqual(["/fr/sign-in"]);
+
+    const phone = (
+      <NavBarRoot label="Navigation">
+        <NavBarMobile openLabel="Ouvrir" closeLabel="Fermer">
+          <NavBarMobileLink href="/fr/sign-up">Créer un compte</NavBarMobileLink>
+        </NavBarMobile>
+      </NavBarRoot>
+    );
+    expect(renderToStaticMarkup(phone)).not.toContain("sign-up");
+    expect(doorsInData(phone)).toEqual(["/fr/sign-up"]);
   });
 
   it("no anchor leads nowhere", async () => {

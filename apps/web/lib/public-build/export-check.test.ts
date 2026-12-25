@@ -5,6 +5,8 @@ import { dirname, join, relative } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { doorsOf } from "@/components/home/page-guard-kit";
+
 import { checkRoutes, exportDirOf, GUARD_BIN, guardArgs, routeOf } from "../../scripts/check-public-export.mjs";
 import { PUBLIC_ROUTES, stagedAppFiles } from "./routes.mjs";
 
@@ -111,12 +113,6 @@ describe("the shared export guard", () => {
   });
 });
 
-/** The links that lead to a door of the application. The words are not judged: the home itself says that sign-in is closed. */
-const doorsOf = (html: string) =>
-  [...html.matchAll(/href="([^"]*)"/g)]
-    .map(([, href = ""]) => href)
-    .filter((href) => /\/(?:sign-in|account|documents|admin)(?:[/?#]|$)/.test(href));
-
 describe("the doors of an exported page", () => {
   it("are its links, not its words", () => {
     expect(doorsOf('<p>sign-up and sign-in are closed</p><a href="#limites">What is missing</a>')).toEqual([]);
@@ -124,6 +120,16 @@ describe("the doors of an exported page", () => {
       "/en/sign-in?next=/en",
       "/en/account",
     ]);
+    expect(doorsOf('<a href="/en/sign-up">Sign up</a>')).toEqual(["/en/sign-up"]);
+  });
+
+  it("are read in the page's data, where the links of a closed menu are", () => {
+    const data = String.raw`<script>self.__next_f.push([1,"[\"$\",\"$L21\",null,{\"href\":\"/fr/sign-in\",\"children\":\"Se connecter\"}]"])</script>`;
+    expect(doorsOf(data)).toEqual(["/fr/sign-in"]);
+    expect(doorsOf(data.replace("/fr/sign-in", String.raw`/fr/sign-up?a=1\u0026b=2`))).toEqual([
+      String.raw`/fr/sign-up?a=1\u0026b=2`,
+    ]);
+    expect(doorsOf(data.replace("/fr/sign-in", "/fr"))).toEqual([]);
   });
 });
 
@@ -135,7 +141,7 @@ describe.skipIf(!existsSync(join(__dirname, "../../out-public")))("the built exp
     const all = readdirSync(out, { recursive: true }).map(String);
     expect(all.filter((f) => /(^|\/)(api|sign-in|account|documents|admin)(\/|$)/.test(f))).toEqual([]);
   });
-  it.each(["fr", "en"])("has the %s home with no sign-in link", (locale) => {
+  it.each(["fr", "en"])("has the %s home with no door, in its links or its data", (locale) => {
     const html = readFileSync(join(out, locale, "index.html"), "utf8");
     expect(html).toContain(`lang="${locale}"`);
     expect(doorsOf(html)).toEqual([]);

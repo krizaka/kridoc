@@ -26,7 +26,7 @@
       "lead": "Kridoc keeps the documents your clients hand you. For small businesses in Québec.",
       "listCaption": "The table of Kridoc’s Documents screen, with made-up documents. It sorts as it does in the app.",
       "ruleCaption": "The retention setting, held by Kridoc’s administrator. To try: here it only computes, and saves nothing.",
-      "ruleResult": "“{title}”, added on {added}, is erased after {erased}."
+      "ruleResult": "“{title}”, added on {added}, is erased from {erased} on."
     },
     "documents": {
       "lease": "Lease, unit 4 (example)",

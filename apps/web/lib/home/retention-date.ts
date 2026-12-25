@@ -13,10 +13,10 @@ export interface RetentionBounds {
 export const dayOf = (instant: string): string => instant.slice(0, ISO_DAY_LENGTH);
 
 /**
- * The day after which a document is erased: its instant plus the retention in days of 24 hours, as `sweepStorage` cuts
- * (lib/storage/retention-sweep.ts removes what is older than now minus the retention).
+ * The day from which a document is erased: its instant plus the retention in days of 24 hours, as `sweepStorage` cuts
+ * (lib/storage/retention-sweep.ts removes what is older than now minus the retention). A run later that same day already erases it.
  */
-export const erasedAfter = (createdAt: string, retentionDays: number): string =>
+export const erasedFrom = (createdAt: string, retentionDays: number): string =>
   dayOf(addHours(createdAt, retentionDays * HOURS_PER_DAY).toISOString());
 
 /** The whole number of days a person typed, or null when it is not one or is outside the bounds. */

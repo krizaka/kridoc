@@ -26,7 +26,7 @@
       "lead": "Kridoc garde les documents que vos clients vous confient. Pour les petites entreprises du Québec.",
       "listCaption": "Le tableau de l’écran Documents de Kridoc, avec des documents inventés. Il se trie comme dans l’application.",
       "ruleCaption": "Le réglage de conservation, tenu par l’administrateur de Kridoc. À l’essai : ici il calcule, et n’enregistre rien.",
-      "ruleResult": "« {title} », ajouté le {added}, est effacé après le {erased}."
+      "ruleResult": "« {title} », ajouté le {added}, est effacé à partir du {erased}."
     },
     "documents": {
       "lease": "Bail, logement 4 (exemple)",

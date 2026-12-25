@@ -11,8 +11,8 @@ const HINT = {
 } as const;
 
 const RESULT = {
-  fr: "«\u00a0Bail, logement 4 (exemple)\u00a0», ajouté le 2026-12-22, est effacé après le 2036-12-19.",
-  en: "“Lease, unit 4 (example)”, added on 2026-12-22, is erased after 2036-12-19.",
+  fr: "«\u00a0Bail, logement 4 (exemple)\u00a0», ajouté le 2026-12-22, est effacé à partir du 2036-12-19.",
+  en: "“Lease, unit 4 (example)”, added on 2026-12-22, is erased from 2036-12-19 on.",
 } as const;
 
 describe("the retention field of the home", () => {
@@ -24,7 +24,8 @@ describe("the retention field of the home", () => {
       expect(input).toContain('value="3650"');
       expect(input).not.toContain(" aria-invalid=");
       expect(textOf(html)).toContain(HINT[locale]);
-      expect(textOf(html)).toContain(RESULT[locale]);
+      const [, sentence = ""] = /aria-live="polite"[^>]*>([\s\S]*?)<\/p>/.exec(html) ?? [];
+      expect(sentence.replaceAll(/<[^<>]*>/g, "")).toBe(RESULT[locale]);
     }
   });
 });
