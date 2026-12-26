@@ -24,7 +24,7 @@ function ProductAtHand({ locale, t }: Readonly<{ locale: Locale; t: Messages }>)
   return (
     <div className="mt-[clamp(2rem,3.6vw,3rem)] grid items-stretch gap-x-4 gap-y-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <Figure caption={hero.listCaption}>
-        <DocumentsTable documents={documents} labels={t.account.documents.table} />
+        <DocumentsTable documents={documents} labels={t.account.documents.table} types={t.documents.types} />
       </Figure>
       {newest ? (
         <Figure caption={hero.ruleCaption}>

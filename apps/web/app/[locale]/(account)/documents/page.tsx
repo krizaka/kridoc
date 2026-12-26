@@ -42,7 +42,7 @@ export default async function DocumentsPage({ params }: Readonly<{ params: Promi
         {documents.length === 0 ? (
           <EmptyState title={t.account.documents.empty} description={t.account.documents.emptyHint} />
         ) : (
-          <DocumentsTable documents={documents} labels={t.account.documents.table} />
+          <DocumentsTable documents={documents} labels={t.account.documents.table} types={t.documents.types} />
         )}
       </div>
     </SignedInShell>

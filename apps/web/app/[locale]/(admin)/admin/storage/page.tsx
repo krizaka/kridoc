@@ -94,7 +94,7 @@ export default async function StorageAdminPage({ params }: Readonly<{ params: Pr
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
         <p className="text-sm text-fg-muted">{t.description}</p>
-        <StorageSettingsForm locale={locale} {...formPropsOf(t, settings)} />
+        <StorageSettingsForm locale={locale} typeNames={dictionary.documents.types} {...formPropsOf(t, settings)} />
         <section aria-labelledby="storage-audit" className="flex flex-col gap-3">
           <h2 id="storage-audit" className="text-lg font-semibold text-fg">
             {t.auditTitle}
