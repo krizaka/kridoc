@@ -30,3 +30,9 @@ export function pieceOf(html: string, open: string, close: string): string {
   const start = html.indexOf(open);
   return start < 0 ? "" : html.slice(start, html.indexOf(close, start) + close.length);
 }
+
+/** The section of the page with this anchor, or nothing. */
+export const sectionOf = (html: string, id: string): string =>
+  [...html.matchAll(/<section\b[\s\S]*?<\/section>/g)]
+    .map(([section]) => section)
+    .find((section) => section.includes(` id="${id}"`)) ?? "";

@@ -6,12 +6,12 @@ import { Field, Input } from "@krizaka/ui/field";
 import { useId, useState } from "react";
 
 import { dayOf, erasedFrom, retentionOf } from "@/lib/home/retention-date";
-import type { RetentionSetting } from "@/lib/home/retention-setting";
+import type { StorageBounds } from "@/lib/home/storage-bounds";
 
 export interface RetentionRuleProps {
   /** The app's own words for the setting; `result` holds the places `{title}`, `{added}` and `{erased}`. */
   labels: { label: string; hint: string; refusal: string; result: string };
-  setting: RetentionSetting;
+  setting: StorageBounds;
   document: { title: string; createdAt: string };
 }
 

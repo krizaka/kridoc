@@ -14,6 +14,8 @@
     "navLabel": "Main navigation",
     "bar": {
       "home": "Kridoc, top of the page",
+      "file": "One file",
+      "answers": "Your answers",
       "limits": "What is missing",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
@@ -24,6 +26,7 @@
       "kept": "Kept in Canada.",
       "erased": "Erased when due.",
       "lead": "Kridoc keeps the documents your clients hand you. For small businesses in Québec.",
+      "follow": "Follow one file",
       "listCaption": "The table of Kridoc’s Documents screen, with made-up documents. It sorts as it does in the app.",
       "ruleCaption": "The retention setting, held by Kridoc’s administrator. To try: here it only computes, and saves nothing.",
       "ruleResult": "“{title}”, added on {added}, is erased from {erased} on."
@@ -33,6 +36,105 @@
       "insurance": "Proof of insurance, tenant (example)",
       "income": "Income statement, applicant (example)",
       "employer": "Employer’s letter, applicant (example)"
+    },
+    "file": {
+      "title": "What Kridoc does with a file.",
+      "lead": "Pick a file. The refusals are Kridoc’s own sentences, word for word.",
+      "pick": "The file received",
+      "given": "The file",
+      "answer": "Kridoc’s answer",
+      "quoted": "“{sentence}”",
+      "then": "Then",
+      "note": "Made-up files. The refusal sentences are the ones Kridoc shows.",
+      "accepted": "It enters your documents.",
+      "cases": {
+        "clean": {
+          "tab": "A clean PDF",
+          "outcome": "kept",
+          "given": "Lease, unit 4 (example) · PDF · 33 KB",
+          "steps": {
+            "apart": "It arrives apart, outside your documents.",
+            "checked": "Kridoc checks its size, then its type, read from the file itself.",
+            "scanned": "The virus scan finds nothing.",
+            "sealed": "It is encrypted under a key of your account alone, and kept in Canada.",
+            "erased": "It is erased once the retention period has passed."
+          }
+        },
+        "infected": {
+          "tab": "An infected file",
+          "outcome": "refused, erased",
+          "given": "Invoice received by e-mail (example) · PDF · 310 KB",
+          "steps": {
+            "erased": "The file is erased.",
+            "nothing": "Nothing enters your documents."
+          }
+        },
+        "type": {
+          "tab": "A type not accepted",
+          "outcome": "refused, erased",
+          "given": "Budget (example) · spreadsheet · 48 KB",
+          "steps": {
+            "read": "Kridoc reads the type from the file, not from its name.",
+            "erased": "The file is erased."
+          }
+        },
+        "big": {
+          "tab": "A file too large",
+          "outcome": "refused, erased",
+          "given": "Scanned folder (example) · PDF · 140 MB",
+          "steps": {
+            "bounds": "The largest size is set between {min} and {max} MB.",
+            "erased": "The file is erased."
+          }
+        },
+        "held": {
+          "tab": "The scan does not answer",
+          "outcome": "not checked, try again",
+          "given": "Lease, unit 7 (example) · PDF · 201 KB",
+          "steps": {
+            "apart": "The file stays apart.",
+            "unchecked": "It does not enter your documents without being checked."
+          }
+        }
+      }
+    },
+    "answers": {
+      "title": "What your clients will ask you.",
+      "lead": "And what Kridoc lets you answer.",
+      "items": {
+        "where": {
+          "question": "Where are the documents?",
+          "answer": "In Canada. Without storage located in Canada, Kridoc refuses to turn documents on."
+        },
+        "who": {
+          "question": "Who can open them?",
+          "answer": "Your account. Each file is encrypted under a key of the account alone: another account cannot open it."
+        },
+        "when": {
+          "question": "When are they erased?",
+          "answer": "Once the retention period has passed. Unless it is set, it is {defaultDays} days, ten years."
+        },
+        "rules": {
+          "question": "Who changes the rules?",
+          "answer": "Kridoc’s administrator. Each change is noted: who, before, after."
+        }
+      },
+      "rulesTitle": "The rules and their bounds",
+      "rules": {
+        "retention": {
+          "term": "Retention",
+          "details": "{min} to {max} days"
+        },
+        "size": {
+          "term": "Largest file",
+          "details": "{min} to {max} MB"
+        },
+        "types": {
+          "term": "Accepted types",
+          "details": "PDF, PNG, JPEG, WebP"
+        }
+      },
+      "rulesNote": "Read from Kridoc’s settings. A value outside its bounds is refused, and nothing is changed."
     },
     "limits": {
       "title": "What is still missing.",

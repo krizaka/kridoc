@@ -4,12 +4,16 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import fr from "../messages/fr.json" with { type: "json" };
 
-/* The home as a visitor meets it (krizaka-internal#8010): both languages, both themes, from the smallest phone to the desktop. */
+/* The home as a visitor meets it (krizaka-internal#8010, #8086): both languages, both themes, from the smallest phone to the desktop. */
 const HOMES = [
   ["fr", fr],
   ["en", en],
 ] as const;
 const THEMES = ["light", "dark"] as const;
+
+/** The picker of files: its tabs, and the one panel shown. */
+const fileTabs = (page: Page, t: typeof fr) => page.getByRole("tablist", { name: t.home.file.pick }).getByRole("tab");
+const filePanel = (page: Page) => page.getByRole("tabpanel");
 
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const stateOf = (page: Page, t: typeof fr) => page.getByText(`${t.home.status}. ${t.home.access}`).first();
@@ -118,6 +122,56 @@ test.describe("the home", () => {
         }
   });
 
+  test("every file case passes the accessibility audit", async ({ page }) => {
+    for (const [locale, t] of HOMES)
+      for (const colorScheme of THEMES)
+        for (const width of [390, 1440]) {
+          await open(page, locale, [width, 900], colorScheme);
+          for (const { tab, given } of Object.values(t.home.file.cases)) {
+            await fileTabs(page, t).filter({ hasText: tab }).click();
+            await expect(filePanel(page)).toContainText(given);
+            // A panel enters with a short fade: its colours are the page's once it has ended.
+            await filePanel(page).evaluate((panel) =>
+              Promise.all(panel.getAnimations().map(({ finished }) => finished)),
+            );
+            expect(await auditPage(page), `/${locale}, ${colorScheme}, ${width} px, « ${tab} »`).toEqual([]);
+          }
+        }
+  });
+
+  test("a file is picked by keyboard", async ({ page }) => {
+    for (const [locale, t] of HOMES)
+      for (const width of [390, 1440]) {
+        await open(page, locale, [width, 900]);
+        const tabs = fileTabs(page, t);
+        const { clean, ...refused } = t.home.file.cases;
+        await tabs.first().focus();
+        await expect(filePanel(page)).toContainText(clean.given);
+        for (const [index, { given }] of Object.values(refused).entries()) {
+          await page.keyboard.press("ArrowDown");
+          await expect(tabs.nth(index + 1)).toBeFocused();
+          await expect(tabs.nth(index + 1)).toHaveAttribute("aria-selected", "true");
+          await expect(filePanel(page)).toContainText(given);
+        }
+        await page.keyboard.press("ArrowUp");
+        await expect(filePanel(page)).toContainText(refused.big.given);
+      }
+  });
+
+  test("following a file leads to the picker", async ({ page }) => {
+    for (const [locale, t] of HOMES)
+      for (const width of [390, 1440]) {
+        await open(page, locale, [width, 900]);
+        await page.getByRole("link", { name: t.home.hero.follow }).click();
+        const title = page.getByRole("heading", { name: t.home.file.title });
+        await expect(title).toBeInViewport({ ratio: 1 });
+        await expect(fileTabs(page, t).first()).toBeInViewport({ ratio: 1 });
+        // The floating bar stays over the page: the title is under it, not behind it.
+        const [bar, heading] = await Promise.all([page.locator("header").boundingBox(), title.boundingBox()]);
+        expect(heading?.y, `/${locale} at ${width} px`).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
+      }
+  });
+
   test("a retention outside its bounds is refused in the app's words", async ({ page }) => {
     const refusal = {
       fr: "Une valeur dépasse ses limites. Rien n’a été modifié.",
@@ -158,9 +212,11 @@ test.describe("the home", () => {
       await page.goto(`/${locale}`);
       const reached: string[] = [];
       // The page's own controls, after the skip link: the development server adds a button of its own at the end.
-      const controls = page.locator("header, main, footer").locator("a[href]:visible, button:visible, input:visible");
+      // One stop for the picker of files (the arrows walk its tabs), then its panel.
+      const stop = ["a[href]", "button:not([tabindex='-1'])", "input", "[role=tabpanel]"].map((it) => `${it}:visible`);
+      const controls = page.locator("header, main, footer").locator(stop.join(", "));
       const stops = 1 + (await controls.count());
-      for (let stop = 0; stop < stops; stop += 1) {
+      for (let pressed = 0; pressed < stops; pressed += 1) {
         await page.keyboard.press("Tab");
         const seen = await focused.evaluate((element) => {
           const { boxShadow, outlineStyle, outlineWidth } = getComputedStyle(element);

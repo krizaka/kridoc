@@ -4,7 +4,7 @@ import type { FooterSettings } from "@krizaka/ui/site-footer";
 import type { Locale, Messages } from "@/lib/i18n";
 import { contactUrl, KRIZAKA_URL } from "@/lib/site";
 
-import { anchorHref } from "./anchors";
+import { anchorHref, HOME_SECTIONS } from "./anchors";
 
 type FooterMessages = Pick<Messages, "home" | "footer">;
 
@@ -12,7 +12,11 @@ type FooterMessages = Pick<Messages, "home" | "footer">;
 export const footerSettings = (locale: Locale, { home, footer }: FooterMessages): FooterSettings => ({
   labelKey: "label",
   columns: [
-    { id: "page", titleKey: "page", links: [{ label: home.bar.limits, href: anchorHref("limits") }] },
+    {
+      id: "page",
+      titleKey: "page",
+      links: HOME_SECTIONS.map((section) => ({ label: home.bar[section], href: anchorHref(section) })),
+    },
     {
       id: "publisher",
       titleKey: "publisher",
