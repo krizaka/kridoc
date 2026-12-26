@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/lib/i18n";
 import nextConfig from "@/next.config.mjs";
 
-import { RECORDING_LAYOUTS, RECORDING_THEMES, recordingOf,RECORDINGS } from "./recordings";
+import { RECORDING_LAYOUTS, RECORDING_THEMES, recordingOf, RECORDINGS } from "./recordings";
 import manifest from "./recordings.json";
 
 const TAKES = RECORDINGS.flatMap((name) =>
