@@ -40,7 +40,7 @@ export default async function Home({ params }: HomeProps) {
       <main id={HOME_ANCHOR.content}>
         <HomeHero locale={locale} t={t} />
         <FileCases t={t} />
-        <AtWork locale={locale} t={t.home.app} />
+        <AtWork locale={locale} t={t.home} />
         <Answers t={t.home.answers} />
         <Section id={HOME_ANCHOR.limits} title={t.home.limits.title}>
           <SentenceRows items={Object.values(t.home.limits.items)} />

@@ -36,7 +36,8 @@
       "lease": "Bail, logement 4 (exemple)",
       "insurance": "Preuve d’assurance, locataire (exemple)",
       "income": "Relevé de revenu, candidat (exemple)",
-      "employer": "Lettre de l’employeur, candidat (exemple)"
+      "employer": "Lettre de l’employeur, candidat (exemple)",
+      "endedLease": "Bail échu, logement 2 (exemple)"
     },
     "file": {
       "title": "Ce que Kridoc fait d’un fichier.",
@@ -111,13 +112,13 @@
         "arrive": {
           "title": "Un fichier arrive.",
           "body": "Un bail est remis à Kridoc. Vérifié, puis gardé, il prend la tête de la liste. La liste se trie ensuite par taille.",
-          "alt": "L’écran Documents de Kridoc : en tête de liste, « Bail, logement 4 (exemple) », ajouté le jour de l’enregistrement.",
+          "alt": "L’écran Documents de Kridoc : en tête de liste, « {lease} », ajouté le jour de l’enregistrement.",
           "note": "Le fichier est remis hors de l’écran : vous ne déposez pas encore un fichier depuis l’écran."
         },
         "due": {
           "title": "L’échéance passe.",
           "body": "Un bail ajouté le {date} a plus de dix ans, la durée de conservation par défaut. L’effacement passe : le bail n’est plus dans la liste.",
-          "alt": "L’écran Documents de Kridoc : trois documents, dont « Bail échu, logement 2 (exemple) », ajouté le {date}.",
+          "alt": "L’écran Documents de Kridoc : trois documents, dont « {endedLease} », ajouté le {date}.",
           "note": "Sur cette copie, la date du bail est posée à la main et l’effacement est lancé à la main ; son attente est coupée au montage. L’effacement n’est pas encore en service."
         }
       }

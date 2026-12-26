@@ -19,7 +19,7 @@ function takesOf(name: RecordingName, locale: Locale) {
 }
 
 /** The real app at work, on a demonstration copy: two recordings, each beside what it shows, above what it is not. */
-export function AtWork({ locale, t }: Readonly<{ locale: Locale; t: Messages["home"]["app"] }>) {
+export function AtWork({ locale, t: { app: t, documents } }: Readonly<{ locale: Locale; t: Messages["home"] }>) {
   return (
     <Section id={HOME_ANCHOR.app} title={t.title} lead={t.lead}>
       <div className="grid gap-y-[clamp(3rem,6vw,4.5rem)]">
@@ -42,7 +42,7 @@ export function AtWork({ locale, t }: Readonly<{ locale: Locale; t: Messages["ho
               <div className="grid min-w-0 gap-3">
                 <Recording
                   files={takesOf(name, locale)}
-                  alt={format(alt, { date: ENDED_LEASE_ADDED })}
+                  alt={format(alt, { ...documents, date: ENDED_LEASE_ADDED })}
                   heading={heading}
                   labels={t.control}
                 />
