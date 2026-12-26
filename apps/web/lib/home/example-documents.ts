@@ -37,6 +37,9 @@ const EXAMPLES: readonly ExampleDocument[] = [
   },
 ];
 
+/** The day the ended lease of the recordings was added: older than the default retention, so the retention job erases it. */
+export const ENDED_LEASE_ADDED = "2016-12-20";
+
 /** The rows of the home's table in a language, as the Documents screen receives its own. */
 export const exampleDocuments = (locale: Locale, titles: ExampleTitles): DocumentView[] =>
   EXAMPLES.map((example) => ({ ...example, title: titles[example.id], sizeBytes: example.sizeBytes[locale] }));

@@ -1,5 +1,5 @@
-/* The home of www.kridoc.com (krizaka-internal#8010, #8086; the validated mockup is #8028): the promise and the closed state, the app's
-   own table and retention rule to try, what is done with a file, the answers to give a client, what is missing, one way to write.
+/* The home of www.kridoc.com (krizaka-internal#8010, #8086, #8088; the validated mockup is #8028): the promise and the closed state, the app's
+   own table and retention rule to try, what is done with a file, the app at work, the answers to give a client, what is missing, one way to write.
    Kridoc is in development: no way in, no date.
    Words: messages/<locale>.json; the contact page and the legal line: @krizaka/org; the blocks: @krizaka/ui. */
 import { Section } from "@krizaka/ui/page";
@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 
 import { AccessState } from "@/components/home/AccessState";
 import { Answers } from "@/components/home/Answers";
+import { AtWork } from "@/components/home/AtWork";
 import { ContactButton } from "@/components/home/ContactButton";
 import { FileCases } from "@/components/home/FileCases";
 import { HomeBar } from "@/components/home/HomeBar";
@@ -39,6 +40,7 @@ export default async function Home({ params }: HomeProps) {
       <main id={HOME_ANCHOR.content}>
         <HomeHero locale={locale} t={t} />
         <FileCases t={t} />
+        <AtWork locale={locale} t={t.home} />
         <Answers t={t.home.answers} />
         <Section id={HOME_ANCHOR.limits} title={t.home.limits.title}>
           <SentenceRows items={Object.values(t.home.limits.items)} />
