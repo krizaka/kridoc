@@ -5,10 +5,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import Home from "@/app/[locale]/page";
 import { LOCALES } from "@/lib/i18n";
 
-import { homeHtml, linksOf, pieceOf, textOf } from "./home-test-kit";
+import { homeHtml, linksOf, pieceOf, sectionOf, textOf } from "./home-test-kit";
 import { dataOf, doorsOf } from "./page-guard-kit";
 
-/* The home of www.kridoc.com, first part (krizaka-internal#8010): the validated words, no door, no dead anchor. */
+/* The home of www.kridoc.com (krizaka-internal#8010, #8086): the validated words, no door, no dead anchor. */
 const HERO = {
   fr: {
     title: "Gardés au Canada. Effacés à\u00a0l’échéance.",
@@ -43,11 +43,6 @@ const LIMITS = {
   ],
 } as const;
 
-const sectionOf = (html: string, id: string) =>
-  [...html.matchAll(/<section\b[\s\S]*?<\/section>/g)]
-    .map(([section]) => section)
-    .find((s) => s.includes(`id="${id}"`));
-
 /** The doors in what the server hands to the browser: the links of a closed menu are there, never in the rendered page. */
 const doorsInData = (page: unknown) => doorsOf(JSON.stringify(dataOf(page)));
 
@@ -65,7 +60,7 @@ describe("the home", () => {
       expect(hero).toContain(HERO[locale].lead);
       expect(hero).toContain(HERO[locale].state);
       // Said a second time under the closing button, beside the way to write.
-      expect(textOf(sectionOf(html, "contact") ?? "")).toContain(HERO[locale].state);
+      expect(textOf(sectionOf(html, "contact"))).toContain(HERO[locale].state);
     }
   });
 
@@ -107,15 +102,16 @@ describe("the home", () => {
     for (const locale of LOCALES) {
       const html = await homeHtml(locale);
       const anchors = linksOf(html).filter((href) => href.startsWith("#"));
-      // The skip link, the bar and the footer.
-      expect(anchors).toEqual(["#contenu", "#limites", "#limites"]);
+      // The skip link, the bar, « Suivre un fichier » and the footer.
+      const sections = ["#fichier", "#reponses", "#limites"];
+      expect(anchors).toEqual(["#contenu", ...sections, "#fichier", ...sections]);
       for (const anchor of anchors) expect(html).toContain(` id="${anchor.slice(1)}"`);
     }
   });
 
   it("the limits say what is missing", async () => {
     for (const locale of LOCALES) {
-      const items = [...(sectionOf(await homeHtml(locale), "limites") ?? "").matchAll(/<li\b[\s\S]*?<\/li>/g)];
+      const items = [...sectionOf(await homeHtml(locale), "limites").matchAll(/<li\b[\s\S]*?<\/li>/g)];
       expect(items.map(([item]) => textOf(item))).toEqual(LIMITS[locale]);
     }
   });

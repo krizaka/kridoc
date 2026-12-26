@@ -14,6 +14,8 @@
     "navLabel": "Navigation principale",
     "bar": {
       "home": "Kridoc, haut de la page",
+      "file": "Un fichier",
+      "answers": "Vos réponses",
       "limits": "Ce qui manque",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
@@ -24,6 +26,7 @@
       "kept": "Gardés au Canada.",
       "erased": "Effacés à l’échéance.",
       "lead": "Kridoc garde les documents que vos clients vous confient. Pour les petites entreprises du Québec.",
+      "follow": "Suivre un fichier",
       "listCaption": "Le tableau de l’écran Documents de Kridoc, avec des documents inventés. Il se trie comme dans l’application.",
       "ruleCaption": "Le réglage de conservation, tenu par l’administrateur de Kridoc. À l’essai : ici il calcule, et n’enregistre rien.",
       "ruleResult": "« {title} », ajouté le {added}, est effacé à partir du {erased}."
@@ -33,6 +36,105 @@
       "insurance": "Preuve d’assurance, locataire (exemple)",
       "income": "Relevé de revenu, candidat (exemple)",
       "employer": "Lettre de l’employeur, candidat (exemple)"
+    },
+    "file": {
+      "title": "Ce que Kridoc fait d’un fichier.",
+      "lead": "Choisissez un fichier. Les refus sont les phrases de Kridoc, mot pour mot.",
+      "pick": "Le fichier reçu",
+      "given": "Le fichier",
+      "answer": "La réponse de Kridoc",
+      "quoted": "« {sentence} »",
+      "next": "Ensuite",
+      "note": "Fichiers inventés. Les phrases de refus sont celles que Kridoc affiche.",
+      "accepted": "Il entre dans vos documents.",
+      "cases": {
+        "clean": {
+          "tab": "Un PDF sain",
+          "outcome": "gardé",
+          "given": "Bail, logement 4 (exemple) · PDF · 33 Ko",
+          "steps": {
+            "apart": "Il arrive à part, hors de vos documents.",
+            "checked": "Kridoc vérifie sa taille, puis son type, lu dans le fichier lui-même.",
+            "scanned": "L’analyse antivirus ne trouve rien.",
+            "sealed": "Il est chiffré sous une clé propre à votre compte, et gardé au Canada.",
+            "erased": "Il est effacé quand la durée de conservation est passée."
+          }
+        },
+        "infected": {
+          "tab": "Un fichier infecté",
+          "outcome": "refusé, effacé",
+          "given": "Facture reçue par courriel (exemple) · PDF · 310 Ko",
+          "steps": {
+            "erased": "Le fichier est effacé.",
+            "nothing": "Rien n’entre dans vos documents."
+          }
+        },
+        "type": {
+          "tab": "Un type non accepté",
+          "outcome": "refusé, effacé",
+          "given": "Budget (exemple) · classeur de tableur · 48 Ko",
+          "steps": {
+            "read": "Kridoc lit le type dans le fichier, pas dans son nom.",
+            "erased": "Le fichier est effacé."
+          }
+        },
+        "big": {
+          "tab": "Un fichier trop gros",
+          "outcome": "refusé, jamais enregistré",
+          "given": "Dossier numérisé (exemple) · PDF · 140 Mo",
+          "steps": {
+            "bounds": "La taille maximale se règle entre {min} et {max} Mo.",
+            "unstored": "Le fichier n’est pas enregistré."
+          }
+        },
+        "held": {
+          "tab": "L’analyse ne répond pas",
+          "outcome": "non vérifié, à réessayer",
+          "given": "Bail, logement 7 (exemple) · PDF · 201 Ko",
+          "steps": {
+            "apart": "Le fichier reste à part.",
+            "unchecked": "Il n’entre pas dans vos documents sans avoir été vérifié."
+          }
+        }
+      }
+    },
+    "answers": {
+      "title": "Ce que vos clients vous demanderont.",
+      "lead": "Et ce que Kridoc vous permet de leur répondre.",
+      "items": {
+        "where": {
+          "question": "Où sont les documents ?",
+          "answer": "Au Canada. Sans stockage situé au Canada, Kridoc refuse d’activer les documents."
+        },
+        "who": {
+          "question": "Qui peut les ouvrir ?",
+          "answer": "Votre compte. Chaque fichier est chiffré sous une clé propre au compte : un autre compte ne l’ouvre pas."
+        },
+        "when": {
+          "question": "Quand sont-ils effacés ?",
+          "answer": "Quand la durée de conservation est passée. Sans réglage, elle est de {defaultDays} jours, soit dix ans."
+        },
+        "rules": {
+          "question": "Qui change les règles ?",
+          "answer": "L’administrateur de Kridoc. Chaque changement est noté : qui, avant, après."
+        }
+      },
+      "rulesTitle": "Les règles et leurs bornes",
+      "rules": {
+        "retention": {
+          "term": "Conservation",
+          "details": "{min} à {max} jours"
+        },
+        "size": {
+          "term": "Fichier le plus gros",
+          "details": "{min} à {max} Mo"
+        },
+        "types": {
+          "term": "Types acceptés",
+          "names": { "application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WebP" }
+        }
+      },
+      "rulesNote": "Lu dans les réglages de Kridoc. Une valeur hors bornes est refusée, et rien n’est modifié."
     },
     "limits": {
       "title": "Ce qui manque encore.",
