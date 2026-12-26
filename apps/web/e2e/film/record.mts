@@ -145,8 +145,9 @@ export async function startFilm(page: Page, folder: string, crop: Shape["crop"])
       // The last frame is named twice: ffmpeg's way to hold it.
       const lines = files.map(({ file, lasts }) => `file '${file}'\nduration ${lasts.toFixed(4)}`);
       writeFileSync(list, [...lines, `file '${last.file}'`].join("\n"));
-      const still = files.filter(({ at }) => at <= posterAt).at(-1)?.file ?? last.file;
-      return { list, still, seconds: end - started };
+      let still: string | undefined;
+      for (const { at, file } of files) if (at <= posterAt) still = file;
+      return { list, still: still ?? last.file, seconds: end - started };
     },
   };
 }

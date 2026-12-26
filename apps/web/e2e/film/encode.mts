@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { type Take, takeName } from "../../lib/home/recordings.ts";
-import { toolsHere } from "./output.mts";
+import { manifestOf, toolsHere } from "./output.mts";
 import { filesOf, TAKES } from "./takes.mts";
 
 /** The films as the home serves them: two formats without sound, a still, and a sheet of frames for the person who reviews the take. */
@@ -27,6 +27,8 @@ export function encode(take: Take, film: { list: string; still: string; seconds:
   const files = filesOf(take);
   const { cdn, sheets } = partsOf(folder);
   for (const part of [cdn, sheets]) mkdirSync(part, { recursive: true });
+  // The manifest speaks of the former films: it is gone until this one is made, checked and counted.
+  rmSync(manifestOf(folder), { force: true });
   // `-t`: the last frame is named twice in the list, the film keeps its own length.
   const source = ["-f", "concat", "-safe", "0", "-i", film.list, "-t", film.seconds.toFixed(3)];
   ffmpeg(...source, ...PICTURE, ...MP4, join(cdn, files.mp4));
@@ -49,13 +51,14 @@ export function probe(file: string): Probe {
 /** The first 10 hexadecimal digits of the content's SHA-256: how krizaka.com's upload names a file of the CDN. */
 const hashOf = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10);
 
-/** Writes the `recordings.json` the home needs to show these films, next to them: their hashes and the library they were filmed on. */
+/**
+ * Writes the `recordings.json` the home needs to show these films, next to them: their hashes and the library they were filmed on. Written
+ * after each take, and only once every film is there: a take shot again never leaves the hashes of the former one.
+ */
 export function writeManifest(folder: string, library: string): void {
   const { cdn } = partsOf(folder);
   const names = TAKES.flatMap((take) => Object.values(filesOf(take))).sort((a, b) => a.localeCompare(b));
+  if (!names.every((name) => existsSync(join(cdn, name)))) return;
   const files = Object.fromEntries(names.map((name) => [`products/kridoc/home/${name}`, hashOf(join(cdn, name))]));
-  writeFileSync(
-    join(folder, "recordings.json"),
-    `${JSON.stringify({ root: "sites", filmedOn: library, files }, null, 2)}\n`,
-  );
+  writeFileSync(manifestOf(folder), `${JSON.stringify({ root: "sites", filmedOn: library, files }, null, 2)}\n`);
 }

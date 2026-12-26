@@ -17,6 +17,14 @@ export const TAKES: readonly Take[] = RECORDINGS.flatMap((name) =>
   ),
 );
 
+/** The take of a name, when only one is shot (`HOME_FILMS_TAKE`); a name the home does not have is refused. */
+export function onlyTake(named: string | undefined): string | null {
+  if (!named) return null;
+  if (!TAKES.some((take) => takeName(take) === named))
+    throw new Error(`HOME_FILMS_TAKE names no take of the home: ${TAKES.map(takeName).join(", ")}`);
+  return named;
+}
+
 /** The names of the three files of a take, as the home asks the CDN for them. */
 export function filesOf(take: Take): TakeFiles {
   const name = takeName(take);

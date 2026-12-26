@@ -70,6 +70,18 @@ const PLAYS: Record<Take["name"], (scene: Scene) => Promise<number>> = {
   },
 };
 
+/** The three files of a take, read back: their size, one picture track and no sound, a small weight. */
+function checkFilm(take: Take): void {
+  const { width, height } = SHAPES[take.layout].crop;
+  const files = filesOf(take);
+  for (const file of [files.mp4, files.webm, files.poster]) {
+    const { streams, format } = probe(join(partsOf(FOLDER).cdn, file));
+    expect(streams, `${file}: one picture track, no sound`).toHaveLength(1);
+    expect(streams[0], file).toMatchObject({ codec_type: "video", width: width * SCALE, height: height * SCALE });
+    if (file !== files.poster) expect(Number(format.size), `${file}: its weight`).toBeLessThan(200_000);
+  }
+}
+
 test.describe("the takes show the app doing it", () => {
   let session: Awaited<ReturnType<BrowserContext["storageState"]>>;
   test.beforeAll(async ({ browser, baseURL }) => {
@@ -112,6 +124,8 @@ test.describe("the takes show the app doing it", () => {
         const filmed = await film.stop(poster);
         expect(filmed.seconds, "the take lasts as long as its scene").toBeGreaterThan(6);
         encode(take, filmed, FOLDER);
+        checkFilm(take);
+        writeManifest(FOLDER, library.version);
       } finally {
         await context.close();
         rmSync(frames, { recursive: true, force: true });
@@ -120,15 +134,5 @@ test.describe("the takes show the app doing it", () => {
 });
 
 test("each film has its size, no sound and a small weight", () => {
-  for (const take of TAKES) {
-    const { width, height } = SHAPES[take.layout].crop;
-    const files = filesOf(take);
-    for (const file of [files.mp4, files.webm, files.poster]) {
-      const { streams, format } = probe(join(partsOf(FOLDER).cdn, file));
-      expect(streams, `${file}: one picture track, no sound`).toHaveLength(1);
-      expect(streams[0], file).toMatchObject({ codec_type: "video", width: width * SCALE, height: height * SCALE });
-      if (file !== files.poster) expect(Number(format.size), `${file}: its weight`).toBeLessThan(200_000);
-    }
-  }
-  writeManifest(FOLDER, library.version);
+  for (const take of TAKES) checkFilm(take);
 });

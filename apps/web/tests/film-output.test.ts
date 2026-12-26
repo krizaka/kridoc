@@ -1,12 +1,14 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { filmsFolder, missingTools } from "@/e2e/film/output.mts";
+import { partsOf, writeManifest } from "@/e2e/film/encode.mts";
+import { filmsFolder, folderRefusal, manifestOf, missingTools } from "@/e2e/film/output.mts";
 import { openingShelf } from "@/e2e/film/shelf.mts";
+import { filesOf, onlyTake, TAKES } from "@/e2e/film/takes.mts";
 import { ENDED_LEASE_ADDED, exampleDocuments } from "@/lib/home/example-documents";
 import { getDictionary, LOCALES } from "@/lib/i18n";
 
@@ -29,6 +31,58 @@ describe("the recorder of the home's films", () => {
     for (const inside of [REPOSITORY, join(REPOSITORY, "apps/web/e2e"), join(outside, "link")])
       expect(() => filmsFolder(inside, REPOSITORY)).toThrow("inside the repository");
     expect(filmsFolder(join(outside, "films"), REPOSITORY)).toMatch(/kridoc-films-test-.*films$/);
+  });
+
+  /** A folder of made-up films: each file holds its own name. */
+  function shot(name: string): string {
+    const folder = join(outside, name);
+    const { cdn } = partsOf(folder);
+    mkdirSync(cdn, { recursive: true });
+    for (const file of TAKES.flatMap((take) => Object.values(filesOf(take)))) writeFileSync(join(cdn, file), file);
+    return folder;
+  }
+  const hashesOf = (folder: string): Record<string, string> =>
+    JSON.parse(readFileSync(manifestOf(folder), "utf8")).files;
+
+  it("a take shot again changes its hashes in the manifest, and only its own", () => {
+    const folder = shot("again");
+    writeManifest(folder, "9.0.0");
+    const before = hashesOf(folder);
+    expect(Object.keys(before)).toHaveLength(48);
+
+    writeFileSync(join(partsOf(folder).cdn, "kridoc-web-due-wide-light-fr.mp4"), "shot again");
+    writeManifest(folder, "9.0.0");
+    const after = hashesOf(folder);
+    expect(Object.keys(after).filter((name) => after[name] !== before[name])).toEqual([
+      "products/kridoc/home/kridoc-web-due-wide-light-fr.mp4",
+    ]);
+  });
+
+  it("no manifest is written while a film is missing", () => {
+    const folder = shot("partial");
+    rmSync(join(partsOf(folder).cdn, "kridoc-web-due-wide-light-fr.mp4"));
+    writeManifest(folder, "9.0.0");
+    expect(existsSync(manifestOf(folder))).toBe(false);
+  });
+
+  it("films of two runs are never mixed", () => {
+    const empty = join(outside, "empty");
+    mkdirSync(empty);
+    expect(folderRefusal(empty, "9.0.0", false)).toBeNull();
+    expect(folderRefusal(empty, "9.0.0", true)).toBeNull();
+
+    const used = shot("used");
+    expect(folderRefusal(used, "9.0.0", true)).toContain("no whole set");
+    writeManifest(used, "9.0.0");
+    expect(folderRefusal(used, "9.0.0", false)).toContain("not empty");
+    expect(folderRefusal(used, "9.0.0", true)).toBeNull();
+    expect(folderRefusal(used, "9.1.0", true)).toContain("shot on @krizaka/ui 9.0.0");
+  });
+
+  it("one take is named as the home names it", () => {
+    expect(onlyTake(undefined)).toBeNull();
+    expect(onlyTake("kridoc-web-due-wide-light-fr")).toBe("kridoc-web-due-wide-light-fr");
+    expect(() => onlyTake("due-wide")).toThrow("names no take");
   });
 
   it("the recorder names every tool that is missing", () => {

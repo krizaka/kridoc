@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 /* Where the films may be written and the tools the recorder needs: read by its configuration, before anything starts. */
@@ -16,6 +16,24 @@ export function filmsFolder(named: string | undefined, repository: string): stri
   if (isInside(folder, realpathSync(repository)))
     throw new Error("HOME_FILMS_DIR is inside the repository: a film is never committed, name a folder outside it");
   return folder;
+}
+
+/** The hashes and the library of the films of a folder, as the home reads them: written by a run once the folder holds every film. */
+export const manifestOf = (folder: string): string => join(folder, "recordings.json");
+
+/**
+ * Why a run may not write in a folder, or null. A manifest speaks of one whole set of films: all of them are shot in an empty folder, and
+ * one is shot again only among films of the same library.
+ */
+export function folderRefusal(folder: string, library: string, onlyOne: boolean): string | null {
+  if (readdirSync(folder).length === 0) return null;
+  if (!onlyOne) return "HOME_FILMS_DIR is not empty: all the takes are shot in an empty folder";
+  if (!existsSync(manifestOf(folder)))
+    return "HOME_FILMS_DIR holds no whole set of films: shoot this take in an empty folder, or all of them";
+  const { filmedOn }: { filmedOn?: string } = JSON.parse(readFileSync(manifestOf(folder), "utf8"));
+  return filmedOn === library
+    ? null
+    : `the films of HOME_FILMS_DIR were shot on @krizaka/ui ${filmedOn}, the app is on ${library}: shoot all the takes`;
 }
 
 // Fixed lists, never a PATH lookup: the install locations of Linux, Docker Desktop and Homebrew.
