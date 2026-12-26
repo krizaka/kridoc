@@ -21,7 +21,7 @@ function recordViewTransitions() {
     const transition = start(update);
     void transition.ready.then(() => {
       const played = document.getAnimations().map((animation) => (animation as CSSAnimation).animationName);
-      seen.push([...new Set(played.filter((name) => name?.startsWith("kz-page")))].sort());
+      seen.push([...new Set(played.filter((name) => name?.startsWith("kz-page")))].sort((a, b) => a.localeCompare(b)));
     });
     return transition;
   };
