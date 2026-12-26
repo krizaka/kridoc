@@ -46,7 +46,7 @@
       "given": "Le fichier",
       "answer": "La réponse de Kridoc",
       "quoted": "« {sentence} »",
-      "then": "Ensuite",
+      "next": "Ensuite",
       "note": "Fichiers inventés. Les phrases de refus sont celles que Kridoc affiche.",
       "accepted": "Il entre dans vos documents.",
       "cases": {

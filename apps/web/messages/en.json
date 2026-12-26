@@ -46,7 +46,7 @@
       "given": "The file",
       "answer": "Kridoc’s answer",
       "quoted": "“{sentence}”",
-      "then": "Then",
+      "next": "Then",
       "note": "Made-up files. The refusal sentences are the ones Kridoc shows.",
       "accepted": "It enters your documents.",
       "cases": {

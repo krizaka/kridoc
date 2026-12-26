@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SentenceRows } from "./SentenceRows";
 
 export interface ExchangeProps {
-  labels: { given: string; answer: string; then: string };
+  labels: { given: string; answer: string; next: string };
   /** What was handed over. */
   given: string;
   /** What came back, in large type. */
@@ -39,7 +39,7 @@ export function Exchange({ labels, given, answer, steps, ordered }: Readonly<Exc
         </Said>
       </dl>
       <div className={ROW}>
-        <p className="text-body-sm text-fg-secondary sm:pt-5">{labels.then}</p>
+        <p className="text-body-sm text-fg-secondary sm:pt-5">{labels.next}</p>
         <SentenceRows items={steps} ordered={ordered} size="md" />
       </div>
     </div>
