@@ -13,6 +13,7 @@
     "check:public": "node scripts/check-public-export.mjs",
     "test": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "film:home": "playwright test -c playwright.film.config.mts",
     "auth:create-admin": "esbuild scripts/create-admin.mts --bundle --platform=node --format=esm '--external:@krizaka/*' --external:pg --external:zod --log-level=warning --outfile=node_modules/.cache/create-admin.mjs && node node_modules/.cache/create-admin.mjs",
     "storage:types": "esbuild scripts/storage-api-types.mts --bundle --platform=node --format=esm --packages=external --log-level=warning --outfile=node_modules/.cache/storage-api-types.mjs && node node_modules/.cache/storage-api-types.mjs",
     "storage:client": "esbuild scripts/storage-client.mts --bundle --platform=node --format=esm '--external:@krizaka/*' --external:pg --external:zod --log-level=warning --outfile=node_modules/.cache/storage-client.mjs && node node_modules/.cache/storage-client.mjs",

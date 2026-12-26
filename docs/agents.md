@@ -69,7 +69,7 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   puts its bytes before its row), a bounded batch per run (`SETTINGS.retentionSweep`, the owner cursor in `storage_sweep_cursor`); it fails closed
   (rules unreadable or a store failing: the run stops, nothing more is deleted). Only Kridoc's own documents are swept: a product's tenant
   (`verikora-prod`) keeps its objects until the product deletes them. The journey is `pnpm test:e2e` (Playwright, `apps/web/e2e/`; needs `DATABASE_URL`
-  on a throwaway server: it makes and drops its own database `kridoc_e2e`; and Docker: it starts a real ClamAV, `e2e/scanner.setup.mts`). CI runs
+  on a throwaway server of this machine, any other is refused: it makes and drops its own database `kridoc_e2e`; and Docker: it starts a real ClamAV, `e2e/scanner.setup.mts`). CI runs
   every journey when a file they cover changed, and a red one turns the required check red (`e2e-*` inputs of `ci.yml`, krizaka-internal#8143).
 - **Storage API scan** (krizaka-internal#7504): a product's `PUT` goes through the same quarantine and `screenQuarantined` before it is sealed into the tenant's store, inside the tenant's write lock; infected is `422 STORAGE_OBJECT_INFECTED`, a scanner that cannot answer is `503 STORAGE_SCANNER_UNAVAILABLE` (`Retry-After`, held in quarantine, nothing served). There is no bypass: with the API on, `MEDIA_SCAN_CLAMD_HOST` must be set. Production has `MEDIA_STORAGE_ENABLED` off (`.do/app.yaml`).
 - **Intake** (krizaka-internal#4196): an upload is never a document until it has passed, in order, the **quarantine** (a store of its own, `quarantineStoreOf`;
@@ -83,6 +83,17 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   (`tests/intake-services.ts`: official images pinned by digest, started with the Docker CLI; never skipped).
   ClamAV flags EICAR only as a plain file, which the intake refuses by type first; the scan step is proved with a marker signature inside a PDF.
 - `dev-preview.json` is data: `devPreview` is claimed only when every criterion has fresh evidence.
+- **The home's recordings** (krizaka-internal#7984): « Kridoc au travail. » plays 16 takes of the app itself (two recordings, wide and phone,
+  light and dark, FR and EN). `HOME_FILMS_DIR=<folder> DATABASE_URL=<throwaway server> pnpm --filter @kridoc/web film:home` shoots them:
+  `playwright.film.config.mts` takes the journeys' app, database and scanner, `e2e/film/` acts and films; it never runs in CI nor in
+  `test:e2e`. It needs a local PostgreSQL, Docker and `ffmpeg`, and says which is missing; the folder must exist outside the repository
+  (a film is never committed). All the takes ask for an empty folder. One take: add
+  `HOME_FILMS_TAKE=kridoc-web-due-wide-light-fr` and name the folder of the last whole run, so its `recordings.json` is written again. Documents come from `lib/home/example-documents.ts`, go
+  through the app's upload and scan, and the erasing is `storage:sweep`; the pointer is drawn by the recorder and the waits off screen are
+  cut, nothing else. Shoot on an idle machine and read each sheet of `<folder>/sheets/` (no address, e-mail, name,
+  price or error). Then `<folder>/cdn/` goes to the CDN under `products/kridoc/home/` (krizaka.com's `cdn-assets upload`), and
+  `<folder>/recordings.json`, written by the run, replaces `lib/home/recordings.json`. Shoot again when the Documents screen or
+  `@krizaka/ui`'s look changes.
 
 ## 9. Anti-slop (ADR-015)
 

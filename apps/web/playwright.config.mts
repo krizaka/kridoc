@@ -5,6 +5,7 @@ import { join } from "node:path";
 
 import { defineConfig } from "@playwright/test";
 
+import { localDatabase } from "./e2e/local-database.mts";
 import { SCANNER } from "./e2e/scanner.setup.mts";
 
 /**
@@ -14,9 +15,7 @@ import { SCANNER } from "./e2e/scanner.setup.mts";
  */
 const PORT = 3107;
 const BASE_URL = `http://localhost:${PORT}`;
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set: the journeys never skip");
-const database = new URL(url);
+const database = localDatabase(process.env.DATABASE_URL);
 database.pathname = "/kridoc_e2e";
 
 export default defineConfig({

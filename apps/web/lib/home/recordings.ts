@@ -19,6 +19,10 @@ export interface Take {
   locale: Locale;
 }
 
+/** The name of a take's files, without their ends. */
+export const takeName = ({ name, layout, theme, locale }: Take): string =>
+  `kridoc-web-${name}-${layout}-${theme}-${locale}`;
+
 /** The addresses of a take: its still, and its film in two formats. */
 export interface TakeFiles {
   poster: string;
@@ -39,7 +43,7 @@ function addressOf(name: string, extension: string): string {
 }
 
 /** Where the files of a take are. */
-export function recordingOf({ name, layout, theme, locale }: Take): TakeFiles {
-  const take = `kridoc-web-${name}-${layout}-${theme}-${locale}`;
+export function recordingOf(chosen: Take): TakeFiles {
+  const take = takeName(chosen);
   return { poster: addressOf(`${take}-poster`, "jpg"), webm: addressOf(take, "webm"), mp4: addressOf(take, "mp4") };
 }
