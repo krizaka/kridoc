@@ -7,15 +7,15 @@ import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
 // The home has one contact, krizaka.com's form with the product and this site as the source (réunion 6, 2026-11-05,
-// krizaka-internal#2629), and a footer that holds the page's sections, the publisher and the legal line (krizaka-internal#8010, #8086).
+// krizaka-internal#2629), and a footer that holds the page's sections, the publisher and the legal line (krizaka-internal#8010, #8086, #8088).
 const FOOTER = {
   fr: {
-    page: "Sur cette page Un fichier Vos réponses Ce qui manque",
+    page: "Sur cette page Un fichier L’application Vos réponses Ce qui manque",
     publisher: "Éditeur Nous contacter Krizaka",
     legal: "Confidentialité Conditions",
   },
   en: {
-    page: "On this page One file Your answers What is missing",
+    page: "On this page One file The app Your answers What is missing",
     publisher: "Publisher Contact us Krizaka",
     legal: "Privacy Terms",
   },
@@ -31,6 +31,7 @@ describe("the links of the home", () => {
       const footer = pieceOf(await homeHtml(locale), "<footer", "</footer>");
       expect(linksOf(footer)).toEqual([
         "#fichier",
+        "#application",
         "#reponses",
         "#limites",
         `https://www.krizaka.com/${locale}/contact?topic=kridoc&source=kridoc-com`,

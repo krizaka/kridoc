@@ -15,6 +15,7 @@
     "bar": {
       "home": "Kridoc, top of the page",
       "file": "One file",
+      "app": "The app",
       "answers": "Your answers",
       "limits": "What is missing",
       "openMenu": "Open the menu",
@@ -35,7 +36,8 @@
       "lease": "Lease, unit 4 (example)",
       "insurance": "Proof of insurance, tenant (example)",
       "income": "Income statement, applicant (example)",
-      "employer": "Employer’s letter, applicant (example)"
+      "employer": "Employer’s letter, applicant (example)",
+      "endedLease": "Ended lease, unit 2 (example)"
     },
     "file": {
       "title": "What Kridoc does with a file.",
@@ -95,6 +97,29 @@
             "apart": "The file stays apart.",
             "unchecked": "It does not enter your documents without being checked."
           }
+        }
+      }
+    },
+    "app": {
+      "title": "Kridoc at work.",
+      "lead": "Two recordings of the web app, made on a demonstration copy. The documents are made up.",
+      "platform": "Web",
+      "control": {
+        "pause": "Pause the recording",
+        "play": "Play the recording"
+      },
+      "takes": {
+        "arrive": {
+          "title": "A file arrives.",
+          "body": "A lease is handed to Kridoc. Checked, then kept, it takes the top of the list. The list then sorts by size.",
+          "alt": "Kridoc’s Documents screen: at the top of the list, “{lease}”, added on the day of the recording.",
+          "note": "The file is handed over off screen: you cannot drop a file from the screen yet."
+        },
+        "due": {
+          "title": "The retention runs out.",
+          "body": "A lease added on {date} is more than ten years old, the default retention. The erasing runs: the lease is no longer in the list.",
+          "alt": "Kridoc’s Documents screen: three documents, one of them “{endedLease}”, added on {date}.",
+          "note": "On this copy the lease’s date is set by hand and the erasing is started by hand; its wait is cut from the recording. Erasing is not in service yet."
         }
       }
     },

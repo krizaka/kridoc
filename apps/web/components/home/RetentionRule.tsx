@@ -8,15 +8,14 @@ import { useId, useState } from "react";
 import { dayOf, erasedFrom, retentionOf } from "@/lib/home/retention-date";
 import type { StorageBounds } from "@/lib/home/storage-bounds";
 
+import { Day } from "./Day";
+
 export interface RetentionRuleProps {
   /** The app's own words for the setting; `result` holds the places `{title}`, `{added}` and `{erased}`. */
   labels: { label: string; hint: string; refusal: string; result: string };
   setting: StorageBounds;
   document: { title: string; createdAt: string };
 }
-
-/** A day on one line: a browser may break it at its hyphens. */
-const Day = ({ children }: Readonly<{ children: string }>) => <span className="whitespace-nowrap">{children}</span>;
 
 /** The retention of the storage settings, to try: it opens on the default and says the day a listed document is erased. Nothing is sent. */
 export function RetentionRule({ labels, setting, document }: Readonly<RetentionRuleProps>) {
