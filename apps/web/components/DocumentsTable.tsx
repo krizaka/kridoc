@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { dayOf } from "@/lib/day";
 import type { DocumentView } from "@/lib/storage/document-service";
+import { mediaTypeLabel, type MediaTypeNames } from "@/lib/storage/media-type-label";
 
 export interface DocumentsLabels {
   caption: string;
@@ -21,11 +22,12 @@ const KB = 1024;
 export function DocumentsTable({
   documents,
   labels,
-}: Readonly<{ documents: DocumentView[]; labels: DocumentsLabels }>) {
+  types,
+}: Readonly<{ documents: DocumentView[]; labels: DocumentsLabels; types: MediaTypeNames }>) {
   const columns = useMemo<DataTableColumn<DocumentView>[]>(
     () => [
       { id: "title", header: labels.title, sortable: true, card: "title", value: (d) => d.title },
-      { id: "mediaType", header: labels.type, value: (d) => d.mediaType },
+      { id: "mediaType", header: labels.type, value: (d) => mediaTypeLabel(d.mediaType, types) },
       {
         id: "size",
         header: labels.size,
@@ -43,7 +45,7 @@ export function DocumentsTable({
         cell: (d) => dayOf(d.createdAt),
       },
     ],
-    [labels],
+    [labels, types],
   );
   return (
     <DataTable
