@@ -18,5 +18,15 @@ function boundsOf(key: (typeof STORAGE_SETTING)["retentionDays" | "maxMb"]): Sto
 /** How long a document is kept, in days. */
 export const retentionBounds = (): StorageBounds => boundsOf(STORAGE_SETTING.retentionDays);
 
+/** Accepted from the products' storage only: a document's type is read from its bytes, and no byte proves these two. */
+const NEVER_PROVEN: readonly unknown[] = ["application/octet-stream", "text/plain"];
+
+/** The types of file a document may be until an administrator says otherwise. */
+export const documentTypes = (): string[] =>
+  [storageSettings.defOf(STORAGE_SETTING.allowedTypes).default]
+    .flat()
+    .filter((type) => !NEVER_PROVEN.includes(type))
+    .map(String);
+
 /** The largest file accepted, in megabytes. */
 export const fileSizeBounds = (): StorageBounds => boundsOf(STORAGE_SETTING.maxMb);

@@ -11,14 +11,14 @@ const TABS = {
     "Un PDF sain gardé",
     "Un fichier infecté refusé, effacé",
     "Un type non accepté refusé, effacé",
-    "Un fichier trop gros refusé, effacé",
+    "Un fichier trop gros refusé, jamais enregistré",
     "L’analyse ne répond pas non vérifié, à réessayer",
   ],
   en: [
     "A clean PDF kept",
     "An infected file refused, erased",
     "A type not accepted refused, erased",
-    "A file too large refused, erased",
+    "A file too large refused, never stored",
     "The scan does not answer not checked, try again",
   ],
 } as const;
@@ -64,6 +64,18 @@ describe("what Kridoc does with a file", () => {
       expect(clean).toContain({ fr: "Il entre dans vos documents.", en: "It enters your documents." }[locale]);
       expect(refused).toHaveLength(REFUSALS[locale].length);
       for (const [index, sentence] of REFUSALS[locale].entries()) expect(refused[index]).toContain(sentence);
+    }
+  });
+
+  it("only what was stored is said to be erased", async () => {
+    // A file too large is refused before the quarantine (document-service.ts), the others are erased from it (document-intake.ts).
+    for (const [locale, stored, erased] of [
+      ["fr", "Le fichier n’est pas enregistré.", "Le fichier est effacé."],
+      ["en", "The file is not stored.", "The file is erased."],
+    ] as const) {
+      const panels = piecesOf(sectionOf(await homeHtml(locale), "fichier"), "tabpanel").map(textOf);
+      expect(panels.map((panel) => panel.includes(erased))).toEqual([false, true, true, false, false]);
+      expect(panels.map((panel) => panel.includes(stored))).toEqual([false, false, false, true, false]);
     }
   });
 
