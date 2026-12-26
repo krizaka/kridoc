@@ -10,6 +10,7 @@ const PAGE_CHANGE = ["kz-page-in", "kz-page-out"];
 interface Recorded {
   viewTransitions: string[][];
   slides: number;
+  headerTops: number[];
 }
 
 /** Records every view transition from now on (runs in the page): the names of the page-change animations it really played. */
@@ -39,6 +40,19 @@ function recordSlides() {
   };
 }
 const slides = (page: Page) => page.evaluate(() => (globalThis as unknown as Recorded).slides);
+
+/** Notes where the page's header is, frame after frame, from now on (runs in the page). */
+function recordHeaderTops() {
+  const tops: number[] = [];
+  (globalThis as unknown as Recorded).headerTops = tops;
+  const note = () => {
+    const header = document.querySelector("header");
+    if (header) tops.push(Math.round(header.getBoundingClientRect().top));
+    requestAnimationFrame(note);
+  };
+  note();
+}
+const headerTops = (page: Page) => page.evaluate(() => [...new Set((globalThis as unknown as Recorded).headerTops)]);
 
 /** Keeps a made-up document through the app's own route (type and malware scan included). */
 async function keep(page: Page, title: string) {
@@ -126,6 +140,31 @@ test.describe("the motion of the application", () => {
     await table.getByRole("button", { name: en.account.documents.table.title, exact: true }).click();
     await expect(firstRow).toContainText(en.home.documents.employer);
     expect(await slides(page)).toBe(0);
+  });
+
+  test("on a phone, a page left while scrolled keeps its header at the top, menu open and page changing", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await signIn(page, ADMIN);
+    await page.waitForURL("**/en/account");
+    for (const number of [1, 2, 3, 4, 5]) await keep(page, `Long list ${number}`);
+    await page.goto("/en/documents");
+    await expect(page.getByText("Long list 1")).toBeVisible();
+    await page.mouse.move(195, 400);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+
+    // The account menu opens on the screen, under the header.
+    await page.getByRole("button", { name: en.shell.accountMenu }).click();
+    await expect(page.getByRole("menuitem", { name: en.shell.signOut })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menuitem", { name: en.shell.signOut })).toHaveCount(0);
+
+    await page.evaluate(recordHeaderTops);
+    await page.getByRole("button", { name: en.shell.openMenu }).click();
+    await goToAccount(page);
+    expect(await headerTops(page)).toEqual([0]);
   });
 
   test("under reduced motion the next page is there at once", async ({ page }) => {

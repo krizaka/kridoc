@@ -6,9 +6,9 @@
 @import "@krizaka/ui/tailwind.css";
 @import "@krizaka/tokens/brands/kridoc.css";
 
-html {
-  overflow-x: hidden;
-}
+/* The clip is on the body alone: with an overflow on html too, a scroll lock (the menu open) makes the body the scroll box,
+   and the header of a scrolled page leaves the screen. */
 body {
+  overflow-x: clip;
   background: var(--kz-surface-0);
 }
