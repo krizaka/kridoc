@@ -17,7 +17,7 @@ function answerTo(file: FileCase, { home, documents }: Messages): string {
 
 /** One file picked beside what Kridoc does with it. The cases are examples: nothing is sent. Every answer is in the page, drawn or not. */
 export function FileCases({ t }: Readonly<{ t: Messages }>) {
-  const { cases, title, lead, pick, note, given, answer, then } = t.home.file;
+  const { cases, title, lead, pick, note, given, answer, next } = t.home.file;
   const { min, max } = fileSizeBounds();
   return (
     <Section id={HOME_ANCHOR.file} title={title} lead={lead}>
@@ -37,7 +37,7 @@ export function FileCases({ t }: Readonly<{ t: Messages }>) {
         {FILE_CASES.map((file) => (
           <TabsContent key={file} value={file} forceMount className="lg:min-h-[27rem]">
             <Exchange
-              labels={{ given, answer, then }}
+              labels={{ given, answer, next }}
               given={cases[file].given}
               answer={answerTo(file, t)}
               steps={Object.values(cases[file].steps).map((step) => format(step, { min, max }))}
