@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.17.0](https://github.com/krizaka/kridoc/compare/v0.16.1...v0.17.0) (2026-12-26)
+
+
+### Features
+
+* **e2e:** the recorder of the home's films ([#165](https://github.com/krizaka/kridoc/issues/165)) ([549786a](https://github.com/krizaka/kridoc/commit/549786afce3d119cb2f5911cdc80aa0a55b6dd57))
+* **home:** « Kridoc au travail. », two recordings of the web app ([#161](https://github.com/krizaka/kridoc/issues/161)) ([89ae7bc](https://github.com/krizaka/kridoc/commit/89ae7bc701c53738aaf8d5b158c82d57cbdad9ba))
+* **home:** the validated home, first part: bar, hero, limits, closing, footer ([#153](https://github.com/krizaka/kridoc/issues/153)) ([9f74279](https://github.com/krizaka/kridoc/commit/9f742796c6d7aca066ca39a9eb5d3a8036a4ff44))
+* **home:** what Kridoc does with a file, and what your clients will ask you ([#160](https://github.com/krizaka/kridoc/issues/160)) ([9ff6bdb](https://github.com/krizaka/kridoc/commit/9ff6bdb0497d248372e409f6e32d372f53d45c3a))
+* **public:** the public static export and its guard (build:public, check:public) ([#145](https://github.com/krizaka/kridoc/issues/145)) ([7e0ebe1](https://github.com/krizaka/kridoc/commit/7e0ebe1ea81d825aa2639dec42f7e9208a98ac62))
+* **shell:** the current @krizaka/ui, Kridoc's colour and mark, the system theme ([#149](https://github.com/krizaka/kridoc/issues/149)) ([a0f0c96](https://github.com/krizaka/kridoc/commit/a0f0c96d9a1caf909a341da12c2b5b9a7ec19c65))
+
+
+### Bug Fixes
+
+* **documents:** a failed document insert reports its own error even when the cleanup also fails ([#144](https://github.com/krizaka/kridoc/issues/144)) ([81de35d](https://github.com/krizaka/kridoc/commit/81de35dc461a81178c4a35e40fc3b8b8fbf32361))
+* **documents:** the documents list says the type in words (krizaka-internal[#7982](https://github.com/krizaka/kridoc/issues/7982)) ([#162](https://github.com/krizaka/kridoc/issues/162)) ([a14ba6e](https://github.com/krizaka/kridoc/commit/a14ba6e13c63200da63d5a0bfe8fc0bec8f00379))
+* **public:** Kridoc's public pages show no code link ([#150](https://github.com/krizaka/kridoc/issues/150)) ([a018f99](https://github.com/krizaka/kridoc/commit/a018f997b059e87f60f44bb9b4b947e5e80061bc))
+* **shell:** the signed-in menu marks the page that is open ([#152](https://github.com/krizaka/kridoc/issues/152)) ([0f1ecf7](https://github.com/krizaka/kridoc/commit/0f1ecf7377568c816c58d429d42461c35791941b))
+* **tests:** the suites of one run share the workers of the push's slot ([#8375](https://github.com/krizaka/kridoc/issues/8375)) ([#166](https://github.com/krizaka/kridoc/issues/166)) ([8a64018](https://github.com/krizaka/kridoc/commit/8a6401899a2b606eeb47620f8620bc6b276bf333))
+* **web:** every day a person reads is the day in Montréal ([#163](https://github.com/krizaka/kridoc/issues/163)) ([6f2a164](https://github.com/krizaka/kridoc/commit/6f2a164fc1b315087c8663b48927f13e9ecc5aee))
+
 ## [0.16.1](https://github.com/krizaka/kridoc/compare/v0.16.0...v0.16.1) (2026-12-22)
 
 
