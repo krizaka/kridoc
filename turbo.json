@@ -9,7 +9,7 @@
     },
     "lint": { "dependsOn": ["^build"] },
     "typecheck": { "dependsOn": ["^build"] },
-    "test": { "dependsOn": ["^build"], "passThroughEnv": ["DATABASE_URL"] },
+    "test": { "dependsOn": ["^build"], "passThroughEnv": ["DATABASE_URL", "VITEST_MAX_WORKERS"] },
     "dev": { "cache": false, "persistent": true }
   }
 }
