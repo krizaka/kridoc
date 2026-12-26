@@ -37,6 +37,7 @@ describe("the lists of the account and the administration", () => {
         <DocumentsTable
           documents={[{ id: "1", title: "Demo", mediaType: "application/pdf", sizeBytes: 2048, createdAt: EVENING }]}
           labels={t.account.documents.table}
+          types={t.documents.types}
         />,
       ),
       accounts: renderToStaticMarkup(
