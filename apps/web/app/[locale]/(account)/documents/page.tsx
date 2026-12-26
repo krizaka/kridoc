@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import { accountOfPage } from "@/app/account-pages-edge";
 import { documentsRuntime } from "@/app/documents-edge";
-import { DocumentsTable } from "@/components/DocumentsTable";
+import { AccountDocuments } from "@/components/AccountDocuments";
 import { SignedInShell } from "@/components/SignedInShell";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { readEnv } from "@/lib/env";
@@ -42,7 +42,7 @@ export default async function DocumentsPage({ params }: Readonly<{ params: Promi
         {documents.length === 0 ? (
           <EmptyState title={t.account.documents.empty} description={t.account.documents.emptyHint} />
         ) : (
-          <DocumentsTable documents={documents} labels={t.account.documents.table} types={t.documents.types} />
+          <AccountDocuments documents={documents} labels={t.account.documents.table} types={t.documents.types} />
         )}
       </div>
     </SignedInShell>

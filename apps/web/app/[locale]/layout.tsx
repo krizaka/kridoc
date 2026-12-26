@@ -6,6 +6,7 @@ import { ThemeProvider, ThemeScript } from "@krizaka/ui/theme";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 
+import { RoutePageTransition } from "@/components/RoutePageTransition";
 import { getDictionary, type Locale, LOCALES } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
@@ -41,7 +42,7 @@ export default async function LocaleLayout({
       </head>
       <body className="min-h-screen bg-surface-0 text-fg antialiased">
         <ThemeProvider>
-          {children}
+          <RoutePageTransition>{children}</RoutePageTransition>
           <MotionObserver />
         </ThemeProvider>
       </body>
