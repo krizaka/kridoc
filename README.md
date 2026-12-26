@@ -21,7 +21,8 @@ Access is by invitation: sign-up and sign-in are closed, with no waiting list an
 `apps/web` holds two things, French by default and English, in both themes, built with `@krizaka/ui` and `@krizaka/fonts`:
 
 - the **home** of `www.kridoc.com` (`app/[locale]/page.tsx`, `components/home/`, `lib/home/`): what Kridoc promises and for whom, that access is
-  closed, the app's own documents table and retention setting to try on invented documents, what is still missing, and one way to write;
+  closed, the app's own documents table and retention setting to try on invented documents, what Kridoc does with a file, the answers to give
+  a client, what is still missing, and one way to write;
 - the **application** (accounts, documents, storage settings), off by default: [docs/agents.md](docs/agents.md).
 
 It holds no customer data. The home's journeys: `pnpm --filter @kridoc/web test:e2e` over a local PostgreSQL (`DATABASE_URL`) and Docker (the malware scanner); CI runs them on the pull requests that touch the app.

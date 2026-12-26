@@ -1,9 +1,11 @@
+import { Button } from "@krizaka/ui/button";
 import { Page } from "@krizaka/ui/page";
 
 import { DocumentsTable } from "@/components/DocumentsTable";
+import { anchorHref } from "@/lib/home/anchors";
 import { closedState } from "@/lib/home/closed-state";
 import { exampleDocuments } from "@/lib/home/example-documents";
-import { retentionSetting } from "@/lib/home/retention-setting";
+import { retentionBounds } from "@/lib/home/storage-bounds";
 import { typeset } from "@/lib/home/typeset";
 import { format, type Locale, type Messages } from "@/lib/i18n";
 
@@ -19,7 +21,7 @@ function ProductAtHand({ locale, t }: Readonly<{ locale: Locale; t: Messages }>)
   const { hero, documents: titles } = t.home;
   const { retentionDays, errors } = t.storageAdmin;
   const documents = exampleDocuments(locale, titles);
-  const setting = retentionSetting();
+  const setting = retentionBounds();
   const [newest] = documents;
   return (
     <div className="mt-[clamp(2rem,3.6vw,3rem)] grid items-stretch gap-x-4 gap-y-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -44,7 +46,7 @@ function ProductAtHand({ locale, t }: Readonly<{ locale: Locale; t: Messages }>)
   );
 }
 
-/** The first screen: what Kridoc promises, for whom, that access is closed, and the one way to write. */
+/** The first screen: what Kridoc promises, for whom, that access is closed, the one way to write, and the way to the files. */
 export function HomeHero({ locale, t }: Readonly<{ locale: Locale; t: Messages }>) {
   const { hero, contact } = t.home;
   return (
@@ -62,6 +64,9 @@ export function HomeHero({ locale, t }: Readonly<{ locale: Locale; t: Messages }
             <AccessState>{closedState(t.home)}</AccessState>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <ContactButton locale={locale} label={contact} />
+              <Button asChild variant="ghost" size="lg">
+                <a href={anchorHref("file")}>{hero.follow}</a>
+              </Button>
             </div>
           </div>
         </div>

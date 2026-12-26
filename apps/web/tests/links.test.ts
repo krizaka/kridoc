@@ -7,10 +7,18 @@ import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
 // The home has one contact, krizaka.com's form with the product and this site as the source (réunion 6, 2026-11-05,
-// krizaka-internal#2629), and a footer that holds the page's sections, the publisher and the legal line (krizaka-internal#8010).
+// krizaka-internal#2629), and a footer that holds the page's sections, the publisher and the legal line (krizaka-internal#8010, #8086).
 const FOOTER = {
-  fr: ["Sur cette page", "Ce qui manque", "Éditeur", "Nous contacter", "Krizaka", "Confidentialité", "Conditions"],
-  en: ["On this page", "What is missing", "Publisher", "Contact us", "Krizaka", "Privacy", "Terms"],
+  fr: {
+    page: "Sur cette page Un fichier Vos réponses Ce qui manque",
+    publisher: "Éditeur Nous contacter Krizaka",
+    legal: "Confidentialité Conditions",
+  },
+  en: {
+    page: "On this page One file Your answers What is missing",
+    publisher: "Publisher Contact us Krizaka",
+    legal: "Privacy Terms",
+  },
 } as const;
 
 describe("the links of the home", () => {
@@ -22,6 +30,8 @@ describe("the links of the home", () => {
     for (const locale of LOCALES) {
       const footer = pieceOf(await homeHtml(locale), "<footer", "</footer>");
       expect(linksOf(footer)).toEqual([
+        "#fichier",
+        "#reponses",
         "#limites",
         `https://www.krizaka.com/${locale}/contact?topic=kridoc&source=kridoc-com`,
         `https://www.krizaka.com/${locale}`,
@@ -30,12 +40,9 @@ describe("the links of the home", () => {
         `https://www.krizaka.com/${locale}/privacy`,
         `https://www.krizaka.com/${locale}/terms`,
       ]);
-      const [page, limits, publisher, contact, krizaka, privacy, terms] = FOOTER[locale];
+      const { page, publisher, legal } = FOOTER[locale];
       expect(textOf(footer)).toBe(
-        [
-          `${page} ${limits} ${publisher} ${contact} ${krizaka}`,
-          `Technologies Krizaka Inc. · NEQ 1182652231 · Montréal ${privacy} ${terms}`,
-        ].join(" "),
+        `${page} ${publisher} Technologies Krizaka Inc. · NEQ 1182652231 · Montréal ${legal}`,
       );
     }
   });
