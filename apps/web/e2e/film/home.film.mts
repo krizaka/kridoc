@@ -75,7 +75,8 @@ test.describe("the takes show the app doing it", () => {
   test.beforeAll(async ({ browser, baseURL }) => {
     const page = await browser.newPage({ baseURL });
     await signIn(page, MEMBER);
-    await page.waitForURL("**/en/account");
+    // A page that never gets there stops the run now, not at the end of a take's four minutes.
+    await page.waitForURL("**/en/account", { timeout: 60_000 });
     session = await page.context().storageState();
     await page.close();
   });
