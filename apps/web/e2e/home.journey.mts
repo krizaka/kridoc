@@ -219,7 +219,7 @@ test.describe("the home", () => {
         for (const [index, name] of ["arrive", "due"].entries())
           await expect(recordingsOf(page).nth(index)).toHaveAttribute(
             "src",
-            new RegExp(`/kridoc-web-${name}-wide-${colorScheme}-${locale}-poster\\.`),
+            new RegExp(String.raw`/kridoc-web-${name}-wide-${colorScheme}-${locale}-poster\.`),
           );
       }
     // The system turns light while the page is open: the still and the film follow, without a reload.
@@ -238,7 +238,7 @@ test.describe("the home", () => {
     for (const [index, name] of ["arrive", "due"].entries())
       await expect(recordingsOf(page).nth(index)).toHaveAttribute(
         "src",
-        new RegExp(`/kridoc-web-${name}-phone-light-fr-poster\\.`),
+        new RegExp(String.raw`/kridoc-web-${name}-phone-light-fr-poster\.`),
       );
     // The films only: the server writes the wide still, not knowing the width, and a browser may ask for it before the page has woken.
     expect([...new Set(filmsIn(asked))].sort((a, b) => a.localeCompare(b))).toEqual([
