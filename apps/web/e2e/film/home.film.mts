@@ -2,13 +2,14 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import library from "@krizaka/ui/package.json" with { type: "json" };
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
 import { ENDED_LEASE_ADDED } from "../../lib/home/example-documents.ts";
 import { type Take, takeName } from "../../lib/home/recordings.ts";
 import { MEMBER, signIn } from "../accounts.mts";
 import { emptyShelf, eraseExpired, hand } from "./demo.mts";
-import { encode, probe } from "./encode.mts";
+import { encode, partsOf, probe, writeManifest } from "./encode.mts";
 import { type Film, handOn, SCALE, setStage, SHAPES, startFilm } from "./record.mts";
 import { openingShelf } from "./shelf.mts";
 import { filesOf, TAKES } from "./takes.mts";
@@ -122,10 +123,11 @@ test("each film has its size, no sound and a small weight", () => {
     const { width, height } = SHAPES[take.layout].crop;
     const files = filesOf(take);
     for (const file of [files.mp4, files.webm, files.poster]) {
-      const { streams, format } = probe(join(FOLDER, file));
+      const { streams, format } = probe(join(partsOf(FOLDER).cdn, file));
       expect(streams, `${file}: one picture track, no sound`).toHaveLength(1);
       expect(streams[0], file).toMatchObject({ codec_type: "video", width: width * SCALE, height: height * SCALE });
       if (file !== files.poster) expect(Number(format.size), `${file}: its weight`).toBeLessThan(200_000);
     }
   }
+  writeManifest(FOLDER, library.version);
 });

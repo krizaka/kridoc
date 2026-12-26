@@ -89,9 +89,11 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   `test:e2e`. It needs a local PostgreSQL, Docker and `ffmpeg`, and says which is missing; the folder must exist outside the repository
   (a film is never committed). One take: add `--grep due-wide-light-fr`. Documents come from `lib/home/example-documents.ts`, go
   through the app's upload and scan, and the erasing is `storage:sweep`; the pointer is drawn by the recorder and the waits off screen are
-  cut, nothing else. Shoot on an idle machine and read each sheet of `<folder>/sheets/` (no address, e-mail, name, price or error)
-  before the upload to the CDN under `products/kridoc/home/`; then put the new hashes in `lib/home/recordings.json`. Shoot again when the
-  Documents screen or `@krizaka/ui`'s look changes.
+  cut, nothing else. It refuses to film while the app's day is not the one in
+  Montréal (the screen writes the UTC day). Shoot on an idle machine and read each sheet of `<folder>/sheets/` (no address, e-mail, name,
+  price or error). Then `<folder>/cdn/` goes to the CDN under `products/kridoc/home/` (krizaka.com's `cdn-assets upload`), and
+  `<folder>/recordings.json`, written by the run, replaces `lib/home/recordings.json`. Shoot again when the Documents screen or
+  `@krizaka/ui`'s look changes.
 
 ## 9. Anti-slop (ADR-015)
 

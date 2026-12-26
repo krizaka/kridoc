@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { type Take, takeName } from "../../lib/home/recordings.ts";
 import { toolsHere } from "./output.mts";
-import { filesOf } from "./takes.mts";
+import { filesOf, TAKES } from "./takes.mts";
 
 /** The films as the home serves them: two formats without sound, a still, and a sheet of frames for the person who reviews the take. */
 const tool = (name: "ffmpeg" | "ffprobe", args: string[]): string => {
@@ -43,4 +44,18 @@ interface Probe {
 /** What a file is, read from the file itself. */
 export function probe(file: string): Probe {
   return JSON.parse(tool("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", file]));
+}
+
+/** The first 10 hexadecimal digits of the content's SHA-256: how krizaka.com's upload names a file of the CDN. */
+const hashOf = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10);
+
+/** Writes the `recordings.json` the home needs to show these films, next to them: their hashes and the library they were filmed on. */
+export function writeManifest(folder: string, library: string): void {
+  const { cdn } = partsOf(folder);
+  const names = TAKES.flatMap((take) => Object.values(filesOf(take))).sort((a, b) => a.localeCompare(b));
+  const files = Object.fromEntries(names.map((name) => [`products/kridoc/home/${name}`, hashOf(join(cdn, name))]));
+  writeFileSync(
+    join(folder, "recordings.json"),
+    `${JSON.stringify({ root: "sites", filmedOn: library, files }, null, 2)}\n`,
+  );
 }
