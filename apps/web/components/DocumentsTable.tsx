@@ -3,6 +3,7 @@
 import { DataTable, type DataTableColumn } from "@krizaka/ui/data-table";
 import { useMemo } from "react";
 
+import { dayOf } from "@/lib/day";
 import type { DocumentView } from "@/lib/storage/document-service";
 import { mediaTypeLabel, type MediaTypeNames } from "@/lib/storage/media-type-label";
 
@@ -41,7 +42,7 @@ export function DocumentsTable({
         align: "end",
         sortable: true,
         value: (d) => d.createdAt,
-        cell: (d) => d.createdAt.slice(0, 10),
+        cell: (d) => dayOf(d.createdAt),
       },
     ],
     [labels, types],
