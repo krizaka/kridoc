@@ -30,6 +30,13 @@ describe("the recordings of the home", () => {
     );
   });
 
+  it("the takes show the current app", () => {
+    const [major = 0, minor = 0] = manifest.filmedOn.split(".").map(Number);
+    expect(major * 1000 + minor, `the takes were filmed on @krizaka/ui ${manifest.filmedOn}`).toBeGreaterThanOrEqual(
+      5012,
+    );
+  });
+
   it("a take resolves to its hashed address", async () => {
     const hashOf = (name: string) => new Map(Object.entries(manifest.files)).get(`products/kridoc/home/${name}`);
     const folder = "https://krizaka-assets.b-cdn.net/sites/kridoc/home";

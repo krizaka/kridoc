@@ -18,6 +18,16 @@ export function filmsFolder(named: string | undefined, repository: string): stri
   return folder;
 }
 
+const dayIn = (timeZone: string, now: Date): string => new Intl.DateTimeFormat("en-CA", { timeZone }).format(now);
+
+/** Why a take cannot be shot now, or null: the Documents screen writes the UTC day, and a film must show the day in Montréal. */
+export function dayApart(now: Date): string | null {
+  const [app, here] = [dayIn("UTC", now), dayIn("America/Toronto", now)];
+  return app === here
+    ? null
+    : `the app writes ${app} while it is ${here} in Montréal: shoot from midnight to 19:00, Montréal time`;
+}
+
 // Fixed lists, never a PATH lookup: the install locations of Linux, Docker Desktop and Homebrew.
 const BIN_FOLDERS = ["/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"] as const;
 const binary = (name: string): string | undefined =>

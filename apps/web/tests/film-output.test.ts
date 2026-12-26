@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { filmsFolder, missingTools } from "@/e2e/film/output.mts";
+import { dayApart, filmsFolder, missingTools } from "@/e2e/film/output.mts";
 import { openingShelf } from "@/e2e/film/shelf.mts";
 import { ENDED_LEASE_ADDED, exampleDocuments } from "@/lib/home/example-documents";
 import { getDictionary, LOCALES } from "@/lib/i18n";
@@ -36,6 +36,15 @@ describe("the recorder of the home's films", () => {
     expect(missingTools(all)).toEqual([]);
     expect(missingTools({ ...all, ffmpeg: undefined })).toEqual([expect.stringContaining("ffmpeg")]);
     expect(missingTools({})).toHaveLength(4);
+  });
+
+  it("a take is not shot while the app writes another day than the one in Montréal", () => {
+    // The Documents screen writes the UTC day: from 19:00 in winter and 20:00 in summer, it is tomorrow in Montréal.
+    expect(dayApart(new Date("2026-12-26T00:30:00Z"))).toContain("2026-12-26");
+    expect(dayApart(new Date("2026-12-26T00:30:00Z"))).toContain("2026-12-25");
+    expect(dayApart(new Date("2026-12-26T05:00:00Z"))).toBeNull();
+    expect(dayApart(new Date("2026-12-26T23:59:00Z"))).toBeNull();
+    expect(dayApart(new Date("2026-07-02T00:30:00Z"))).toContain("2026-07-01");
   });
 
   it("the films and the first screen show the same documents", () => {

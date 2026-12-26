@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "@playwright/test";
 
-import { filmsFolder, missingTools, toolsHere } from "./e2e/film/output.mts";
+import { dayApart, filmsFolder, missingTools, toolsHere } from "./e2e/film/output.mts";
 
 /**
  * The recorder of the home's films (`pnpm film:home`, docs/agents.md): the journeys' own app, database and scanner, but it films, so it is
@@ -11,6 +11,9 @@ import { filmsFolder, missingTools, toolsHere } from "./e2e/film/output.mts";
 process.env.HOME_FILMS_DIR = filmsFolder(process.env.HOME_FILMS_DIR, fileURLToPath(new URL("../../", import.meta.url)));
 const missing = missingTools(toolsHere());
 if (missing.length > 0) throw new Error(`the recorder needs ${missing.join("; ")}`);
+
+const apart = dayApart(new Date());
+if (apart) throw new Error(apart);
 
 const { default: journeys } = await import("./playwright.config.mts");
 const [server] = [journeys.webServer ?? []].flat();

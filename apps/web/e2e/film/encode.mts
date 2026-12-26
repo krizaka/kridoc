@@ -18,18 +18,21 @@ const PICTURE = ["-vf", "fps=30,format=yuv420p", "-an"];
 const MP4 = ["-c:v", "libx264", "-preset", "slow", "-crf", "23", "-movflags", "+faststart"];
 const WEBM = ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "34", "-row-mt", "1"];
 
-/** Writes the three files of a take in `folder`, and its sheet of frames (one a second) in `folder/sheets`. */
+/** What goes to the CDN, alone in its folder (the upload sends all it finds there), and what a person reviews. */
+export const partsOf = (folder: string) => ({ cdn: join(folder, "cdn"), sheets: join(folder, "sheets") });
+
+/** Writes the three files of a take, and its sheet of frames (one a second). */
 export function encode(take: Take, film: { list: string; still: string; seconds: number }, folder: string): void {
   const files = filesOf(take);
+  const { cdn, sheets } = partsOf(folder);
+  for (const part of [cdn, sheets]) mkdirSync(part, { recursive: true });
   // `-t`: the last frame is named twice in the list, the film keeps its own length.
   const source = ["-f", "concat", "-safe", "0", "-i", film.list, "-t", film.seconds.toFixed(3)];
-  ffmpeg(...source, ...PICTURE, ...MP4, join(folder, files.mp4));
-  ffmpeg(...source, ...PICTURE, ...WEBM, join(folder, files.webm));
-  ffmpeg("-i", film.still, "-frames:v", "1", "-q:v", "2", "-pix_fmt", "yuvj420p", join(folder, files.poster));
-  const sheets = join(folder, "sheets");
-  mkdirSync(sheets, { recursive: true });
+  ffmpeg(...source, ...PICTURE, ...MP4, join(cdn, files.mp4));
+  ffmpeg(...source, ...PICTURE, ...WEBM, join(cdn, files.webm));
+  ffmpeg("-i", film.still, "-frames:v", "1", "-q:v", "2", "-pix_fmt", "yuvj420p", join(cdn, files.poster));
   const tiles = take.layout === "wide" ? "fps=1,scale=960:-1,tile=2x5" : "fps=1,scale=390:-1,tile=5x2";
-  ffmpeg("-i", join(folder, files.mp4), "-vf", tiles, "-frames:v", "1", join(sheets, `${takeName(take)}.png`));
+  ffmpeg("-i", join(cdn, files.mp4), "-vf", tiles, "-frames:v", "1", join(sheets, `${takeName(take)}.png`));
 }
 
 interface Probe {
