@@ -80,11 +80,11 @@
         },
         "big": {
           "tab": "A file too large",
-          "outcome": "refused, erased",
+          "outcome": "refused, never stored",
           "given": "Scanned folder (example) · PDF · 140 MB",
           "steps": {
             "bounds": "The largest size is set between {min} and {max} MB.",
-            "erased": "The file is erased."
+            "unstored": "The file is not stored."
           }
         },
         "held": {
@@ -131,7 +131,7 @@
         },
         "types": {
           "term": "Accepted types",
-          "details": "PDF, PNG, JPEG, WebP"
+          "names": { "application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WebP" }
         }
       },
       "rulesNote": "Read from Kridoc’s settings. A value outside its bounds is refused, and nothing is changed."
