@@ -1,6 +1,7 @@
 import { sniffType } from "@krizaka/storage";
 import { describe, expect, it } from "vitest";
 
+import { documentTypes } from "@/lib/home/storage-bounds";
 import { LOCALES } from "@/lib/i18n";
 import { STORAGE_SETTING, storageSettings } from "@/lib/storage/storage-settings";
 
@@ -25,7 +26,7 @@ const DEFAULT_ANSWER = {
   en: "Once the retention period has passed. Unless it is set, it is 3650 days, ten years.",
 } as const;
 
-/** The first bytes that make a file of each type the page names. */
+/** The first bytes that make a file of each type the page names, by its name there. */
 const SMALL_FILES: Readonly<Record<string, Buffer>> = {
   PDF: Buffer.from("%PDF-1.7\n"),
   PNG: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -52,6 +53,14 @@ describe("what your clients will ask you", () => {
       expect(questions[2]?.[1]).toBe(DEFAULT_ANSWER[locale]);
       expect(rules).toEqual(RULES[locale]);
     }
+  });
+
+  it("the types named are the ones of the storage settings that a file's bytes can prove", () => {
+    const accepted = [storageSettings.defOf(STORAGE_SETTING.allowedTypes).default].flat().map(String);
+    const proven = new Set(Object.values(SMALL_FILES).map((bytes) => sniffType(bytes)));
+    expect(documentTypes()).toEqual(accepted.filter((type) => proven.has(type)));
+    // The two others are for the products' storage: no byte proves them, so the documents never take them.
+    expect(accepted.filter((type) => !proven.has(type))).toEqual(["application/octet-stream", "text/plain"]);
   });
 
   it("each type named is recognised and accepted", async () => {

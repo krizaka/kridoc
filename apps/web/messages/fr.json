@@ -82,11 +82,11 @@
         },
         "big": {
           "tab": "Un fichier trop gros",
-          "outcome": "refusé, effacé",
+          "outcome": "refusé, jamais enregistré",
           "given": "Dossier numérisé (exemple) · PDF · 140 Mo",
           "steps": {
             "bounds": "La taille maximale se règle entre {min} et {max} Mo.",
-            "erased": "Le fichier est effacé."
+            "unstored": "Le fichier n’est pas enregistré."
           }
         },
         "held": {
@@ -156,7 +156,7 @@
         },
         "types": {
           "term": "Types acceptés",
-          "details": "PDF, PNG, JPEG, WebP"
+          "names": { "application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WebP" }
         }
       },
       "rulesNote": "Lu dans les réglages de Kridoc. Une valeur hors bornes est refusée, et rien n’est modifié."
