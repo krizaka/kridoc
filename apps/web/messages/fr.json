@@ -15,6 +15,7 @@
     "bar": {
       "home": "Kridoc, haut de la page",
       "file": "Un fichier",
+      "app": "L’application",
       "answers": "Vos réponses",
       "limits": "Ce qui manque",
       "openMenu": "Ouvrir le menu",
@@ -95,6 +96,29 @@
             "apart": "Le fichier reste à part.",
             "unchecked": "Il n’entre pas dans vos documents sans avoir été vérifié."
           }
+        }
+      }
+    },
+    "app": {
+      "title": "Kridoc au travail.",
+      "lead": "Deux enregistrements de l’application web, faits sur une copie de démonstration. Les documents sont inventés.",
+      "platform": "Web",
+      "control": {
+        "pause": "Mettre l’enregistrement en pause",
+        "play": "Relancer l’enregistrement"
+      },
+      "takes": {
+        "arrive": {
+          "title": "Un fichier arrive.",
+          "body": "Un bail est remis à Kridoc. Vérifié, puis gardé, il prend la tête de la liste. La liste se trie ensuite par taille.",
+          "alt": "L’écran Documents de Kridoc : en tête de liste, « Bail, logement 4 (exemple) », ajouté le jour de l’enregistrement.",
+          "note": "Le fichier est remis hors de l’écran : vous ne déposez pas encore un fichier depuis l’écran."
+        },
+        "due": {
+          "title": "L’échéance passe.",
+          "body": "Un bail ajouté le {date} a plus de dix ans, la durée de conservation par défaut. L’effacement passe : le bail n’est plus dans la liste.",
+          "alt": "L’écran Documents de Kridoc : trois documents, dont « Bail échu, logement 2 (exemple) », ajouté le {date}.",
+          "note": "Sur cette copie, la date du bail est posée à la main et l’effacement est lancé à la main ; son attente est coupée au montage. L’effacement n’est pas encore en service."
         }
       }
     },

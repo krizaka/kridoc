@@ -8,7 +8,7 @@ import { LOCALES } from "@/lib/i18n";
 import { homeHtml, linksOf, pieceOf, sectionOf, textOf } from "./home-test-kit";
 import { dataOf, doorsOf } from "./page-guard-kit";
 
-/* The home of www.kridoc.com (krizaka-internal#8010, #8086): the validated words, no door, no dead anchor. */
+/* The home of www.kridoc.com (krizaka-internal#8010, #8086, #8088): the validated words, no door, no dead anchor. */
 const HERO = {
   fr: {
     title: "Gardés au Canada. Effacés à\u00a0l’échéance.",
@@ -103,7 +103,7 @@ describe("the home", () => {
       const html = await homeHtml(locale);
       const anchors = linksOf(html).filter((href) => href.startsWith("#"));
       // The skip link, the bar, « Suivre un fichier » and the footer.
-      const sections = ["#fichier", "#reponses", "#limites"];
+      const sections = ["#fichier", "#application", "#reponses", "#limites"];
       expect(anchors).toEqual(["#contenu", ...sections, "#fichier", ...sections]);
       for (const anchor of anchors) expect(html).toContain(` id="${anchor.slice(1)}"`);
     }

@@ -4,7 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import fr from "../messages/fr.json" with { type: "json" };
 
-/* The home as a visitor meets it (krizaka-internal#8010, #8086): both languages, both themes, from the smallest phone to the desktop. */
+/* The home as a visitor meets it (krizaka-internal#8010, #8086, #8088): both languages, both themes, from the smallest phone to the desktop. */
 const HOMES = [
   ["fr", fr],
   ["en", en],
@@ -14,6 +14,22 @@ const THEMES = ["light", "dark"] as const;
 /** The picker of files: its tabs, and the one panel shown. */
 const fileTabs = (page: Page, t: typeof fr) => page.getByRole("tablist", { name: t.home.file.pick }).getByRole("tab");
 const filePanel = (page: Page) => page.getByRole("tabpanel");
+
+/** The section of the recordings: a still for each, and the films the browser loaded. */
+const atWork = (page: Page) => page.locator("section[aria-labelledby=application]");
+const recordingsOf = (page: Page) => atWork(page).locator("figure img");
+const filmsOf = (page: Page) => atWork(page).locator("video");
+/** The recordings' files the page asks for from now on, without their hashes (`kridoc-web-due-phone-light-fr.webm`). */
+function filesAsked(page: Page): string[] {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const [, name, extension] =
+      /\/home\/(kridoc-web-[a-z-]+)\.[0-9a-f]+\.(\w+)$/.exec(new URL(request.url()).pathname) ?? [];
+    if (name) asked.push(`${name}.${extension}`);
+  });
+  return asked;
+}
+const filmsIn = (files: string[]) => files.filter((file) => !file.endsWith(".jpg"));
 
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
 const stateOf = (page: Page, t: typeof fr) => page.getByText(`${t.home.status}. ${t.home.access}`).first();
@@ -79,8 +95,8 @@ test.describe("the home", () => {
   });
 
   test("a date never breaks at its hyphen", async ({ page }) => {
-    // The day of each row of the table, and the two days of the retention sentence.
-    const days = ["2026-12-22", "2026-12-18", "2026-12-10", "2026-12-03", "2036-12-19"];
+    // The day of each row of the table, and the two days of the retention sentence, the day of the ended lease.
+    const days = ["2026-12-22", "2026-12-18", "2026-12-10", "2026-12-03", "2036-12-19", "2016-12-20"];
     for (const [locale] of HOMES)
       for (const width of [320, 360, 390, 414, 768, 1440]) {
         await open(page, locale, [width, 844]);
@@ -101,7 +117,7 @@ test.describe("the home", () => {
             .filter(({ lines }) => lines > 0);
         }, days);
         const at = `/${locale} at ${width} px`;
-        expect(drawn.length, `the dates of ${at}`).toBeGreaterThanOrEqual(6);
+        expect(drawn.length, `the dates of ${at}`).toBeGreaterThanOrEqual(7);
         expect(
           drawn.filter(({ lines }) => lines > 1),
           at,
@@ -170,6 +186,101 @@ test.describe("the home", () => {
         const [bar, heading] = await Promise.all([page.locator("header").boundingBox(), title.boundingBox()]);
         expect(heading?.y, `/${locale} at ${width} px`).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
       }
+  });
+
+  test("the home shows the validated sections in order in both languages", async ({ page }) => {
+    const SECTIONS = {
+      fr: [
+        "Ce que Kridoc fait d’un fichier.",
+        "Kridoc au travail.",
+        "Ce que vos clients vous demanderont.",
+        "Ce qui manque encore.",
+        "Quels documents vos clients vous confient-ils\u00a0?",
+      ],
+      en: [
+        "What Kridoc does with a file.",
+        "Kridoc at work.",
+        "What your clients will ask you.",
+        "What is still missing.",
+        "Which documents do your clients hand you?",
+      ],
+    };
+    for (const [locale] of HOMES) {
+      await open(page, locale, [1440, 900]);
+      await expect(h1(page)).toHaveCount(1);
+      await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(SECTIONS[locale]);
+    }
+  });
+
+  test("the recording follows the theme and the language", async ({ page }) => {
+    for (const [locale] of HOMES)
+      for (const colorScheme of THEMES) {
+        await open(page, locale, [1440, 900], colorScheme);
+        for (const [index, name] of ["arrive", "due"].entries())
+          await expect(recordingsOf(page).nth(index)).toHaveAttribute(
+            "src",
+            new RegExp(`/kridoc-web-${name}-wide-${colorScheme}-${locale}-poster\\.`),
+          );
+      }
+    // The system turns light while the page is open: the still and the film follow, without a reload.
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(recordingsOf(page).first()).toHaveAttribute("src", /-wide-light-en-poster\./);
+    await expect(filmsOf(page).first()).toHaveAttribute("poster", /-wide-light-en-poster\./);
+  });
+
+  test("a phone loads the phone take only", async ({ page }) => {
+    const asked = filesAsked(page);
+    await open(page, "fr", [390, 844]);
+    for (const index of [0, 1]) {
+      await filmsOf(page).nth(index).scrollIntoViewIfNeeded();
+      await expect(filmsOf(page).nth(index)).toHaveJSProperty("paused", false);
+    }
+    for (const [index, name] of ["arrive", "due"].entries())
+      await expect(recordingsOf(page).nth(index)).toHaveAttribute(
+        "src",
+        new RegExp(`/kridoc-web-${name}-phone-light-fr-poster\\.`),
+      );
+    // The films only: the server writes the wide still, not knowing the width, and a browser may ask for it before the page has woken.
+    expect([...new Set(filmsIn(asked))].sort((a, b) => a.localeCompare(b))).toEqual([
+      "kridoc-web-arrive-phone-light-fr.webm",
+      "kridoc-web-due-phone-light-fr.webm",
+    ]);
+  });
+
+  test("reduced motion shows the posters only", async ({ page }) => {
+    const asked = filesAsked(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const [locale] of HOMES)
+      for (const width of [390, 1440]) {
+        await open(page, locale, [width, 844]);
+        await expect(recordingsOf(page)).toHaveCount(2);
+        for (const index of [0, 1]) {
+          const still = recordingsOf(page).nth(index);
+          await still.scrollIntoViewIfNeeded();
+          await expect.poll(() => still.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+        }
+        await page.waitForLoadState("networkidle");
+        await expect(filmsOf(page)).toHaveCount(0);
+        await expect(atWork(page).getByRole("button")).toHaveCount(0);
+      }
+    expect(asked.length).toBeGreaterThan(0);
+    expect(filmsIn(asked)).toEqual([]);
+  });
+
+  test("a recording is paused and played by keyboard", async ({ page }) => {
+    for (const [locale, t] of HOMES) {
+      await open(page, locale, [1440, 900]);
+      const film = filmsOf(page).first();
+      const control = atWork(page).getByRole("button").first();
+      await control.focus();
+      await expect(film).toHaveJSProperty("paused", false);
+      await expect(control).toHaveAccessibleName(t.home.app.control.pause);
+      await page.keyboard.press("Enter");
+      await expect(film).toHaveJSProperty("paused", true);
+      await expect(control).toHaveAccessibleName(t.home.app.control.play);
+      await page.keyboard.press("Enter");
+      await expect(film).toHaveJSProperty("paused", false);
+    }
   });
 
   test("a retention outside its bounds is refused in the app's words", async ({ page }) => {
