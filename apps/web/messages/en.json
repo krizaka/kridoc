@@ -189,6 +189,14 @@
     }
   },
   "documents": {
+    "types": {
+      "application/octet-stream": "Binary file",
+      "application/pdf": "PDF",
+      "image/png": "PNG image",
+      "image/jpeg": "JPEG image",
+      "image/webp": "WebP image",
+      "text/plain": "Plain text"
+    },
     "errors": {
       "DOCUMENTS_OFF": "Not found.",
       "DOCUMENT_NOT_FOUND": "This document does not exist.",
