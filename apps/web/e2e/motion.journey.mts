@@ -8,6 +8,7 @@ const PAGE_CHANGE = ["kz-page-in", "kz-page-out"];
 
 interface Recorded {
   viewTransitions: string[][];
+  slides: number;
 }
 
 /** Records every view transition of the page from now on: the names of the animations it really played. */
@@ -26,6 +27,25 @@ const recordViewTransitions = (page: Page) =>
     };
   });
 const viewTransitions = (page: Page) => page.evaluate(() => (globalThis as unknown as Recorded).viewTransitions);
+
+/** Counts the table rows that slide from now on. */
+const recordSlides = (page: Page) =>
+  page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    (globalThis as unknown as Recorded).slides = 0;
+    Element.prototype.animate = function (this: Element, frames, options) {
+      if (this.matches("tbody > tr")) (globalThis as unknown as Recorded).slides += 1;
+      return animate.call(this, frames, options);
+    };
+  });
+const slides = (page: Page) => page.evaluate(() => (globalThis as unknown as Recorded).slides);
+
+/** Keeps a made-up document through the app's own route (type and malware scan included). */
+async function keep(page: Page, title: string) {
+  const file = { name: "example.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7\n") };
+  const answer = await page.request.post("/api/documents", { multipart: { title, file } });
+  expect(answer.status()).toBe(201);
+}
 
 /** Goes to « My account » through the menu, as a person does. */
 async function goToAccount(page: Page) {
@@ -61,6 +81,30 @@ test.describe("the motion of the application", () => {
     // The refreshed page shows the key in its list: the change has landed.
     await expect(page.getByRole("table", { name: t.table.caption }).getByText("motion", { exact: true })).toBeVisible();
     expect((await viewTransitions(page)).flat()).toEqual(PAGE_CHANGE);
+  });
+
+  test("the documents slide to their new place when they are sorted, and are there at once under reduced motion", async ({
+    page,
+  }) => {
+    await signIn(page, ADMIN);
+    await page.waitForURL("**/en/account");
+    for (const title of ["Example B", "Example A"]) await keep(page, title);
+    await page.goto("/en/documents");
+    // Newest first: A, then B. The titles from A to Z would not move them, from Z to A does.
+    const titles = page.getByRole("table", { name: en.account.documents.table.caption }).getByText(/^Example [AB]$/);
+    const sort = page.getByRole("button", { name: en.account.documents.table.title, exact: true });
+    await expect(titles).toHaveText(["Example A", "Example B"]);
+    await sort.click();
+    await recordSlides(page);
+    await sort.click();
+    await expect(titles).toHaveText(["Example B", "Example A"]);
+    expect(await slides(page)).toBeGreaterThanOrEqual(2);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const before = await slides(page);
+    await sort.click();
+    await expect(titles).not.toHaveText(["Example B", "Example A"]);
+    expect(await slides(page)).toBe(before);
   });
 
   test("under reduced motion the next page is there at once", async ({ page }) => {
