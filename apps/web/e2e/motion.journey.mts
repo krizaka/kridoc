@@ -28,16 +28,16 @@ function recordViewTransitions() {
 }
 const viewTransitions = (page: Page) => page.evaluate(() => (globalThis as unknown as Recorded).viewTransitions);
 
-/** Counts the table rows that slide from now on. */
-const recordSlides = (page: Page) =>
-  page.evaluate(() => {
-    const animate = Element.prototype.animate;
-    (globalThis as unknown as Recorded).slides = 0;
-    Element.prototype.animate = function (this: Element, frames, options) {
-      if (this.matches("tbody > tr")) (globalThis as unknown as Recorded).slides += 1;
-      return animate.call(this, frames, options);
-    };
-  });
+/** Counts the table rows that slide from now on (runs in the page). */
+function recordSlides() {
+  const recorded = globalThis as unknown as Recorded;
+  const animate = Element.prototype.animate;
+  recorded.slides = 0;
+  Element.prototype.animate = function (this: Element, frames, options) {
+    if (this.matches("tbody > tr")) recorded.slides += 1;
+    return animate.call(this, frames, options);
+  };
+}
 const slides = (page: Page) => page.evaluate(() => (globalThis as unknown as Recorded).slides);
 
 /** Keeps a made-up document through the app's own route (type and malware scan included). */
@@ -95,7 +95,7 @@ test.describe("the motion of the application", () => {
     const sort = page.getByRole("button", { name: en.account.documents.table.title, exact: true });
     await expect(titles).toHaveText(["Example A", "Example B"]);
     await sort.click();
-    await recordSlides(page);
+    await page.evaluate(recordSlides);
     await sort.click();
     await expect(titles).toHaveText(["Example B", "Example A"]);
     expect(await slides(page)).toBeGreaterThanOrEqual(2);
@@ -115,6 +115,17 @@ test.describe("the motion of the application", () => {
     await page.waitForURL("**/en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     expect((await viewTransitions(page)).flat()).toEqual([]);
+  });
+
+  test("the public home sorts its example documents without moving a row", async ({ page }) => {
+    await page.goto("/en");
+    const table = page.getByRole("table", { name: en.account.documents.table.caption });
+    const firstRow = table.locator("tbody > tr").first();
+    await expect(firstRow).toContainText(en.home.documents.lease);
+    await page.evaluate(recordSlides);
+    await table.getByRole("button", { name: en.account.documents.table.title, exact: true }).click();
+    await expect(firstRow).toContainText(en.home.documents.employer);
+    expect(await slides(page)).toBe(0);
   });
 
   test("under reduced motion the next page is there at once", async ({ page }) => {

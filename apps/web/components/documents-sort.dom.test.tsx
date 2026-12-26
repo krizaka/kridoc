@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The documents table keeps the reader's bearings when it is sorted (krizaka-internal#8357): the rows slide to their new
+// The person's documents keep the reader's bearings when they are sorted (krizaka-internal#8357): the rows slide to their new
 // place, or are there at once under reduced motion. The slide itself is @krizaka/ui's ListShift.
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getDictionary } from "@/lib/i18n";
 
+import { AccountDocuments } from "./AccountDocuments";
 import { DocumentsTable } from "./DocumentsTable";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -61,15 +62,12 @@ function stubLayout() {
   };
 }
 
-beforeEach(async () => {
+beforeEach(() => {
   slid = [];
   reducedMotion(false);
   stubLayout();
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
-  await act(async () =>
-    root.render(<DocumentsTable documents={DOCUMENTS} labels={t.account.documents.table} types={t.documents.types} />),
-  );
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -78,6 +76,10 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+const show = (Screen: typeof DocumentsTable) =>
+  act(async () =>
+    root.render(<Screen documents={DOCUMENTS} labels={t.account.documents.table} types={t.documents.types} />),
+  );
 const sortByTitle = () =>
   act(async () => {
     [...host.querySelectorAll("button")]
@@ -85,13 +87,15 @@ const sortByTitle = () =>
       ?.click();
   });
 
-describe("the documents table, when the reader sorts it", () => {
-  it("opens newest first, and nothing moves", () => {
+describe("the person's documents, when they sort them", () => {
+  it("open newest first, and nothing moves", async () => {
+    await show(AccountDocuments);
     expect(titles()).toEqual(["Lease", "Insurance", "Invoice"]);
     expect(slid).toEqual([]);
   });
 
   it("each row slides from its old place to the new one", async () => {
+    await show(AccountDocuments);
     await sortByTitle();
     expect(titles()).toEqual(["Insurance", "Invoice", "Lease"]);
     expect(slid).toEqual([
@@ -103,6 +107,14 @@ describe("the documents table, when the reader sorts it", () => {
 
   it("under reduced motion the final order is there at once", async () => {
     reducedMotion(true);
+    await show(AccountDocuments);
+    await sortByTitle();
+    expect(titles()).toEqual(["Insurance", "Invoice", "Lease"]);
+    expect(slid).toEqual([]);
+  });
+
+  it("the same table on the public home sorts without moving a row", async () => {
+    await show(DocumentsTable);
     await sortByTitle();
     expect(titles()).toEqual(["Insurance", "Invoice", "Lease"]);
     expect(slid).toEqual([]);

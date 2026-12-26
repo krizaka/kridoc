@@ -1,6 +1,5 @@
 "use client";
 
-import { ListShift } from "@krizaka/ui/beta/list-shift";
 import { DataTable, type DataTableColumn } from "@krizaka/ui/data-table";
 import { useMemo } from "react";
 
@@ -19,7 +18,7 @@ export interface DocumentsLabels {
 
 const KB = 1024;
 
-/** The signed-in person's documents on @krizaka/ui's table: newest first, sortable; a row slides to its new place when the order changes. */
+/** The signed-in person's documents on @krizaka/ui's table: newest first, sortable. */
 export function DocumentsTable({
   documents,
   labels,
@@ -49,15 +48,13 @@ export function DocumentsTable({
     [labels, types],
   );
   return (
-    <ListShift>
-      <DataTable
-        caption={labels.caption}
-        rows={documents}
-        columns={columns}
-        getRowId={(d) => d.id}
-        rowLabel={(d) => d.title}
-        defaultSort={{ column: "createdAt", direction: "descending" }}
-      />
-    </ListShift>
+    <DataTable
+      caption={labels.caption}
+      rows={documents}
+      columns={columns}
+      getRowId={(d) => d.id}
+      rowLabel={(d) => d.title}
+      defaultSort={{ column: "createdAt", direction: "descending" }}
+    />
   );
 }
