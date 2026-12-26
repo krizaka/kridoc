@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import en from "../messages/en.json" with { type: "json" };
+import fr from "../messages/fr.json" with { type: "json" };
 import { ADMIN, signIn } from "./accounts.mts";
 
 /** The page's own animations of a page change, as the browser plays them (@krizaka/ui's motion.css). */
@@ -11,21 +12,20 @@ interface Recorded {
   slides: number;
 }
 
-/** Records every view transition of the page from now on: the names of the animations it really played. */
-const recordViewTransitions = (page: Page) =>
-  page.evaluate(() => {
-    const seen: string[][] = [];
-    (globalThis as unknown as Recorded).viewTransitions = seen;
-    const start = document.startViewTransition.bind(document);
-    document.startViewTransition = (update) => {
-      const transition = start(update);
-      void transition.ready.then(() => {
-        const played = document.getAnimations().map((animation) => (animation as CSSAnimation).animationName);
-        seen.push([...new Set(played.filter((name) => name?.startsWith("kz-page")))].sort());
-      });
-      return transition;
-    };
-  });
+/** Records every view transition from now on (runs in the page): the names of the page-change animations it really played. */
+function recordViewTransitions() {
+  const seen: string[][] = [];
+  (globalThis as unknown as Recorded).viewTransitions = seen;
+  const start = document.startViewTransition.bind(document);
+  document.startViewTransition = (update) => {
+    const transition = start(update);
+    void transition.ready.then(() => {
+      const played = document.getAnimations().map((animation) => (animation as CSSAnimation).animationName);
+      seen.push([...new Set(played.filter((name) => name?.startsWith("kz-page")))].sort());
+    });
+    return transition;
+  };
+}
 const viewTransitions = (page: Page) => page.evaluate(() => (globalThis as unknown as Recorded).viewTransitions);
 
 /** Counts the table rows that slide from now on. */
@@ -58,7 +58,7 @@ async function openDocuments(page: Page) {
   await page.waitForURL("**/en/account");
   await page.goto("/en/documents");
   await expect(page.getByRole("heading", { level: 1, name: en.account.documents.title })).toBeVisible();
-  await recordViewTransitions(page);
+  await page.evaluate(recordViewTransitions);
 }
 
 test.describe("the motion of the application", () => {
@@ -105,6 +105,16 @@ test.describe("the motion of the application", () => {
     await sort.click();
     await expect(titles).not.toHaveText(["Example B", "Example A"]);
     expect(await slides(page)).toBe(before);
+  });
+
+  test("the public home changes its language without a page movement", async ({ page }) => {
+    await page.addInitScript(recordViewTransitions);
+    await page.goto("/fr");
+    await page.getByRole("button", { name: fr.home.language }).first().click();
+    await page.getByRole("link", { name: "English" }).click();
+    await page.waitForURL("**/en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect((await viewTransitions(page)).flat()).toEqual([]);
   });
 
   test("under reduced motion the next page is there at once", async ({ page }) => {
