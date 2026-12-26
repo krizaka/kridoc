@@ -52,6 +52,11 @@ describe("the day a document is erased", () => {
     expect(erasedFrom(ADDED, 3650)).toBe("2036-12-19");
   });
 
+  it("the day of erasure is the day in Montréal", () => {
+    // Added at 21:30 on 22 December in Montréal, erased 30 days later at the same hour: 21 January, not the UTC 22nd.
+    expect(erasedFrom("2026-12-23T02:30:00.000Z", 30)).toBe("2027-01-21");
+  });
+
   it("the date follows the cutoff of the retention job", async () => {
     for (const [days, eve, day, next] of [
       [3650, "2036-12-18", "2036-12-19", "2036-12-20"],

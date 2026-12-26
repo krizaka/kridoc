@@ -5,7 +5,8 @@ import { CardBody, CardRoot } from "@krizaka/ui/card";
 import { Field, Input } from "@krizaka/ui/field";
 import { useId, useState } from "react";
 
-import { dayOf, erasedFrom, retentionOf } from "@/lib/home/retention-date";
+import { dayOf } from "@/lib/day";
+import { erasedFrom, retentionOf } from "@/lib/home/retention-date";
 import type { StorageBounds } from "@/lib/home/storage-bounds";
 
 export interface RetentionRuleProps {
