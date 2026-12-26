@@ -83,6 +83,15 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   (`tests/intake-services.ts`: official images pinned by digest, started with the Docker CLI; never skipped).
   ClamAV flags EICAR only as a plain file, which the intake refuses by type first; the scan step is proved with a marker signature inside a PDF.
 - `dev-preview.json` is data: `devPreview` is claimed only when every criterion has fresh evidence.
+- **The home's recordings** (krizaka-internal#7984): « Kridoc au travail. » plays 16 takes of the app itself (two recordings, wide and phone,
+  light and dark, FR and EN). `HOME_FILMS_DIR=<folder> DATABASE_URL=<throwaway server> pnpm --filter @kridoc/web film:home` shoots them:
+  `playwright.film.config.mts` takes the journeys' app, database and scanner, `e2e/film/` acts and films; it never runs in CI nor in
+  `test:e2e`. It needs a local PostgreSQL, Docker and `ffmpeg`, and says which is missing; the folder must exist outside the repository
+  (a film is never committed). One take: add `--grep due-wide-light-fr`. Documents come from `lib/home/example-documents.ts`, go
+  through the app's upload and scan, and the erasing is `storage:sweep`; the pointer is drawn by the recorder and the waits off screen are
+  cut, nothing else. Shoot on an idle machine and read each sheet of `<folder>/sheets/` (no address, e-mail, name, price or error)
+  before the upload to the CDN under `products/kridoc/home/`; then put the new hashes in `lib/home/recordings.json`. Shoot again when the
+  Documents screen or `@krizaka/ui`'s look changes.
 
 ## 9. Anti-slop (ADR-015)
 

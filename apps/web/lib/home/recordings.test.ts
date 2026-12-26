@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { LOCALES } from "@/lib/i18n";
+import { filesOf, TAKES } from "@/e2e/film/takes.mts";
 import nextConfig from "@/next.config.mjs";
 
-import { RECORDING_LAYOUTS, RECORDING_THEMES, recordingOf, RECORDINGS } from "./recordings";
+import { recordingOf } from "./recordings";
 import manifest from "./recordings.json";
-
-const TAKES = RECORDINGS.flatMap((name) =>
-  RECORDING_LAYOUTS.flatMap((layout) =>
-    RECORDING_THEMES.flatMap((theme) => LOCALES.map((locale) => ({ name, layout, theme, locale }))),
-  ),
-);
 
 describe("the recordings of the home", () => {
   it("every take has its three files", () => {
@@ -25,6 +19,15 @@ describe("the recordings of the home", () => {
       names.sort((a, b) => a.localeCompare(b)),
     );
     for (const hash of Object.values(manifest.files)) expect(hash).toMatch(/^[0-9a-f]{10}$/);
+  });
+
+  it("the recorder and the home name the same takes", () => {
+    expect(new Set(TAKES.map(({ name }) => name))).toEqual(new Set(["arrive", "due"]));
+    const recorded = TAKES.flatMap((take) => Object.values(filesOf(take)));
+    expect(recorded).toHaveLength(48);
+    expect(recorded.map((file) => `products/kridoc/home/${file}`).sort((a, b) => a.localeCompare(b))).toEqual(
+      Object.keys(manifest.files).sort((a, b) => a.localeCompare(b)),
+    );
   });
 
   it("a take resolves to its hashed address", async () => {
