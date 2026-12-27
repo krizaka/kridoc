@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/krizaka/kridoc/compare/v0.18.0...v0.18.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **home:** the home no longer lists what is missing ([#173](https://github.com/krizaka/kridoc/issues/173)) ([4cfb046](https://github.com/krizaka/kridoc/commit/4cfb046d5a101e14b42609e7889dc673a0afc2b4))
+
 ## [0.18.0](https://github.com/krizaka/kridoc/compare/v0.17.0...v0.18.0) (2026-12-26)
 
 
