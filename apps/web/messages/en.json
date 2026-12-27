@@ -17,7 +17,6 @@
       "file": "One file",
       "app": "The app",
       "answers": "Your answers",
-      "limits": "What is missing",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
       "preferences": "Preferences",
@@ -160,17 +159,6 @@
         }
       },
       "rulesNote": "Read from Kridoc’s settings. A value outside its bounds is refused, and nothing is changed."
-    },
-    "limits": {
-      "title": "What is still missing.",
-      "items": {
-        "keepsNothing": "Kridoc keeps no document yet. Erasing when due is written, but it is not in service yet.",
-        "noUpload": "You cannot send a file from the screen yet: the list is read and sorted.",
-        "noFolders": "No folders, search or sharing yet.",
-        "oneRetention": "One retention period, the same for every account: you do not choose it yet.",
-        "heldKeys": "Kridoc holds the encryption keys: this is not end-to-end encryption.",
-        "notLegalAdvice": "It does not replace a lawyer’s advice on Law 25."
-      }
     },
     "closing": {
       "title": "Which documents do your clients hand you?"

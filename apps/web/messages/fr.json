@@ -17,7 +17,6 @@
       "file": "Un fichier",
       "app": "L’application",
       "answers": "Vos réponses",
-      "limits": "Ce qui manque",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
       "preferences": "Préférences",
@@ -160,17 +159,6 @@
         }
       },
       "rulesNote": "Lu dans les réglages de Kridoc. Une valeur hors bornes est refusée, et rien n’est modifié."
-    },
-    "limits": {
-      "title": "Ce qui manque encore.",
-      "items": {
-        "keepsNothing": "Kridoc ne garde encore aucun document. L’effacement à l’échéance est écrit, mais il n’est pas encore en service.",
-        "noUpload": "Vous ne déposez pas encore un fichier depuis l’écran : la liste se lit et se trie.",
-        "noFolders": "Pas encore de dossiers, de recherche ni de partage.",
-        "oneRetention": "Une seule durée de conservation, la même pour tous les comptes : vous ne la choisissez pas encore.",
-        "heldKeys": "Kridoc détient les clés de chiffrement : ce n’est pas un chiffrement de bout en bout.",
-        "notLegalAdvice": "Il ne remplace pas l’avis d’un juriste sur la Loi 25."
-      }
     },
     "closing": {
       "title": "Quels documents vos clients vous confient-ils ?"
