@@ -23,7 +23,7 @@ Access is by invitation: sign-up and sign-in are closed, with no waiting list an
 - the **home** of `www.kridoc.com` (`app/[locale]/page.tsx`, `components/home/`, `lib/home/`): what Kridoc promises and for whom, that access is
   closed, the app's own documents table and retention setting to try on invented documents, what Kridoc does with a file, two
   recordings of the app (kept on the media CDN, listed in `lib/home/recordings.json`), the answers to give
-  a client, what is still missing, and one way to write;
+  a client, and one way to write;
 - the **application** (accounts, documents, storage settings), off by default: [docs/agents.md](docs/agents.md).
 
 It holds no customer data. The home's journeys: `pnpm --filter @kridoc/web test:e2e` over a local PostgreSQL (`DATABASE_URL`) and Docker (the malware scanner); CI runs them on the pull requests that touch the app.

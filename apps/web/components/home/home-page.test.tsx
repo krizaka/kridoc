@@ -24,25 +24,6 @@ const HERO = {
   },
 } as const;
 
-const LIMITS = {
-  fr: [
-    "Kridoc ne garde encore aucun document. L’effacement à l’échéance est écrit, mais il n’est pas encore en service.",
-    "Vous ne déposez pas encore un fichier depuis l’écran\u00a0: la liste se lit et se trie.",
-    "Pas encore de dossiers, de recherche ni de partage.",
-    "Une seule durée de conservation, la même pour tous les comptes\u00a0: vous ne la choisissez pas encore.",
-    "Kridoc détient les clés de chiffrement\u00a0: ce n’est pas un chiffrement de bout en bout.",
-    "Il ne remplace pas l’avis d’un juriste sur la Loi 25.",
-  ],
-  en: [
-    "Kridoc keeps no document yet. Erasing when due is written, but it is not in service yet.",
-    "You cannot send a file from the screen yet: the list is read and sorted.",
-    "No folders, search or sharing yet.",
-    "One retention period, the same for every account: you do not choose it yet.",
-    "Kridoc holds the encryption keys: this is not end-to-end encryption.",
-    "It does not replace a lawyer’s advice on Law 25.",
-  ],
-} as const;
-
 /** The doors in what the server hands to the browser: the links of a closed menu are there, never in the rendered page. */
 const doorsInData = (page: unknown) => doorsOf(JSON.stringify(dataOf(page)));
 
@@ -103,16 +84,28 @@ describe("the home", () => {
       const html = await homeHtml(locale);
       const anchors = linksOf(html).filter((href) => href.startsWith("#"));
       // The skip link, the bar, « Suivre un fichier » and the footer.
-      const sections = ["#fichier", "#application", "#reponses", "#limites"];
+      const sections = ["#fichier", "#application", "#reponses"];
       expect(anchors).toEqual(["#contenu", ...sections, "#fichier", ...sections]);
       for (const anchor of anchors) expect(html).toContain(` id="${anchor.slice(1)}"`);
     }
   });
 
-  it("the limits say what is missing", async () => {
+  it("lists nothing that is missing, and links to no such section", async () => {
     for (const locale of LOCALES) {
-      const items = [...sectionOf(await homeHtml(locale), "limites").matchAll(/<li\b[\s\S]*?<\/li>/g)];
-      expect(items.map(([item]) => textOf(item))).toEqual(LIMITS[locale]);
+      const html = await homeHtml(locale);
+      expect(textOf(html)).not.toMatch(/ce qui manque|what is (still )?missing/i);
+      expect(html).not.toContain("limites");
+    }
+  });
+
+  it("still says under each recording what is not in service", async () => {
+    const SAID = {
+      fr: ["vous ne déposez pas encore un fichier depuis l’écran", "L’effacement n’est pas encore en service."],
+      en: ["you cannot drop a file from the screen yet", "Erasing is not in service yet."],
+    } as const;
+    for (const locale of LOCALES) {
+      const work = textOf(sectionOf(await homeHtml(locale), "application"));
+      for (const sentence of SAID[locale]) expect(work).toContain(sentence);
     }
   });
 

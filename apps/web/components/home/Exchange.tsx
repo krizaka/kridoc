@@ -40,7 +40,7 @@ export function Exchange({ labels, given, answer, steps, ordered }: Readonly<Exc
       </dl>
       <div className={ROW}>
         <p className="text-body-sm text-fg-secondary sm:pt-5">{labels.next}</p>
-        <SentenceRows items={steps} ordered={ordered} size="md" />
+        <SentenceRows items={steps} ordered={ordered} />
       </div>
     </div>
   );

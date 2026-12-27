@@ -4,16 +4,10 @@ export const HOME_ANCHOR = {
   file: "fichier",
   app: "application",
   answers: "reponses",
-  limits: "limites",
   closing: "contact",
 } as const;
 
 /** The sections the bar and the footer name, in the order of the page; their words are `home.bar.<section>`. */
-export const HOME_SECTIONS = [
-  "file",
-  "app",
-  "answers",
-  "limits",
-] as const satisfies readonly (keyof typeof HOME_ANCHOR)[];
+export const HOME_SECTIONS = ["file", "app", "answers"] as const satisfies readonly (keyof typeof HOME_ANCHOR)[];
 
 export const anchorHref = (anchor: keyof typeof HOME_ANCHOR) => `#${HOME_ANCHOR[anchor]}` as const;

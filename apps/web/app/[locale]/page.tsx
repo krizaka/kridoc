@@ -1,5 +1,5 @@
 /* The home of www.kridoc.com (krizaka-internal#8010, #8086, #8088; the validated mockup is #8028): the promise and the closed state, the app's
-   own table and retention rule to try, what is done with a file, the app at work, the answers to give a client, what is missing, one way to write.
+   own table and retention rule to try, what is done with a file, the app at work, the answers to give a client, one way to write.
    Kridoc is in development: no way in, no date.
    Words: messages/<locale>.json; the contact page and the legal line: @krizaka/org; the blocks: @krizaka/ui. */
 import { Section } from "@krizaka/ui/page";
@@ -14,7 +14,6 @@ import { FileCases } from "@/components/home/FileCases";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HomeHero } from "@/components/home/HomeHero";
-import { SentenceRows } from "@/components/home/SentenceRows";
 import { anchorHref, HOME_ANCHOR } from "@/lib/home/anchors";
 import { closedState } from "@/lib/home/closed-state";
 import { footerSettings } from "@/lib/home/footer-settings";
@@ -42,9 +41,6 @@ export default async function Home({ params }: HomeProps) {
         <FileCases t={t} />
         <AtWork locale={locale} t={t.home} />
         <Answers t={t.home.answers} />
-        <Section id={HOME_ANCHOR.limits} title={t.home.limits.title}>
-          <SentenceRows items={Object.values(t.home.limits.items)} />
-        </Section>
         <Section id={HOME_ANCHOR.closing} title={t.home.closing.title}>
           <div className="grid justify-items-start gap-5">
             <ContactButton locale={locale} label={t.home.contact} />

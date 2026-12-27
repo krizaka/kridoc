@@ -194,14 +194,12 @@ test.describe("the home", () => {
         "Ce que Kridoc fait d’un fichier.",
         "Kridoc au travail.",
         "Ce que vos clients vous demanderont.",
-        "Ce qui manque encore.",
         "Quels documents vos clients vous confient-ils\u00a0?",
       ],
       en: [
         "What Kridoc does with a file.",
         "Kridoc at work.",
         "What your clients will ask you.",
-        "What is still missing.",
         "Which documents do your clients hand you?",
       ],
     };
@@ -337,7 +335,7 @@ test.describe("the home", () => {
         expect(seen.ring, `« ${seen.name} » shows its focus`).toBe(true);
         reached.push(seen.name);
       }
-      expect(reached).toContain(t.home.bar.limits);
+      expect(reached).toContain(t.home.bar.answers);
       expect(reached.filter((name) => name === t.home.contact)).toHaveLength(3);
     }
   });
@@ -362,7 +360,7 @@ test.describe("the home", () => {
     await page.getByRole("button", { name: fr.home.bar.openMenu }).click();
     const menu = page.getByRole("navigation", { name: fr.home.navLabel });
     await expect(menu.getByRole("link", { name: "English" })).toHaveAttribute("href", "/en");
-    await menu.getByRole("link", { name: fr.home.bar.limits }).click();
-    await expect(page.getByRole("heading", { name: fr.home.limits.title })).toBeInViewport();
+    await menu.getByRole("link", { name: fr.home.bar.answers }).click();
+    await expect(page.getByRole("heading", { name: fr.home.answers.title })).toBeInViewport();
   });
 });

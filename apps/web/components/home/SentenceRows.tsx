@@ -2,14 +2,10 @@ export interface SentenceRowsProps {
   items: readonly string[];
   /** A sequence: each row says its number. */
   ordered?: boolean;
-  /** `lg` for a section of its own, `md` beside other text. */
-  size?: "md" | "lg";
 }
 
-const TEXT = { md: "text-body-md", lg: "text-body-lg" } as const;
-
 /** Whole sentences, one per hairline row. The lists of @krizaka/ui are records with cut titles, and none is numbered (krizaka-internal#8012). */
-export function SentenceRows({ items, ordered = false, size = "lg" }: Readonly<SentenceRowsProps>) {
+export function SentenceRows({ items, ordered = false }: Readonly<SentenceRowsProps>) {
   const Rows = ordered ? "ol" : "ul";
   return (
     <Rows className="m-0 list-none p-0">
@@ -20,7 +16,7 @@ export function SentenceRows({ items, ordered = false, size = "lg" }: Readonly<S
               {index + 1}
             </span>
           ) : null}
-          <span className={TEXT[size]}>{item}</span>
+          <span className="text-body-md">{item}</span>
         </li>
       ))}
     </Rows>
