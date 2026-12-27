@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/krizaka/kridoc/compare/v0.17.0...v0.18.0) (2026-12-26)
+
+
+### Features
+
+* **motion:** pages fade into each other and sorted documents slide to their place ([#171](https://github.com/krizaka/kridoc/issues/171)) ([871cfc8](https://github.com/krizaka/kridoc/commit/871cfc882b699a9e69d9a4d20b95deedf7cfc19f))
+
 ## [0.17.0](https://github.com/krizaka/kridoc/compare/v0.16.1...v0.17.0) (2026-12-26)
 
 
