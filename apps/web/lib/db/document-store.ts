@@ -1,9 +1,9 @@
 import type { Query } from "@krizaka/db";
 
-import type { DocumentRecord, DocumentStore } from "@/lib/storage/document-port";
+import { DOCUMENT_LIST_LIMIT, type DocumentRecord, type DocumentStore } from "@/lib/storage/document-port";
 
 // @fixed: the default and the ceiling of one page of documents, a technical bound of the read
-export const LIST_LIMIT = { default: 50, max: 200 } as const;
+export const LIST_LIMIT = DOCUMENT_LIST_LIMIT;
 
 interface Row {
   id: string;

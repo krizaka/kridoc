@@ -15,11 +15,13 @@ type Documents = DocumentStore & {
   all(): DocumentRecord[];
   drop(ids: readonly string[]): void;
   place(id: string, folderId: string | null): void;
+  track(folderId: string, ownerId: string): void;
+  untrack(folderId: string): void;
 };
 
 /** The name rule of the table's CHECK: trimmed, 1 to 200 characters; the database throws, so does the memory. */
 function assertName(name: string): void {
-  if (name !== name.trim() || name.length < 1 || name.length > 200) throw new Error("folder name refused");
+  if (name !== name.trim() || [...name].length < 1 || [...name].length > 200) throw new Error("folder name refused");
 }
 
 const ok = <T>(value: T): FolderResult<T> => ({ status: "ok", value });
@@ -73,6 +75,15 @@ export function memoryFolderStore(documents: Documents): FolderStore {
       if (chain.length + 1 > maxDepth) return { status: "too-deep" };
       const record: FolderRecord = { id: `folder-${counter++}`, ownerId, parentId, name, createdAt: AT, updatedAt: AT };
       folders.set(record.id, record);
+      documents.track(record.id, ownerId);
+      return ok(record);
+    },
+    async rename(ownerId, id, name) {
+      assertName(name);
+      const found = owned(ownerId, id);
+      if (!found) return { status: "not-found" };
+      const record = { ...found, name, updatedAt: AT };
+      folders.set(id, record);
       return ok(record);
     },
     async move(ownerId, id, parentId, maxDepth) {
@@ -105,7 +116,10 @@ export function memoryFolderStore(documents: Documents): FolderStore {
       const ids = subtree(ownerId, id);
       const erased = documentsUnder(ownerId, ids).map((d) => d.id);
       documents.drop(erased);
-      for (const folder of ids) folders.delete(folder);
+      for (const folder of ids) {
+        folders.delete(folder);
+        documents.untrack(folder);
+      }
       return ok({ documentIds: erased });
     },
   };

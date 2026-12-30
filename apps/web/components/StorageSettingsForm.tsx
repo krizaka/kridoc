@@ -20,6 +20,7 @@ const storageForm = createKrizakaForm({
     quotaMb: whole,
     quotaObjects: whole,
     scanTimeoutSeconds: whole,
+    folderDepth: whole,
     octetStream: z.boolean(),
     pdf: z.boolean(),
     png: z.boolean(),
@@ -34,6 +35,7 @@ const storageForm = createKrizakaForm({
     quotaMb: "",
     quotaObjects: "",
     scanTimeoutSeconds: "",
+    folderDepth: "",
     octetStream: false,
     pdf: false,
     png: false,
@@ -68,6 +70,7 @@ export interface StorageSettingsFormProps {
     quotaMb: { label: string; hint: string };
     quotaObjects: { label: string; hint: string };
     scanTimeoutSeconds: { label: string; hint: string };
+    folderDepth: { label: string; hint: string };
     types: { legend: string; hint: string };
     save: string;
     saved: string;
@@ -83,6 +86,7 @@ export interface StorageSettingsFormProps {
     quotaMb: number;
     quotaObjects: number;
     scanTimeoutSeconds: number;
+    folderDepth: number;
     types: readonly string[];
   };
 }
@@ -94,6 +98,7 @@ const DEFAULTS_OF = (current: StorageSettingsFormProps["current"]) => ({
   quotaMb: String(current.quotaMb),
   quotaObjects: String(current.quotaObjects),
   scanTimeoutSeconds: String(current.scanTimeoutSeconds),
+  folderDepth: String(current.folderDepth),
   ...Object.fromEntries(Object.entries(TYPE_FIELDS).map(([field, type]) => [field, current.types.includes(type)])),
 });
 
@@ -109,6 +114,7 @@ function changesOf(values: Record<string, unknown>): Record<string, unknown> {
     "storage.quotaMb": Number(values.quotaMb),
     "storage.quotaObjects": Number(values.quotaObjects),
     "storage.scanTimeoutSeconds": Number(values.scanTimeoutSeconds),
+    "storage.folderDepth": Number(values.folderDepth),
     "storage.allowedTypes": types,
   };
 }
@@ -120,6 +126,7 @@ const NUMBER_FIELDS = [
   "quotaMb",
   "quotaObjects",
   "scanTimeoutSeconds",
+  "folderDepth",
 ] as const;
 
 /** The administrator's storage settings on @krizaka/ui's form. The server checks the bounds and answers a refusal in the visitor's language. */

@@ -18,6 +18,9 @@ export type NewDocument = Pick<DocumentRecord, "ownerId" | "title" | "mediaType"
   folderId?: string | null;
 };
 
+// @fixed: the default and the ceiling of one page of documents, a technical bound of the read (both adapters)
+export const DOCUMENT_LIST_LIMIT = { default: 50, max: 200 } as const;
+
 /** The port: the only door to the document metadata. Services depend on this, never on SQL (the adapter is lib/db/document-store.ts). */
 export interface DocumentStore {
   add(document: NewDocument): Promise<DocumentRecord>;

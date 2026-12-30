@@ -21,6 +21,7 @@ export const STORAGE_SETTING = {
   quotaMb: "storage.quotaMb",
   quotaObjects: "storage.quotaObjects",
   scanTimeoutSeconds: "storage.scanTimeoutSeconds",
+  folderDepth: "storage.folderDepth",
 } as const;
 
 /**
@@ -37,6 +38,8 @@ export const storageSettings = defineSettings({
   [STORAGE_SETTING.quotaObjects]: integer(GROUP, 100_000, { min: 1, max: 10_000_000 }, ["global"]),
   // The longest the malware scanner may take on one file; past it the file stays in quarantine and the upload answers 503 (never published).
   [STORAGE_SETTING.scanTimeoutSeconds]: integer(GROUP, 30, { min: 5, max: 120, unit: "s" }, ["global"]),
+  // How many levels a person's folder tree may have (a root folder is level 1): a creation or a move past it is refused.
+  [STORAGE_SETTING.folderDepth]: integer(GROUP, 8, { min: 1, max: 20 }, ["global"]),
 } as const);
 
 export type StorageSettingsService = SettingsService<(typeof storageSettings)["registry"]>;
@@ -85,3 +88,11 @@ export function storageRulesOf(settings: Pick<StorageSettingsService, "get">): S
     };
   };
 }
+
+/** Where the folder service reads the deepest tree an administrator allows: asked on every creation and move, so a change applies at once. */
+export type FolderDepthSource = () => Promise<number>;
+
+export const folderDepthOf =
+  (settings: Pick<StorageSettingsService, "get">): FolderDepthSource =>
+  () =>
+    settings.get(STORAGE_SETTING.folderDepth);

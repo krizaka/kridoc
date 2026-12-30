@@ -109,6 +109,18 @@ async function names(world: FolderContractWorld): Promise<void> {
   await made(world, anna, "x".repeat(200));
 }
 
+async function renaming(world: FolderContractWorld): Promise<void> {
+  const [anna, boris] = world.owners;
+  const box = await made(world, anna, "box");
+  const renamed = await world.store.rename(anna, box.id, "crate");
+  expect(renamed.status).toBe("ok");
+  expect((await world.store.find(anna, box.id))?.name).toBe("crate");
+  expect((await world.store.rename(boris, box.id, "mine")).status).toBe("not-found");
+  expect((await world.store.rename(anna, "00000000-0000-4000-8000-00000000ffff", "x")).status).toBe("not-found");
+  expect((await world.store.find(anna, box.id))?.name).toBe("crate");
+  await expect(world.store.rename(anna, box.id, " padded")).rejects.toThrow();
+}
+
 async function listing(world: FolderContractWorld): Promise<void> {
   const carol = world.owners[2];
   const box = await made(world, carol, "box");
@@ -140,6 +152,9 @@ export function folderStoreContract(label: string, fresh: () => Promise<FolderCo
     });
     it("refuses a name that is untrimmed, empty or over 200 characters", async () => {
       await names(await fresh());
+    });
+    it("renames a folder of the owner only, under the same name rule", async () => {
+      await renaming(await fresh());
     });
     it("lists children by name and never more than the ceiling", async () => {
       await listing(await fresh());

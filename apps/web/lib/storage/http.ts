@@ -3,7 +3,7 @@ import { STORAGE_CODE, StorageError } from "@krizaka/storage";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { localeOfRequest, problemOf } from "@/lib/auth/http";
 import { storedFileHeaders } from "@/lib/http/stored-file";
-import { getDictionary } from "@/lib/i18n";
+import { format, getDictionary } from "@/lib/i18n";
 
 import { DOCUMENT_ERROR, DOCUMENT_STATUS, DocumentError, type DocumentErrorCode } from "./errors";
 
@@ -34,7 +34,9 @@ export function documentRefusal(error: unknown, request: Request): Response {
   // Only the kind of failure is logged: never a message (a provider's can carry a key), a title or a byte.
   if (code === DOCUMENT_ERROR.internal)
     console.error(`documents: unexpected failure (${error instanceof Error ? error.name : typeof error})`);
-  return problemOf(code, DOCUMENT_STATUS[code], getDictionary(localeOfRequest(request)).documents.errors[code]);
+  const words = getDictionary(localeOfRequest(request)).documents.errors[code];
+  const bound = error instanceof DocumentError ? error.bound : undefined;
+  return problemOf(code, DOCUMENT_STATUS[code], bound === undefined ? words : format(words, { max: bound }));
 }
 
 /** `Content-Disposition` of a download: always an attachment, the title as an ASCII fallback and in UTF-8 (RFC 6266). */

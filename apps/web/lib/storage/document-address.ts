@@ -33,8 +33,17 @@ export const documentIdsOfKeys = (keys: Iterable<string>, limit: number): string
 /** The prefix under which a store lists its documents. */
 export const DOCUMENT_KEY_PREFIX = DOCUMENT_PREFIX;
 
+/** The tenant of an owner in the audit trail: the one derivation. */
+const tenantAuditOf = (ownerId: string) => ({ tenantId: accountTenantOf(ownerId) });
+
 /** The tenant and key hash that identify a document in the audit trail. */
 export const documentAuditOf = (ownerId: string, id: string) => ({
-  tenantId: accountTenantOf(ownerId),
+  ...tenantAuditOf(ownerId),
   keyHash: keyHashOf(documentKeyOf(id)),
+});
+
+/** The tenant and key hash that identify a folder in the audit trail: its id, never its name. */
+export const folderAuditOf = (ownerId: string, id: string) => ({
+  ...tenantAuditOf(ownerId),
+  keyHash: keyHashOf(`folders/${id}`),
 });

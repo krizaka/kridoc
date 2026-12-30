@@ -170,6 +170,15 @@ export function createFolderStore(connect: Connect): FolderStore {
   return {
     create: (input) => within((run) => createIn(run, input)),
     move: (ownerId, id, parentId, maxDepth) => within((run) => moveIn(run, ownerId, id, parentId, maxDepth)),
+    rename: (ownerId, id, name) =>
+      within(async (run) => {
+        await lockTree(run, ownerId);
+        const [row] = await run<Row>(
+          `UPDATE folder SET name = $3, updated_at = now() WHERE owner_id = $1 AND id = $2 RETURNING ${COLUMNS}`,
+          [ownerId, id, name],
+        );
+        return row ? ok(recordOf(row)) : { status: "not-found" };
+      }),
     listChildren: (ownerId, parentId, limit = FOLDER_LIST_LIMIT.default) =>
       within(async (run) => {
         const bounded = Math.min(Math.max(1, Math.trunc(limit)), FOLDER_LIST_LIMIT.max);
