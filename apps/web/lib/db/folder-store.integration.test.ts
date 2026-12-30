@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { FolderRecord, FolderStore } from "@/lib/storage/folder-port";
 
+import { folderStoreContract } from "@/lib/storage/folder-store.contract";
+
 import { connectionOf } from "./connection";
 import { createDocumentStore } from "./document-store";
 import { createFolderStore } from "./folder-store";
@@ -113,7 +115,6 @@ describe("the folder tree", () => {
     ).rejects.toThrow(/document_folder_fk/);
     const documents = createDocumentStore(query);
     const own = await documents.add({ ownerId: BORIS, ...FILE });
-    expect(await documents.moveForOwner(BORIS, own.id, annas.id)).toBe(false);
     expect((await store.moveDocument(BORIS, own.id, annas.id)).status).toBe("not-found");
     expect((await store.create({ ownerId: BORIS, parentId: annas.id, name: "x", maxDepth: MAX })).status).toBe(
       "not-found",
@@ -192,7 +193,7 @@ describe("the folder tree", () => {
     const doc = await documents.add({ ownerId: BORIS, ...FILE });
     expect((await store.moveDocument(BORIS, doc.id, box.id)).status).toBe("ok");
     expect((await documents.listInFolder(BORIS, box.id)).map((d) => d.id)).toEqual([doc.id]);
-    expect(await documents.moveForOwner(BORIS, doc.id, null)).toBe(true);
+    expect((await store.moveDocument(BORIS, doc.id, null)).status).toBe("ok");
     expect((await documents.listInFolder(BORIS, null)).map((d) => d.id)).toContain(doc.id);
   });
 
@@ -208,5 +209,47 @@ describe("the folder tree", () => {
     await pool.query(`DELETE FROM account WHERE id = $1`, [owner]);
     expect((await pool.query(`SELECT 1 FROM folder WHERE owner_id = $1`, [owner])).rowCount).toBe(0);
     expect((await pool.query(`SELECT 1 FROM document WHERE owner_id = $1`, [owner])).rowCount).toBe(0);
+  });
+});
+
+describe("the folder port contract on PostgreSQL", () => {
+  const { poolOn, all } = integrationPools(process.env.DATABASE_URL);
+  let testDatabase: TestDatabase;
+  let pool: pg.Pool;
+
+  beforeAll(async () => {
+    testDatabase = await createTestDatabase({
+      prefix: "kridoc",
+      connect: (database) => connectionOf(poolOn(database)),
+      migrate: async (open) => {
+        await migrateDatabase(open);
+      },
+    });
+    pool = poolOn(testDatabase.name);
+  });
+
+  afterAll(async () => {
+    for (const made of all()) await endPool(made);
+    await testDatabase?.drop();
+  });
+
+  // Each case gets its own three accounts, so the cases never see each other's folders.
+  let round = 0;
+  folderStoreContract("PostgreSQL adapter", async () => {
+    round += 1;
+    const owners = [1, 2, 3].map((n) => `00000000-0000-4000-8000-${String(round).padStart(6, "0")}0000${n}0`) as [
+      string,
+      string,
+      string,
+    ];
+    for (const [n, id] of owners.entries()) {
+      await pool.query(`INSERT INTO account (id, email, password_hash) VALUES ($1, $2, 'x')`, [
+        id,
+        `contract-${round}-${n}@example.com`,
+      ]);
+    }
+    const query: Query = async <T = Record<string, unknown>>(text: string, values: unknown[] = []) =>
+      (await pool.query(text, values)).rows as T[];
+    return { store: createFolderStore(() => connectionOf(pool)), documents: createDocumentStore(query), owners };
   });
 });

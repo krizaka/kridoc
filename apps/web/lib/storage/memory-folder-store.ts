@@ -1,11 +1,26 @@
 import type { DocumentRecord, DocumentStore } from "./document-port";
-import type { FolderRecord, FolderResult, FolderStore, SubtreeCount } from "./folder-port";
+import {
+  FOLDER_LIST_LIMIT,
+  type FolderRecord,
+  type FolderResult,
+  type FolderStore,
+  type SubtreeCount,
+} from "./folder-port";
 
 // @fixed: the date every in-memory row carries, so a test can compare whole records
 const AT = new Date("2026-12-30T10:00:00Z");
 
 /** The documents the tree reads and erases: the memory document store, which exposes its rows to its sibling. */
-type Documents = DocumentStore & { all(): DocumentRecord[]; drop(ids: readonly string[]): void };
+type Documents = DocumentStore & {
+  all(): DocumentRecord[];
+  drop(ids: readonly string[]): void;
+  place(id: string, folderId: string | null): void;
+};
+
+/** The name rule of the table's CHECK: trimmed, 1 to 200 characters; the database throws, so does the memory. */
+function assertName(name: string): void {
+  if (name !== name.trim() || name.length < 1 || name.length > 200) throw new Error("folder name refused");
+}
 
 const ok = <T>(value: T): FolderResult<T> => ({ status: "ok", value });
 
@@ -52,6 +67,7 @@ export function memoryFolderStore(documents: Documents): FolderStore {
 
   return {
     async create({ ownerId, parentId, name, maxDepth }) {
+      assertName(name);
       const chain = parentId === null ? [] : chainUp(ownerId, parentId);
       if (parentId !== null && chain.length === 0) return { status: "not-found" };
       if (chain.length + 1 > maxDepth) return { status: "too-deep" };
@@ -70,14 +86,16 @@ export function memoryFolderStore(documents: Documents): FolderStore {
       folders.set(id, record);
       return ok(record);
     },
-    listChildren: async (ownerId, parentId, limit = 200) =>
+    listChildren: async (ownerId, parentId, limit = FOLDER_LIST_LIMIT.default) =>
       childrenOf(ownerId, parentId)
         .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id))
-        .slice(0, Math.max(1, limit)),
+        .slice(0, Math.min(Math.max(1, Math.trunc(limit)), FOLDER_LIST_LIMIT.max)),
     find: async (ownerId, id) => owned(ownerId, id) ?? null,
     async moveDocument(ownerId, documentId, folderId) {
       if (folderId !== null && !owned(ownerId, folderId)) return { status: "not-found" };
-      return (await documents.moveForOwner(ownerId, documentId, folderId)) ? ok(null) : { status: "not-found" };
+      if (!(await documents.findForOwner(ownerId, documentId))) return { status: "not-found" };
+      documents.place(documentId, folderId);
+      return ok(null);
     },
     count: async (ownerId, id) => countOf(ownerId, id),
     async remove(ownerId, id, expected) {

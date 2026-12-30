@@ -12,6 +12,9 @@ export interface FolderRecord {
 export const FOLDER_REFUSALS = ["not-found", "cycle", "too-deep", "changed"] as const;
 export type FolderRefusal = (typeof FOLDER_REFUSALS)[number];
 
+// @fixed: the default and the ceiling of one page of folders, a technical bound of the read (both adapters)
+export const FOLDER_LIST_LIMIT = { default: 200, max: 500 } as const;
+
 /** The answer of every write of the tree: done, or one refusal (the tree is then unchanged). */
 export type FolderResult<T> = { status: "ok"; value: T } | { status: FolderRefusal };
 

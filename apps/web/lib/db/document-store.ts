@@ -54,19 +54,18 @@ export function createDocumentStore(query: Query): DocumentStore {
     },
     async listInFolder(ownerId, folderId, limit = LIST_LIMIT.default) {
       const bounded = Math.min(Math.max(1, Math.trunc(limit)), LIST_LIMIT.max);
-      const rows = await query<Row>(
-        `SELECT ${COLUMNS} FROM document WHERE owner_id = $1 AND folder_id IS NOT DISTINCT FROM $2::uuid ORDER BY created_at DESC, id LIMIT $3`,
-        [ownerId, folderId, bounded],
-      );
+      // Two forms, not `IS NOT DISTINCT FROM`: only `=` and `IS NULL` use the folder index.
+      const rows =
+        folderId === null
+          ? await query<Row>(
+              `SELECT ${COLUMNS} FROM document WHERE owner_id = $1 AND folder_id IS NULL ORDER BY created_at DESC, id LIMIT $2`,
+              [ownerId, bounded],
+            )
+          : await query<Row>(
+              `SELECT ${COLUMNS} FROM document WHERE owner_id = $1 AND folder_id = $2 ORDER BY created_at DESC, id LIMIT $3`,
+              [ownerId, folderId, bounded],
+            );
       return rows.map(recordOf);
-    },
-    async moveForOwner(ownerId, id, folderId) {
-      // The target must be the owner's folder: the composite foreign key refuses any other, this reads as `false` first.
-      const rows = await query(
-        `UPDATE document SET folder_id = $3 WHERE owner_id = $1 AND id = $2 AND ($3::uuid IS NULL OR EXISTS (SELECT 1 FROM folder WHERE owner_id = $1 AND id = $3)) RETURNING id`,
-        [ownerId, id, folderId],
-      );
-      return rows.length > 0;
     },
     async findForOwner(ownerId, id) {
       const [row] = await query<Row>(`SELECT ${COLUMNS} FROM document WHERE owner_id = $1 AND id = $2`, [ownerId, id]);

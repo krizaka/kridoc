@@ -25,8 +25,6 @@ export interface DocumentStore {
   listByOwner(ownerId: string, limit?: number): Promise<DocumentRecord[]>;
   /** The documents directly in a folder (`null` = the root) of the owner, newest first, at most `limit`. */
   listInFolder(ownerId: string, folderId: string | null, limit?: number): Promise<DocumentRecord[]>;
-  /** Puts a document in a folder (`null` = the root), only when both are the owner's; `false` when either is not. */
-  moveForOwner(ownerId: string, id: string, folderId: string | null): Promise<boolean>;
   /** One document, only when it belongs to the owner (never another owner's). */
   findForOwner(ownerId: string, id: string): Promise<DocumentRecord | null>;
   /** Removes one document, only when it belongs to the owner; `false` when there was none. */

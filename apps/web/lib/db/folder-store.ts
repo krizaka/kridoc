@@ -1,9 +1,12 @@
 import { type Connect, type Query, transaction } from "@krizaka/db";
 
-import type { FolderRecord, FolderResult, FolderStore, SubtreeCount } from "@/lib/storage/folder-port";
-
-// @fixed: the default and the ceiling of one page of folders, a technical bound of the read
-export const FOLDER_LIST_LIMIT = { default: 200, max: 500 } as const;
+import {
+  FOLDER_LIST_LIMIT,
+  type FolderRecord,
+  type FolderResult,
+  type FolderStore,
+  type SubtreeCount,
+} from "@/lib/storage/folder-port";
 
 interface Row {
   id: string;
@@ -170,10 +173,17 @@ export function createFolderStore(connect: Connect): FolderStore {
     listChildren: (ownerId, parentId, limit = FOLDER_LIST_LIMIT.default) =>
       within(async (run) => {
         const bounded = Math.min(Math.max(1, Math.trunc(limit)), FOLDER_LIST_LIMIT.max);
-        const rows = await run<Row>(
-          `SELECT ${COLUMNS} FROM folder WHERE owner_id = $1 AND parent_id IS NOT DISTINCT FROM $2::uuid ORDER BY lower(name), id LIMIT $3`,
-          [ownerId, parentId, bounded],
-        );
+        // Two forms, not `IS NOT DISTINCT FROM`: only `=` and `IS NULL` use the children index.
+        const rows =
+          parentId === null
+            ? await run<Row>(
+                `SELECT ${COLUMNS} FROM folder WHERE owner_id = $1 AND parent_id IS NULL ORDER BY lower(name), id LIMIT $2`,
+                [ownerId, bounded],
+              )
+            : await run<Row>(
+                `SELECT ${COLUMNS} FROM folder WHERE owner_id = $1 AND parent_id = $2 ORDER BY lower(name), id LIMIT $3`,
+                [ownerId, parentId, bounded],
+              );
         return rows.map(recordOf);
       }),
     find: (ownerId, id) =>

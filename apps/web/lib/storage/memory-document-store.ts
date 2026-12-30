@@ -8,11 +8,17 @@ export function memoryDocumentStore(): DocumentStore & {
   failNextAdd(): void;
   all(): DocumentRecord[];
   drop(ids: readonly string[]): void;
+  /** For the memory folder store only (the one door to move a document is `FolderStore.moveDocument`): sets the folder of a row. */
+  place(id: string, folderId: string | null): void;
 } {
   const rows = new Map<string, DocumentRecord>();
   let fail = false;
   return {
     all: () => [...rows.values()],
+    place(id, folderId) {
+      const row = rows.get(id);
+      if (row) rows.set(id, { ...row, folderId });
+    },
     drop(ids) {
       for (const id of ids) rows.delete(id);
     },
@@ -36,12 +42,6 @@ export function memoryDocumentStore(): DocumentStore & {
     listByOwner: async (ownerId) => [...rows.values()].filter((r) => r.ownerId === ownerId),
     listInFolder: async (ownerId, folderId) =>
       [...rows.values()].filter((r) => r.ownerId === ownerId && r.folderId === folderId),
-    async moveForOwner(ownerId, id, folderId) {
-      const row = rows.get(id);
-      if (row?.ownerId !== ownerId) return false;
-      rows.set(id, { ...row, folderId });
-      return true;
-    },
     findForOwner: async (ownerId, id) => (rows.get(id)?.ownerId === ownerId ? rows.get(id)! : null),
     async removeForOwner(ownerId, id) {
       if (rows.get(id)?.ownerId !== ownerId) return false;
