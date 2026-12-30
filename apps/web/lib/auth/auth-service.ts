@@ -1,9 +1,14 @@
-import { passwordProblem } from "@krizaka/auth";
 import type { Limiter } from "@krizaka/rate-limit";
 
 import { ACCOUNT_STATUS, type AccountRecord, type AccountStore } from "./account-store";
-import type { SignInInput, SignUpInput } from "./credentials";
+import type { PasswordChangeInput, SignInInput, SignUpInput } from "./credentials";
 import { AUTH_ERROR, AuthError } from "./errors";
+import {
+  assertPasswordPolicy,
+  createPasswordChange,
+  type PasswordAuditLine,
+  type PasswordChangeContext,
+} from "./password-change";
 
 /** Who is asking: the address the limiter counts and what the session remembers. */
 export interface Caller {
@@ -25,6 +30,8 @@ export interface OpenedSession {
   expires: Date;
 }
 
+export type { PasswordAuditLine, PasswordChangeContext };
+
 export interface AuthServiceDeps {
   accounts: AccountStore;
   limiter: Limiter;
@@ -34,6 +41,10 @@ export interface AuthServiceDeps {
   decoy: () => Promise<string>;
   openSession: (accountId: string, caller: Caller) => Promise<{ token: string; expires: Date }>;
   closeSession: (token: string | undefined) => Promise<void>;
+  /** Saves the new hash and ends every session of the account but the one of this token: one atomic write. */
+  replacePassword: (accountId: string, passwordHash: string, keepToken: string | undefined) => Promise<void>;
+  /** One line per change: who and what, never a password or a hash. */
+  audit: (line: PasswordAuditLine) => void;
   signupOpen: boolean;
   maxFailedSignIns: number;
 }
@@ -49,6 +60,8 @@ export interface AuthService {
   signIn(input: SignInInput, caller: Caller): Promise<OpenedSession>;
   signUp(input: SignUpInput, caller: Caller): Promise<OpenedSession>;
   signOut(token: string | undefined): Promise<void>;
+  /** Changes the password of a signed-in account and ends its other sessions; the current one stays. @throws AuthError */
+  changePassword(input: PasswordChangeInput, context: PasswordChangeContext): Promise<void>;
 }
 
 /** Sign-in, sign-up and sign-out of Kridoc's own accounts. Ports in, typed `AuthError` out; nothing here logs a password or a token. */
@@ -75,6 +88,8 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     ...(await deps.openSession(record.id, caller)),
   });
 
+  const changePassword = createPasswordChange(deps);
+
   return {
     async signIn(input, caller) {
       await enforce("signIn", caller, input.email);
@@ -85,9 +100,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     async signUp(input, caller) {
       if (!deps.signupOpen) throw new AuthError(AUTH_ERROR.signupClosed);
       await enforce("signUp", caller);
-      const problem = passwordProblem(input.password);
-      if (problem === "TOO_SHORT") throw new AuthError(AUTH_ERROR.passwordTooShort);
-      if (problem === "TOO_LONG") throw new AuthError(AUTH_ERROR.passwordTooLong);
+      assertPasswordPolicy(input.password);
       const record = await deps.accounts.create({
         email: input.email,
         passwordHash: await deps.hash(input.password),
@@ -96,6 +109,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       if (!record) throw new AuthError(AUTH_ERROR.emailTaken);
       return opened(record, caller);
     },
+    changePassword,
     signOut: (token) => deps.closeSession(token),
   };
 }

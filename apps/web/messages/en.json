@@ -196,6 +196,7 @@
       "EMAIL_TAKEN": "This address already has an account.",
       "PASSWORD_TOO_SHORT": "The password is too short (12 characters at least).",
       "PASSWORD_TOO_LONG": "The password is too long (256 characters at most).",
+      "CURRENT_PASSWORD_WRONG": "The current password is wrong. Nothing was changed.",
       "RATE_LIMITED": "Too many tries. Wait a moment and try again.",
       "UNAUTHENTICATED": "Sign in to continue.",
       "INTERNAL": "Something went wrong on our side. Try again later."
@@ -330,7 +331,16 @@
       "languageDescription": "The language of the pages.",
       "title": "Account settings",
       "description": "Your profile and the language of the pages.",
-      "navigation": "Settings sections"
+      "navigation": "Settings sections",
+      "passwordTitle": "Password",
+      "passwordDescription": "Change your password. Your other sessions are signed out.",
+      "passwordForm": "Change password",
+      "passwordCurrent": "Current password",
+      "passwordNext": "New password",
+      "passwordNextHint": "At least 12 characters.",
+      "passwordSubmit": "Change password",
+      "passwordDone": "Password changed. Your other sessions were signed out.",
+      "passwordFailed": "Something went wrong. Try again."
     }
   },
   "usersAdmin": {

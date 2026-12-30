@@ -8,6 +8,8 @@ const storeAnswering = (taken: boolean): AccountStore & { made: unknown[] } => {
   return {
     made,
     findByEmail: async () => null,
+    findById: async () => null,
+    setPasswordHash: async () => undefined,
     create: async (account) => {
       made.push(account);
       return taken

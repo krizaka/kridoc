@@ -12,6 +12,8 @@ export const SETTINGS = {
   maxFailedSignIns: 5,
   /** Sign-in tries an address may make, and one e-mail may receive, in one window. */
   signIn: { perIp: 30, perSubject: 10, windowSeconds: 900 },
+  /** Password changes an account (and an address) may attempt in one window; every attempt counts, a right one clears the count. */
+  passwordChange: { perIp: 20, perSubject: 5, windowSeconds: 900 },
   /** Sign-up tries an address may make in one window (when sign-up is open). */
   signUp: { perIp: 10, windowSeconds: 3600 },
   /**

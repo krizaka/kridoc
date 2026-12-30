@@ -9,6 +9,7 @@ import { type AuthService, type Caller, createAuthService, type OpenedSession } 
 import { parseInput } from "@/lib/auth/credentials";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { jsonBody, jsonOf, refusal } from "@/lib/auth/http";
+import { createPasswordReplacement } from "@/lib/auth/password-replacement";
 import { sessionCookieOf } from "@/lib/auth/session-cookie";
 import { databaseOf } from "@/lib/db/connection";
 import { type Env, readEnv, SETTINGS } from "@/lib/env";
@@ -19,20 +20,26 @@ import { systemClock } from "./system-clock";
 const limiter = createLimiter({
   store: memoryLimitStore(),
   clock: systemClock,
-  limits: { signIn: { ...SETTINGS.signIn }, signUp: { ...SETTINGS.signUp } },
+  limits: {
+    signIn: { ...SETTINGS.signIn },
+    signUp: { ...SETTINGS.signUp },
+    passwordChange: { ...SETTINGS.passwordChange },
+  },
   onStoreError: (_error, action) => console.error(`accounts: the limiter failed on ${action}`),
 });
 
 /** Builds the accounts feature on the process's pool; refuses when the feature is off. The only place that reads the environment for it. */
 export function accountsRuntime(env: Env = readEnv()) {
   if (env.AUTH_ENABLED !== "on") throw new AuthError(AUTH_ERROR.accountsOff);
-  const { query } = databaseOf(env);
-  const sessions = createAccountSessions({
-    query,
-    clock: systemClock,
-    secret: () => env.AUTH_SESSION_SECRET ?? "",
-    sessionDays: SETTINGS.sessionDays,
-  });
+  const { query, transaction } = databaseOf(env);
+  const sessionsOver = (run: typeof query) =>
+    createAccountSessions({
+      query: run,
+      clock: systemClock,
+      secret: () => env.AUTH_SESSION_SECRET ?? "",
+      sessionDays: SETTINGS.sessionDays,
+    });
+  const sessions = sessionsOver(query);
   const service = createAuthService({
     accounts: createAccountStore(query),
     limiter,
@@ -41,6 +48,8 @@ export function accountsRuntime(env: Env = readEnv()) {
     decoy: decoyHash,
     openSession: (accountId, caller) => sessions.create(accountId, caller),
     closeSession: (token) => sessions.revoke(token),
+    replacePassword: createPasswordReplacement({ transaction, sessionsOn: (run) => sessionsOver(run) }),
+    audit: (line) => console.info(JSON.stringify({ kind: "account.audit", ...line })),
     signupOpen: env.AUTH_SIGNUP === "open",
     maxFailedSignIns: SETTINGS.maxFailedSignIns,
   });

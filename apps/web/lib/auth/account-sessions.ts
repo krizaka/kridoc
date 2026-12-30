@@ -8,7 +8,7 @@ const TOKEN_PREFIX = "kd";
 
 /** Kridoc's web sessions over its `session` and `account` tables: a locked account opens nothing at once. The clock, the secret and the length are passed in. */
 export function createAccountSessions(deps: { query: Query; clock: Clock; secret: () => string; sessionDays: number }) {
-  return createSessions<SessionAccount>({
+  const sessions = createSessions<SessionAccount>({
     store: dbSessionStore(deps.query, {
       sessions: "session",
       accounts: "account",
@@ -26,4 +26,12 @@ export function createAccountSessions(deps: { query: Query; clock: Clock; secret
     secret: deps.secret,
     sessionDays: deps.sessionDays,
   });
+  return {
+    ...sessions,
+    /** Ends every session of the account except the one of `keepToken`. */
+    async revokeOthers(accountId: string, keepToken: string | undefined): Promise<void> {
+      const keep = sessions.isToken(keepToken) ? sessions.tokenHash(keepToken) : "";
+      await deps.query(`DELETE FROM session WHERE account_id = $1 AND token_hash <> $2`, [accountId, keep]);
+    },
+  };
 }

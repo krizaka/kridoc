@@ -14,6 +14,13 @@ export const signInInput = z.object({ email, password: z.string().min(1).max(PAS
 /** A new password is judged by its length in the service (typed codes), so the edge only bounds it. */
 export const signUpInput = z.object({ email, password: z.string().max(PASSWORD_MAX + 1), locale });
 
+/** The current password is only bounded; the new one is judged by its length in the service (typed codes). */
+export const passwordChangeInput = z.object({
+  current: z.string().min(1).max(PASSWORD_MAX),
+  next: z.string().max(PASSWORD_MAX + 1),
+});
+
+export type PasswordChangeInput = z.infer<typeof passwordChangeInput>;
 export type SignInInput = z.infer<typeof signInInput>;
 export type SignUpInput = z.infer<typeof signUpInput>;
 

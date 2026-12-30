@@ -1,4 +1,5 @@
 import { decoyHash, hashPassword, verifyPassword } from "@krizaka/auth";
+import { transaction as dbTransaction } from "@krizaka/db";
 import { createTestDatabase, endPool, type TestDatabase } from "@krizaka/db/testing";
 import { createLimiter, memoryLimitStore } from "@krizaka/rate-limit";
 import pg from "pg";
@@ -13,6 +14,7 @@ import { createAccountStore } from "./account-store";
 import { createAdministrator } from "./admin-bootstrap";
 import { type AuthServiceDeps, createAuthService } from "./auth-service";
 import { parseInput, signUpInput } from "./credentials";
+import { createPasswordReplacement } from "./password-replacement";
 
 /**
  * Sign-up-closed and sign-in journeys on a real PostgreSQL (CI's service container; locally a throwaway one, `DATABASE_URL=… pnpm test`).
@@ -42,6 +44,7 @@ describe("Kridoc's accounts on a real database", () => {
         limits: {
           signIn: { perIp: 100, perSubject: 100, windowSeconds: 900 },
           signUp: { perIp: 100, windowSeconds: 3600 },
+          passwordChange: { perIp: 100, perSubject: 100, windowSeconds: 900 },
         },
       }),
       hash: hashPassword,
@@ -49,6 +52,12 @@ describe("Kridoc's accounts on a real database", () => {
       decoy: decoyHash,
       openSession: (id, caller) => sessions.create(id, caller),
       closeSession: (token) => sessions.revoke(token),
+      replacePassword: createPasswordReplacement({
+        transaction: (work) => dbTransaction(() => connectionOf(pool), work),
+        sessionsOn: (run) =>
+          createAccountSessions({ query: run, clock, secret: () => "s".repeat(32), sessionDays: 14 }),
+      }),
+      audit: () => undefined,
       signupOpen: false,
       maxFailedSignIns: 3,
       ...overrides,
