@@ -217,6 +217,8 @@
       "FOLDER_CYCLE": "A folder cannot be moved into itself or into one of its own folders.",
       "FOLDER_TOO_DEEP": "Folders can go at most {max} levels deep.",
       "FOLDER_NAME_INVALID": "A folder name has 1 to 200 characters.",
+      "FOLDER_BODY_INVALID": "A folder body names exactly one of a new name or a new parent.",
+      "FOLDER_NOT_CONFIRMED": "This folder changed since you confirmed: look at what it holds and confirm again.",
       "DOCUMENT_NOT_FOUND": "This document does not exist.",
       "NO_FILE": "Choose a file to send.",
       "FILE_TOO_BIG": "This file is too large.",

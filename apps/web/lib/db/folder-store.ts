@@ -28,6 +28,20 @@ const recordOf = (row: Row): FolderRecord => ({
   updatedAt: row.updated_at,
 });
 
+// @fixed: PostgreSQL's SQLSTATE for a foreign-key violation (an owner or a parent that is no longer there)
+const FOREIGN_KEY_VIOLATION = "23503";
+
+/** A write that hit a foreign key (the owner's account or the parent folder is gone) is a folder not found, never a 500. */
+async function orNotFound<T>(work: Promise<FolderResult<T>>): Promise<FolderResult<T>> {
+  try {
+    return await work;
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === FOREIGN_KEY_VIOLATION)
+      return { status: "not-found" };
+    throw error;
+  }
+}
+
 const ok = <T>(value: T): FolderResult<T> => ({ status: "ok", value });
 
 /** A folder and everything under it: the one subtree every count and delete walks (the tree has no loop, so the walk ends). */
@@ -168,17 +182,20 @@ async function moveDocumentIn(
 export function createFolderStore(connect: Connect): FolderStore {
   const within = <T>(work: (run: Query) => Promise<T>) => transaction(connect, work);
   return {
-    create: (input) => within((run) => createIn(run, input)),
-    move: (ownerId, id, parentId, maxDepth) => within((run) => moveIn(run, ownerId, id, parentId, maxDepth)),
+    create: (input) => orNotFound(within((run) => createIn(run, input))),
+    move: (ownerId, id, parentId, maxDepth) =>
+      orNotFound(within((run) => moveIn(run, ownerId, id, parentId, maxDepth))),
     rename: (ownerId, id, name) =>
-      within(async (run) => {
-        await lockTree(run, ownerId);
-        const [row] = await run<Row>(
-          `UPDATE folder SET name = $3, updated_at = now() WHERE owner_id = $1 AND id = $2 RETURNING ${COLUMNS}`,
-          [ownerId, id, name],
-        );
-        return row ? ok(recordOf(row)) : { status: "not-found" };
-      }),
+      orNotFound(
+        within(async (run) => {
+          await lockTree(run, ownerId);
+          const [row] = await run<Row>(
+            `UPDATE folder SET name = $3, updated_at = now() WHERE owner_id = $1 AND id = $2 RETURNING ${COLUMNS}`,
+            [ownerId, id, name],
+          );
+          return row ? ok(recordOf(row)) : { status: "not-found" };
+        }),
+      ),
     listChildren: (ownerId, parentId, limit = FOLDER_LIST_LIMIT.default) =>
       within(async (run) => {
         const bounded = Math.min(Math.max(1, Math.trunc(limit)), FOLDER_LIST_LIMIT.max);
@@ -193,6 +210,19 @@ export function createFolderStore(connect: Connect): FolderStore {
                 `SELECT ${COLUMNS} FROM folder WHERE owner_id = $1 AND parent_id = $2 ORDER BY lower(name), id LIMIT $3`,
                 [ownerId, parentId, bounded],
               );
+        return rows.map(recordOf);
+      }),
+    ancestors: (ownerId, id, limit) =>
+      within(async (run) => {
+        const rows = await run<Row>(
+          `WITH RECURSIVE up(id, parent_id, level) AS (
+             SELECT id, parent_id, 1 FROM folder WHERE owner_id = $1 AND id = $2
+             UNION ALL
+             SELECT f.id, f.parent_id, up.level + 1 FROM folder f JOIN up ON f.id = up.parent_id WHERE f.owner_id = $1 AND up.level <= $3
+           )
+           SELECT f.id, f.owner_id, f.parent_id, f.name, f.created_at, f.updated_at FROM up JOIN folder f ON f.id = up.id WHERE up.level > 1 ORDER BY up.level DESC`,
+          [ownerId, id, limit],
+        );
         return rows.map(recordOf);
       }),
     find: (ownerId, id) =>

@@ -39,7 +39,7 @@ export const storageSettings = defineSettings({
   // The longest the malware scanner may take on one file; past it the file stays in quarantine and the upload answers 503 (never published).
   [STORAGE_SETTING.scanTimeoutSeconds]: integer(GROUP, 30, { min: 5, max: 120, unit: "s" }, ["global"]),
   // How many levels a person's folder tree may have (a root folder is level 1): a creation or a move past it is refused.
-  [STORAGE_SETTING.folderDepth]: integer(GROUP, 8, { min: 1, max: 20 }, ["global"]),
+  [STORAGE_SETTING.folderDepth]: integer(GROUP, 10, { min: 1, max: 20 }, ["global"]),
 } as const);
 
 export type StorageSettingsService = SettingsService<(typeof storageSettings)["registry"]>;

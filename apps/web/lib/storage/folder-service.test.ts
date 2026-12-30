@@ -7,7 +7,7 @@ import { createFolderService, type FolderService } from "./folder-service";
 import { memoryDocumentStore } from "./memory-document-store";
 import { memoryFolderStore } from "./memory-folder-store";
 import type { StorageAuditLine } from "./storage-audit";
-import { STORAGE_SETTING } from "./storage-settings";
+import { folderDepthOf, STORAGE_SETTING } from "./storage-settings";
 import { createStorageSettingsAdmin } from "./storage-settings-admin";
 
 const ANNA = "anna";
@@ -57,6 +57,24 @@ describe("creating, renaming and moving folders", () => {
     ]);
     expect(JSON.stringify(lines)).not.toMatch(/Taxes|2026|Year/);
     expect(lines[0]).toMatchObject({ actor: { kind: "account", id: ANNA }, tenantId: `account-${ANNA}` });
+    expect(lines.map((l) => l.detail)).toEqual([
+      { folderId: top.id, parentId: "root" },
+      { folderId: child.id, parentId: top.id },
+      { folderId: child.id, parentId: top.id },
+      { folderId: child.id, parentId: "root" },
+    ]);
+  });
+
+  it("reads a folder with its path from the top and what it contains", async () => {
+    const { service } = world(5);
+    const top = await created(service, ANNA, "Taxes");
+    const year = await created(service, ANNA, "2026", top.id);
+    const leaf = await created(service, ANNA, "March", year.id);
+    const detail = await service.detail(ANNA, leaf.id);
+    expect(detail.path.map((f) => f.name)).toEqual(["Taxes", "2026"]);
+    expect(detail.contains).toEqual({ folders: 0, documents: 0 });
+    expect((await service.detail(ANNA, top.id)).contains).toEqual({ folders: 2, documents: 0 });
+    expect((await refusal(service.detail(BORIS, leaf.id))).code).toBe(DOCUMENT_ERROR.folderNotFound);
   });
 
   it("trims every white space of a name and counts its length in characters", async () => {
@@ -101,12 +119,25 @@ describe("the administrator's depth", () => {
     expect((await created(service, ANNA, "three", two.id)).parentId).toBe(two.id);
   });
 
+  it("is read from the setting on every creation: the next creation obeys the administrator's new value", async () => {
+    let stored = 1;
+    const service = createFolderService({
+      folders: memoryFolderStore(memoryDocumentStore()),
+      depth: folderDepthOf({ get: (async () => stored) as never }),
+      audit: async () => {},
+    });
+    const top = await created(service, ANNA, "top");
+    expect((await refusal(created(service, ANNA, "sub", top.id))).code).toBe(DOCUMENT_ERROR.folderTooDeep);
+    stored = 2;
+    expect((await created(service, ANNA, "sub", top.id)).parentId).toBe(top.id);
+  });
+
   it("is set by an administrator only inside its bounds, and the change is audited", async () => {
     const values = new Map<string, unknown>();
     const recorded: unknown[] = [];
     const admin = createStorageSettingsAdmin({
       settings: {
-        get: (async (key: string) => values.get(key) ?? 8) as never,
+        get: (async (key: string) => values.get(key) ?? 10) as never,
         set: (async (_by: unknown, _scope: unknown, key: string, value: unknown) => {
           values.set(key, value);
         }) as never,
@@ -127,7 +158,7 @@ describe("the administrator's depth", () => {
     await admin.change(boss, { [STORAGE_SETTING.folderDepth]: 3 });
     expect(values.get(STORAGE_SETTING.folderDepth)).toBe(3);
     expect(recorded).toMatchObject([
-      { action: "storage.settings.changed", target: { id: "storage.folderDepth" }, detail: { before: 8, after: 3 } },
+      { action: "storage.settings.changed", target: { id: "storage.folderDepth" }, detail: { before: 10, after: 3 } },
     ]);
   });
 });

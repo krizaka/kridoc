@@ -108,6 +108,11 @@ export function memoryFolderStore(documents: Documents): FolderStore {
         .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id))
         .slice(0, Math.min(Math.max(1, Math.trunc(limit)), FOLDER_LIST_LIMIT.max)),
     find: async (ownerId, id) => owned(ownerId, id) ?? null,
+    ancestors: async (ownerId, id, limit) =>
+      chainUp(ownerId, id)
+        .slice(1, limit + 1)
+        .reverse()
+        .map((at) => owned(ownerId, at)!),
     async moveDocument(ownerId, documentId, folderId) {
       if (folderId !== null && !owned(ownerId, folderId)) return { status: "not-found" };
       if (!(await documents.findForOwner(ownerId, documentId))) return { status: "not-found" };

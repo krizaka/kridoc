@@ -1,4 +1,5 @@
 import { DOCUMENT_LIST_LIMIT, type DocumentRecord, type DocumentStore, type NewDocument } from "./document-port";
+import { DOCUMENT_ERROR, DocumentError } from "./errors";
 
 // @fixed: the date every in-memory row carries, so a test can compare whole records
 const AT = new Date("2026-11-15T10:00:00Z");
@@ -41,7 +42,7 @@ export function memoryDocumentStore(): DocumentStore & {
         throw new Error("the database refused the insert");
       }
       if (document.folderId != null && folderOwners.get(document.folderId) !== document.ownerId)
-        throw new Error("the database refused the insert: no such folder for this owner");
+        throw new DocumentError(DOCUMENT_ERROR.folderNotFound);
       const record = {
         ...document,
         id: document.id ?? `id-${rows.size}`,

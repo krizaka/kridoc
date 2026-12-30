@@ -121,6 +121,17 @@ async function renaming(world: FolderContractWorld): Promise<void> {
   await expect(world.store.rename(anna, box.id, " padded")).rejects.toThrow();
 }
 
+async function ancestry(world: FolderContractWorld): Promise<void> {
+  const [anna, boris] = world.owners;
+  const top = await made(world, anna, "top");
+  const middle = await made(world, anna, "middle", top.id);
+  const leaf = await made(world, anna, "leaf", middle.id);
+  expect((await world.store.ancestors(anna, leaf.id, MAX)).map((f) => f.name)).toEqual(["top", "middle"]);
+  expect((await world.store.ancestors(anna, leaf.id, 1)).map((f) => f.name)).toEqual(["middle"]);
+  expect(await world.store.ancestors(anna, top.id, MAX)).toEqual([]);
+  expect(await world.store.ancestors(boris, leaf.id, MAX)).toEqual([]);
+}
+
 async function listing(world: FolderContractWorld): Promise<void> {
   const carol = world.owners[2];
   const box = await made(world, carol, "box");
@@ -155,6 +166,9 @@ export function folderStoreContract(label: string, fresh: () => Promise<FolderCo
     });
     it("renames a folder of the owner only, under the same name rule", async () => {
       await renaming(await fresh());
+    });
+    it("reads the ancestors of a folder, root first, bounded, and only the owner's", async () => {
+      await ancestry(await fresh());
     });
     it("lists children by name and never more than the ceiling", async () => {
       await listing(await fresh());

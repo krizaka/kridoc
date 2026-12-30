@@ -11,6 +11,9 @@ export interface FolderInput {
   parentId?: string | null;
 }
 
+/** A change of a folder: exactly one of a rename or a move, so the route makes one service call. */
+export type FolderChange = { name: string } | { parentId: string | null };
+
 /** A folder id from a route: the one rule for what an id is; anything else is a folder that does not exist (nothing is echoed). */
 export function folderIdOf(id: string): string {
   if (!isDocumentId(id)) throw new DocumentError(DOCUMENT_ERROR.folderNotFound);
@@ -33,4 +36,12 @@ export async function folderInputOf(request: Request): Promise<FolderInput> {
 export function parentOfUrl(request: Request): string | null {
   const parent = new URL(request.url).searchParams.get("parent");
   return parent === null ? null : folderIdOf(parent);
+}
+
+/** A PATCH body: exactly one of `name` and `parentId`; both or neither is `FOLDER_BODY_INVALID` (400), before any write. */
+export async function folderChangeOf(request: Request): Promise<FolderChange> {
+  const { name, parentId } = await folderInputOf(request);
+  if (name !== undefined && parentId === undefined) return { name };
+  if (name === undefined && parentId !== undefined) return { parentId };
+  throw new DocumentError(DOCUMENT_ERROR.folderBodyInvalid);
 }

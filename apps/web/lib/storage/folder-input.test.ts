@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DOCUMENT_ERROR, DocumentError } from "./errors";
-import { folderIdOf, folderInputOf, parentOfUrl } from "./folder-input";
+import { folderChangeOf, folderIdOf, folderInputOf, parentOfUrl } from "./folder-input";
 
 const ID = "00000000-0000-4000-8000-00000000000a";
 const post = (body: string) => new Request("https://www.kridoc.com/api/folders", { method: "POST", body });
@@ -23,5 +23,13 @@ describe("the folder routes' input", () => {
     expect(() => folderIdOf("1; DROP")).toThrow("FOLDER_NOT_FOUND");
     expect(parentOfUrl(new Request("https://www.kridoc.com/api/folders"))).toBeNull();
     expect(parentOfUrl(new Request(`https://www.kridoc.com/api/folders?parent=${ID}`))).toBe(ID);
+  });
+  it("takes exactly one of a name or a parent for a change, refusing both or neither as FOLDER_BODY_INVALID", async () => {
+    expect(await folderChangeOf(post(JSON.stringify({ name: "Taxes" })))).toEqual({ name: "Taxes" });
+    expect(await folderChangeOf(post(JSON.stringify({ parentId: null })))).toEqual({ parentId: null });
+    for (const bad of [{ name: "x", parentId: ID }, {}])
+      await expect(folderChangeOf(post(JSON.stringify(bad)))).rejects.toMatchObject({
+        code: DOCUMENT_ERROR.folderBodyInvalid,
+      });
   });
 });
