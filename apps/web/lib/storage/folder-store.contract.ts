@@ -82,7 +82,11 @@ async function counts(world: FolderContractWorld): Promise<void> {
   expect((await world.store.remove(boris, top.id, { folders: 2, documents: 2 })).status).toBe("not-found");
   expect(await world.store.count(anna, top.id)).toEqual({ folders: 2, documents: 2 });
   const erased = await world.store.remove(anna, top.id, { folders: 2, documents: 2 });
-  expect("value" in erased && erased.value.documentIds.sort()).toEqual([inTop.id, inChild.id].sort());
+  const erasedIds = "value" in erased ? [...erased.value.documentIds] : [];
+  erasedIds.sort((a, b) => a.localeCompare(b));
+  const expectedIds = [inTop.id, inChild.id];
+  expectedIds.sort((a, b) => a.localeCompare(b));
+  expect(erasedIds).toEqual(expectedIds);
   expect(await world.store.find(anna, top.id)).toBeNull();
   expect(await world.documents.findForOwner(anna, inChild.id)).toBeNull();
 }
