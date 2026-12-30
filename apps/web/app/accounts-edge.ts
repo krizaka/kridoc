@@ -5,11 +5,11 @@ import type { ZodType } from "zod";
 
 import { createAccountSessions } from "@/lib/auth/account-sessions";
 import { createAccountStore } from "@/lib/auth/account-store";
-import { createPasswordReplacement } from "@/lib/auth/password-replacement";
 import { type AuthService, type Caller, createAuthService, type OpenedSession } from "@/lib/auth/auth-service";
 import { parseInput } from "@/lib/auth/credentials";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { jsonBody, jsonOf, refusal } from "@/lib/auth/http";
+import { createPasswordReplacement } from "@/lib/auth/password-replacement";
 import { sessionCookieOf } from "@/lib/auth/session-cookie";
 import { databaseOf } from "@/lib/db/connection";
 import { type Env, readEnv, SETTINGS } from "@/lib/env";

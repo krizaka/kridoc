@@ -10,9 +10,9 @@ import { integrationPools } from "@/lib/db/integration-pool";
 import { migrateDatabase } from "@/lib/db/migrations";
 
 import { createAccountSessions } from "./account-sessions";
-import { createPasswordReplacement } from "./password-replacement";
 import { createAccountStore } from "./account-store";
 import { type AuthServiceDeps, createAuthService, type PasswordAuditLine } from "./auth-service";
+import { createPasswordReplacement } from "./password-replacement";
 
 /** Changing the password of a signed-in account, on a real PostgreSQL. Never skipped: without DATABASE_URL the file fails. */
 const url = process.env.DATABASE_URL;

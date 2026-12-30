@@ -10,11 +10,11 @@ import { integrationPools } from "@/lib/db/integration-pool";
 import { migrateDatabase } from "@/lib/db/migrations";
 
 import { createAccountSessions } from "./account-sessions";
-import { createPasswordReplacement } from "./password-replacement";
 import { createAccountStore } from "./account-store";
 import { createAdministrator } from "./admin-bootstrap";
 import { type AuthServiceDeps, createAuthService } from "./auth-service";
 import { parseInput, signUpInput } from "./credentials";
+import { createPasswordReplacement } from "./password-replacement";
 
 /**
  * Sign-up-closed and sign-in journeys on a real PostgreSQL (CI's service container; locally a throwaway one, `DATABASE_URL=… pnpm test`).

@@ -40,8 +40,11 @@ export function assertPasswordPolicy(password: string): void {
 }
 
 /** The stable code of a refusal worth an audit line: a typed refusal or the limit; anything else is a failure, not a refusal. */
-const refusalCode = (error: unknown): string | null =>
-  error instanceof AuthError ? error.code : error instanceof RateLimited ? AUTH_ERROR.rateLimited : null;
+function refusalCode(error: unknown): string | null {
+  if (error instanceof AuthError) return error.code;
+  if (error instanceof RateLimited) return AUTH_ERROR.rateLimited;
+  return null;
+}
 
 /** A signed-in account changes its password: the right current one, then the policy, then the new hash and the end of the other sessions. Every attempt counts toward the limit. */
 export function createPasswordChange(deps: PasswordChangeDeps) {
