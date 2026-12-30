@@ -4,7 +4,6 @@ import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { FolderRecord, FolderStore } from "@/lib/storage/folder-port";
-
 import { folderStoreContract } from "@/lib/storage/folder-store.contract";
 
 import { connectionOf } from "./connection";
