@@ -55,7 +55,12 @@ export function AccountSettingsPanel({
           />
         </SettingsRow>
       </SettingsSection>
-      <SettingsSection variant="flat" title={labels.passwordTitle} description={labels.passwordDescription}>
+      <SettingsSection
+        id="password"
+        variant="flat"
+        title={labels.passwordTitle}
+        description={labels.passwordDescription}
+      >
         <PasswordChangeForm
           locale={locale}
           labels={{

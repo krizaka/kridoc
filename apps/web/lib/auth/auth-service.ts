@@ -41,8 +41,8 @@ export interface AuthServiceDeps {
   decoy: () => Promise<string>;
   openSession: (accountId: string, caller: Caller) => Promise<{ token: string; expires: Date }>;
   closeSession: (token: string | undefined) => Promise<void>;
-  /** Ends every session of the account but the one of this token. */
-  closeOtherSessions: (accountId: string, keepToken: string | undefined) => Promise<void>;
+  /** Saves the new hash and ends every session of the account but the one of this token: one atomic write. */
+  replacePassword: (accountId: string, passwordHash: string, keepToken: string | undefined) => Promise<void>;
   /** One line per change: who and what, never a password or a hash. */
   audit: (line: PasswordAuditLine) => void;
   signupOpen: boolean;

@@ -34,6 +34,7 @@ export function PasswordChangeForm({ labels, locale }: Readonly<{ labels: Passwo
       setStatus(null);
       try {
         await request.mutateAsync(values);
+        form.reset();
         setStatus({ tone: "success", text: labels.done });
       } catch (error) {
         setStatus({ tone: "danger", text: (isKrizakaApiError(error) ? error.detail : undefined) ?? labels.failed });

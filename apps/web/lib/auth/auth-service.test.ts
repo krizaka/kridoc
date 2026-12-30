@@ -90,7 +90,7 @@ function setup(overrides: Partial<AuthServiceDeps> = {}, clock = { now: () => ne
     },
     openSession: (id, caller) => sessions.create(id, caller),
     closeSession: (token) => sessions.revoke(token),
-    closeOtherSessions: async () => undefined,
+    replacePassword: async () => undefined,
     audit: () => undefined,
     signupOpen: false,
     maxFailedSignIns: MAX,

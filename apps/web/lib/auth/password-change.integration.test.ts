@@ -1,4 +1,5 @@
 import { decoyHash, hashPassword, verifyPassword } from "@krizaka/auth";
+import { transaction as dbTransaction } from "@krizaka/db";
 import { createTestDatabase, endPool, type TestDatabase } from "@krizaka/db/testing";
 import { createLimiter, memoryLimitStore } from "@krizaka/rate-limit";
 import pg from "pg";
@@ -9,6 +10,7 @@ import { integrationPools } from "@/lib/db/integration-pool";
 import { migrateDatabase } from "@/lib/db/migrations";
 
 import { createAccountSessions } from "./account-sessions";
+import { createPasswordReplacement } from "./password-replacement";
 import { createAccountStore } from "./account-store";
 import { type AuthServiceDeps, createAuthService, type PasswordAuditLine } from "./auth-service";
 
@@ -47,7 +49,11 @@ describe("a signed-in account changes its password", () => {
       decoy: decoyHash,
       openSession: (id, caller) => sessions.create(id, caller),
       closeSession: (token) => sessions.revoke(token),
-      closeOtherSessions: (id, keep) => sessions.revokeOthers(id, keep),
+      replacePassword: createPasswordReplacement({
+        transaction: (work) => dbTransaction(() => connectionOf(pool), work),
+        sessionsOn: (run) =>
+          createAccountSessions({ query: run, clock, secret: () => "s".repeat(32), sessionDays: 14 }),
+      }),
       audit: (line) => void audit.push(line),
       signupOpen: false,
       maxFailedSignIns: 50,
@@ -141,5 +147,56 @@ describe("a signed-in account changes its password", () => {
       here.account.id,
     ]);
     for (const secret of [OLD, NEW, "wrong wrong wrong", row!.password_hash]) expect(written).not.toContain(secret);
+  });
+
+  it("keeps the old hash and both sessions when closing the others fails", async () => {
+    await freshAccount("atomic@example.com");
+    const { service, sessions } = build();
+    const here = await service.signIn({ email: "atomic@example.com", password: OLD }, CALLER);
+    const other = await service.signIn({ email: "atomic@example.com", password: OLD }, CALLER);
+    const hashOf = async () =>
+      (await query<{ password_hash: string }>("SELECT password_hash FROM account WHERE id = $1", [here.account.id]))[0]!
+        .password_hash;
+    const before = await hashOf();
+    const failing = build({
+      replacePassword: createPasswordReplacement({
+        transaction: (work) => dbTransaction(() => connectionOf(pool), work),
+        sessionsOn: () => ({
+          revokeOthers: async () => {
+            throw new Error("closing failed");
+          },
+        }),
+      }),
+    }).service;
+
+    await expect(
+      failing.changePassword(
+        { current: OLD, next: NEW },
+        { accountId: here.account.id, token: here.token, caller: CALLER },
+      ),
+    ).rejects.toThrow("closing failed");
+
+    expect(await hashOf()).toBe(before);
+    expect(await sessions.resolve(here.token)).not.toBeNull();
+    expect(await sessions.resolve(other.token)).not.toBeNull();
+  });
+
+  it("audits an attempt the limit refused", async () => {
+    await freshAccount("limited@example.com");
+    audit.length = 0;
+    const { service } = build();
+    const here = await service.signIn({ email: "limited@example.com", password: OLD }, CALLER);
+    const context = { accountId: here.account.id, token: here.token, caller: CALLER };
+    for (let attempt = 0; attempt < 3; attempt += 1)
+      await expect(service.changePassword({ current: "nope nope nope", next: NEW }, context)).rejects.toThrow();
+    await expect(service.changePassword({ current: OLD, next: NEW }, context)).rejects.toMatchObject({
+      code: "RATE_LIMITED",
+    });
+
+    expect(audit.at(-1)).toEqual({
+      action: "account.password.refused",
+      accountId: here.account.id,
+      reason: "RATE_LIMITED",
+    });
   });
 });

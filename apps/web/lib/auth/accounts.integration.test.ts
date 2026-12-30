@@ -1,4 +1,5 @@
 import { decoyHash, hashPassword, verifyPassword } from "@krizaka/auth";
+import { transaction as dbTransaction } from "@krizaka/db";
 import { createTestDatabase, endPool, type TestDatabase } from "@krizaka/db/testing";
 import { createLimiter, memoryLimitStore } from "@krizaka/rate-limit";
 import pg from "pg";
@@ -9,6 +10,7 @@ import { integrationPools } from "@/lib/db/integration-pool";
 import { migrateDatabase } from "@/lib/db/migrations";
 
 import { createAccountSessions } from "./account-sessions";
+import { createPasswordReplacement } from "./password-replacement";
 import { createAccountStore } from "./account-store";
 import { createAdministrator } from "./admin-bootstrap";
 import { type AuthServiceDeps, createAuthService } from "./auth-service";
@@ -50,7 +52,11 @@ describe("Kridoc's accounts on a real database", () => {
       decoy: decoyHash,
       openSession: (id, caller) => sessions.create(id, caller),
       closeSession: (token) => sessions.revoke(token),
-      closeOtherSessions: (id, keep) => sessions.revokeOthers(id, keep),
+      replacePassword: createPasswordReplacement({
+        transaction: (work) => dbTransaction(() => connectionOf(pool), work),
+        sessionsOn: (run) =>
+          createAccountSessions({ query: run, clock, secret: () => "s".repeat(32), sessionDays: 14 }),
+      }),
       audit: () => undefined,
       signupOpen: false,
       maxFailedSignIns: 3,

@@ -5,6 +5,7 @@ import type { ZodType } from "zod";
 
 import { createAccountSessions } from "@/lib/auth/account-sessions";
 import { createAccountStore } from "@/lib/auth/account-store";
+import { createPasswordReplacement } from "@/lib/auth/password-replacement";
 import { type AuthService, type Caller, createAuthService, type OpenedSession } from "@/lib/auth/auth-service";
 import { parseInput } from "@/lib/auth/credentials";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
@@ -30,13 +31,15 @@ const limiter = createLimiter({
 /** Builds the accounts feature on the process's pool; refuses when the feature is off. The only place that reads the environment for it. */
 export function accountsRuntime(env: Env = readEnv()) {
   if (env.AUTH_ENABLED !== "on") throw new AuthError(AUTH_ERROR.accountsOff);
-  const { query } = databaseOf(env);
-  const sessions = createAccountSessions({
-    query,
-    clock: systemClock,
-    secret: () => env.AUTH_SESSION_SECRET ?? "",
-    sessionDays: SETTINGS.sessionDays,
-  });
+  const { query, transaction } = databaseOf(env);
+  const sessionsOver = (run: typeof query) =>
+    createAccountSessions({
+      query: run,
+      clock: systemClock,
+      secret: () => env.AUTH_SESSION_SECRET ?? "",
+      sessionDays: SETTINGS.sessionDays,
+    });
+  const sessions = sessionsOver(query);
   const service = createAuthService({
     accounts: createAccountStore(query),
     limiter,
@@ -45,7 +48,7 @@ export function accountsRuntime(env: Env = readEnv()) {
     decoy: decoyHash,
     openSession: (accountId, caller) => sessions.create(accountId, caller),
     closeSession: (token) => sessions.revoke(token),
-    closeOtherSessions: (accountId, keepToken) => sessions.revokeOthers(accountId, keepToken),
+    replacePassword: createPasswordReplacement({ transaction, sessionsOn: (run) => sessionsOver(run) }),
     audit: (line) => console.info(JSON.stringify({ kind: "account.audit", ...line })),
     signupOpen: env.AUTH_SIGNUP === "open",
     maxFailedSignIns: SETTINGS.maxFailedSignIns,

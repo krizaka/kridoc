@@ -1,5 +1,5 @@
 import { passwordProblem } from "@krizaka/auth";
-import type { Limiter } from "@krizaka/rate-limit";
+import { type Limiter, RateLimited } from "@krizaka/rate-limit";
 
 import type { AccountStore } from "./account-store";
 import type { PasswordChangeInput } from "./credentials";
@@ -26,8 +26,8 @@ export interface PasswordChangeDeps {
   verify: (password: string, hash: string) => Promise<boolean>;
   /** A hash to verify against when the account is gone: the same work, the same time. */
   decoy: () => Promise<string>;
-  /** Ends every session of the account but the one of this token. */
-  closeOtherSessions: (accountId: string, keepToken: string | undefined) => Promise<void>;
+  /** Saves the new hash and ends every session of the account but the one of this token: one atomic write. */
+  replacePassword: (accountId: string, passwordHash: string, keepToken: string | undefined) => Promise<void>;
   /** One line per change: who and what, never a password or a hash. */
   audit: (line: PasswordAuditLine) => void;
 }
@@ -38,6 +38,10 @@ export function assertPasswordPolicy(password: string): void {
   if (problem === "TOO_SHORT") throw new AuthError(AUTH_ERROR.passwordTooShort);
   if (problem === "TOO_LONG") throw new AuthError(AUTH_ERROR.passwordTooLong);
 }
+
+/** The stable code of a refusal worth an audit line: a typed refusal or the limit; anything else is a failure, not a refusal. */
+const refusalCode = (error: unknown): string | null =>
+  error instanceof AuthError ? error.code : error instanceof RateLimited ? AUTH_ERROR.rateLimited : null;
 
 /** A signed-in account changes its password: the right current one, then the policy, then the new hash and the end of the other sessions. Every attempt counts toward the limit. */
 export function createPasswordChange(deps: PasswordChangeDeps) {
@@ -52,15 +56,15 @@ export function createPasswordChange(deps: PasswordChangeDeps) {
   return async function changePassword(input: PasswordChangeInput, context: PasswordChangeContext): Promise<void> {
     const { accountId, token, caller } = context;
     const keys = { ip: caller.ip, subject: accountId };
-    await deps.limiter.enforce("passwordChange", keys);
     try {
+      await deps.limiter.enforce("passwordChange", keys);
       await assertMayChange(input, accountId);
     } catch (error) {
-      if (error instanceof AuthError) deps.audit({ action: "account.password.refused", accountId, reason: error.code });
+      const reason = refusalCode(error);
+      if (reason) deps.audit({ action: "account.password.refused", accountId, reason });
       throw error;
     }
-    await deps.accounts.setPasswordHash(accountId, await deps.hash(input.next));
-    await deps.closeOtherSessions(accountId, token);
+    await deps.replacePassword(accountId, await deps.hash(input.next), token);
     await deps.limiter.forget("passwordChange", keys);
     deps.audit({ action: "account.password.changed", accountId });
   };
