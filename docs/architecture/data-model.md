@@ -303,6 +303,9 @@ Expand, then contract (`krizaka-sql`): every step is a new dated migration, each
    `vault_tenant = 'account-' || account.id`; `document.organisation_id` added, filled, then `NOT NULL`. `owner_id` stays.
 2. **Versions** (S2): `document_version`; each document becomes version 1 with `object_key = 'documents/' || id` (its key today), its
    media type and size. The tenant, the prefix and the associated data do not change: **no byte moves, nothing is re-encrypted.**
+2b. **The personal tree** (krizaka-internal#8592, done): `folder` (`owner_id` → `account` ON DELETE CASCADE, `parent_id`, `name`, `UNIQUE (owner_id, id)`) and
+   `document.folder_id`, both through composite `(owner_id, …)` foreign keys, so a node never sits under another account's folder. No document is moved
+   (empty `folder_id` is the root). Loops and depth are the store's rules (`lib/db/folder-store.ts`), held by one advisory lock per account; S1, S2 and S5 build on it.
 3. **Spaces and folders** (S5): each personal organisation gets one space and its root folder; every document goes in it.
 4. **Services switch** from `owner_id` to the `AccessPolicy` (S6): one request at a time, the same answers for a personal
    organisation as today.

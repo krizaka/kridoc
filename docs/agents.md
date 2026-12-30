@@ -17,6 +17,12 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   drops `public` and migrates from zero. The database tests (`lib/db/*.integration.test.ts`) need a real PostgreSQL and fail without
   `DATABASE_URL` (CI starts one; locally `docker run -p 55432:5432 -e POSTGRES_USER=kridoc_db -e POSTGRES_PASSWORD=ci-only-password postgres:16`).
   The feature is off by default (`DATABASE_ENABLED`): only when it is `on` does production require `DATABASE_URL` and `DATABASE_CA_CERT`.
+- **Folders** (krizaka-internal#8592, slice of #8555): each account keeps a personal tree, `folder (owner_id, parent_id, name)`, and `document.folder_id`
+  (empty = the root; no document was moved). Composite foreign keys `(owner_id, parent_id)` and `(owner_id, folder_id)` make the database refuse a node under
+  another account's folder, even by plain SQL. The port is `lib/storage/folder-port.ts`, the adapter `lib/db/folder-store.ts` (memory twin:
+  `memory-folder-store.ts`): every write that changes the tree's shape is one transaction under `pg_advisory_xact_lock` of the account, then checks (no loop, depth
+  ≤ the `maxDepth` argument, one account), then writes; it answers `ok` or `not-found` | `cycle` | `too-deep` | `changed`. `remove` deletes a subtree only when
+  `count` still matches what the caller saw. The API slice (S2) turns refusals into codes and words and brings the depth setting; S5 builds its spaces on this tree.
 - **Accounts** (krizaka-internal#3718): Kridoc's own users and sessions, on its own database, with `@krizaka/auth` and `@krizaka/rate-limit`. Tables
   `account` and `session` (`infra/migrations/2026-11-16-accounts-sessions.sql`); ports and services in `apps/web/lib/auth/` (`account-store.ts`,
   `auth-service.ts`: sign-in with the lock after `SETTINGS.maxFailedSignIns` wrong passwords, sign-up, sign-out); the composition root is
