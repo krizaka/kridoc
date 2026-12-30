@@ -61,8 +61,9 @@ export function folderNameOf(name: string): string {
 }
 
 const valueOf = <T>(result: FolderResult<T>, bound: number): T => {
-  if (result.status === "ok") return result.value;
-  throw new DocumentError(REFUSAL_CODE[result.status], result.status === "too-deep" ? bound : undefined);
+  if ("value" in result) return result.value;
+  const code = REFUSAL_CODE[result.status];
+  throw new DocumentError(code, code === DOCUMENT_ERROR.folderTooDeep ? bound : undefined);
 };
 
 /** The people's folder tree: the names normalised, the depth asked of the administrator, the refusals typed, one audit line per change. */

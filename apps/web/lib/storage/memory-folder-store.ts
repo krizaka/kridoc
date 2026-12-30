@@ -26,6 +26,19 @@ function assertName(name: string): void {
 
 const ok = <T>(value: T): FolderResult<T> => ({ status: "ok", value });
 
+/** The rename of the memory tree: the name rule first, then the owner's folder or `not-found`. */
+function renameIn(
+  folders: Map<string, FolderRecord>,
+  found: FolderRecord | undefined,
+  name: string,
+): FolderResult<FolderRecord> {
+  assertName(name);
+  if (!found) return { status: "not-found" };
+  const record = { ...found, name, updatedAt: AT };
+  folders.set(found.id, record);
+  return ok(record);
+}
+
 /** What the memory tree reads: its folders, the documents sitting in them. */
 function readersOf(folders: Map<string, FolderRecord>, documents: Documents) {
   const owned = (ownerId: string, id: string) => {
@@ -78,14 +91,7 @@ export function memoryFolderStore(documents: Documents): FolderStore {
       documents.track(record.id, ownerId);
       return ok(record);
     },
-    async rename(ownerId, id, name) {
-      assertName(name);
-      const found = owned(ownerId, id);
-      if (!found) return { status: "not-found" };
-      const record = { ...found, name, updatedAt: AT };
-      folders.set(id, record);
-      return ok(record);
-    },
+    rename: async (ownerId, id, name) => renameIn(folders, owned(ownerId, id), name),
     async move(ownerId, id, parentId, maxDepth) {
       const moved = owned(ownerId, id);
       if (!moved) return { status: "not-found" };
