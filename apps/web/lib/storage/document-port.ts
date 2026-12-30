@@ -8,16 +8,22 @@ export interface DocumentRecord {
   mediaType: string;
   sizeBytes: number;
   createdAt: Date;
+  /** The folder it sits in; `null` at the root. */
+  folderId: string | null;
 }
 
 /** A new document; `id` when the caller chose it (the key of its bytes is made from it before the row exists). */
-export type NewDocument = Pick<DocumentRecord, "ownerId" | "title" | "mediaType" | "sizeBytes"> & { id?: string };
+export type NewDocument = Pick<DocumentRecord, "ownerId" | "title" | "mediaType" | "sizeBytes"> & { id?: string; folderId?: string | null };
 
 /** The port: the only door to the document metadata. Services depend on this, never on SQL (the adapter is lib/db/document-store.ts). */
 export interface DocumentStore {
   add(document: NewDocument): Promise<DocumentRecord>;
   /** The owner's documents, newest first, at most `limit` (never an unbounded read). */
   listByOwner(ownerId: string, limit?: number): Promise<DocumentRecord[]>;
+  /** The documents directly in a folder (`null` = the root) of the owner, newest first, at most `limit`. */
+  listInFolder(ownerId: string, folderId: string | null, limit?: number): Promise<DocumentRecord[]>;
+  /** Puts a document in a folder (`null` = the root), only when both are the owner's; `false` when either is not. */
+  moveForOwner(ownerId: string, id: string, folderId: string | null): Promise<boolean>;
   /** One document, only when it belongs to the owner (never another owner's). */
   findForOwner(ownerId: string, id: string): Promise<DocumentRecord | null>;
   /** Removes one document, only when it belongs to the owner; `false` when there was none. */

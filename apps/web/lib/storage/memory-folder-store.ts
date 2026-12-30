@@ -1,0 +1,89 @@
+import type { DocumentRecord, DocumentStore } from "./document-port";
+import type { FolderRecord, FolderResult, FolderStore, SubtreeCount } from "./folder-port";
+
+// @fixed: the date every in-memory row carries, so a test can compare whole records
+const AT = new Date("2026-12-30T10:00:00Z");
+
+/** The documents the tree reads and erases: the memory document store, which exposes its rows to its sibling. */
+type Documents = DocumentStore & { all(): DocumentRecord[]; drop(ids: readonly string[]): void };
+
+const ok = <T>(value: T): FolderResult<T> => ({ status: "ok", value });
+
+/** The folder port in memory (tests), with the same rules as the SQL adapter (lib/db/folder-store.ts, tested on PostgreSQL). */
+export function memoryFolderStore(documents: Documents): FolderStore {
+  const folders = new Map<string, FolderRecord>();
+  let counter = 0;
+
+  const owned = (ownerId: string, id: string) => {
+    const folder = folders.get(id);
+    return folder?.ownerId === ownerId ? folder : undefined;
+  };
+  /** The chain from a folder up to the root, itself first. */
+  const chainUp = (ownerId: string, id: string): string[] => {
+    const chain: string[] = [];
+    let at = owned(ownerId, id);
+    while (at) {
+      chain.push(at.id);
+      at = at.parentId === null ? undefined : owned(ownerId, at.parentId);
+    }
+    return chain;
+  };
+  const childrenOf = (ownerId: string, parentId: string | null) =>
+    [...folders.values()].filter((f) => f.ownerId === ownerId && f.parentId === parentId);
+  const subtree = (ownerId: string, id: string): string[] => {
+    const ids = [id];
+    for (const at of ids) ids.push(...childrenOf(ownerId, at).map((f) => f.id));
+    return ids;
+  };
+  const height = (ownerId: string, id: string): number =>
+    1 + Math.max(0, ...childrenOf(ownerId, id).map((f) => height(ownerId, f.id)));
+  const documentsUnder = (ownerId: string, ids: string[]) =>
+    documents.all().filter((d) => d.ownerId === ownerId && d.folderId !== null && ids.includes(d.folderId));
+  const countOf = (ownerId: string, id: string): SubtreeCount | null => {
+    if (!owned(ownerId, id)) return null;
+    const ids = subtree(ownerId, id);
+    return { folders: ids.length, documents: documentsUnder(ownerId, ids).length };
+  };
+
+  return {
+    async create({ ownerId, parentId, name, maxDepth }) {
+      const chain = parentId === null ? [] : chainUp(ownerId, parentId);
+      if (parentId !== null && chain.length === 0) return { status: "not-found" };
+      if (chain.length + 1 > maxDepth) return { status: "too-deep" };
+      const record: FolderRecord = { id: `folder-${counter++}`, ownerId, parentId, name, createdAt: AT, updatedAt: AT };
+      folders.set(record.id, record);
+      return ok(record);
+    },
+    async move(ownerId, id, parentId, maxDepth) {
+      const moved = owned(ownerId, id);
+      if (!moved) return { status: "not-found" };
+      const chain = parentId === null ? [] : chainUp(ownerId, parentId);
+      if (parentId !== null && chain.length === 0) return { status: "not-found" };
+      if (chain.includes(id)) return { status: "cycle" };
+      if (chain.length + height(ownerId, id) > maxDepth) return { status: "too-deep" };
+      const record = { ...moved, parentId, updatedAt: AT };
+      folders.set(id, record);
+      return ok(record);
+    },
+    listChildren: async (ownerId, parentId, limit = 200) =>
+      childrenOf(ownerId, parentId)
+        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id))
+        .slice(0, Math.max(1, limit)),
+    find: async (ownerId, id) => owned(ownerId, id) ?? null,
+    async moveDocument(ownerId, documentId, folderId) {
+      if (folderId !== null && !owned(ownerId, folderId)) return { status: "not-found" };
+      return (await documents.moveForOwner(ownerId, documentId, folderId)) ? ok(null) : { status: "not-found" };
+    },
+    count: async (ownerId, id) => countOf(ownerId, id),
+    async remove(ownerId, id, expected) {
+      const now = countOf(ownerId, id);
+      if (!now) return { status: "not-found" };
+      if (now.folders !== expected.folders || now.documents !== expected.documents) return { status: "changed" };
+      const ids = subtree(ownerId, id);
+      const erased = documentsUnder(ownerId, ids).map((d) => d.id);
+      documents.drop(erased);
+      for (const folder of ids) folders.delete(folder);
+      return ok({ documentIds: erased });
+    },
+  };
+}
