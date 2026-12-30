@@ -1,5 +1,5 @@
-/* The social card of the site (lib/seo.ts OG_IMAGE), drawn once at build: the name, its line and its status, in French (the
-   default language) and English. The colours are the dark theme's token values (@krizaka/tokens), never typed here. */
+/* The social card of the site (lib/seo.ts OG_IMAGE), drawn once at build: the name, the promise and for whom, and the status, in French
+   (the default language) and English. The colours are the dark theme's token values (@krizaka/tokens), never typed here. */
 import { values } from "@krizaka/tokens";
 import { ImageResponse } from "next/og";
 
@@ -23,34 +23,42 @@ export async function GET() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        padding: 88,
+        padding: "60px 80px",
         gap: 24,
+        lineHeight: 1.2,
         background: c.surface0,
         color: c.textPrimary,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 32, fontSize: 112, fontWeight: 700 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 24, fontSize: 64, fontWeight: 700 }}>
         <div
           style={{
-            width: 128,
-            height: 128,
+            width: 80,
+            height: 80,
             backgroundImage: `url(${mark})`,
-            backgroundSize: "128px 128px",
+            backgroundSize: "80px 80px",
             backgroundRepeat: "no-repeat",
           }}
         />
         {fr.title}
       </div>
-      <div style={{ fontSize: 44, color: c.textSecondary }}>{fr.lead}</div>
-      <div style={{ fontSize: 32, color: c.textMuted }}>{en.lead}</div>
+      {/* Two lines, as the page's h1; no line of the card shrinks, or its words run over the next one. */}
+      <div style={{ display: "flex", flexDirection: "column", flexShrink: 0, fontSize: 56, fontWeight: 700 }}>
+        <div>{fr.hero.kept}</div>
+        <div>{fr.hero.erased}</div>
+      </div>
+      <div style={{ flexShrink: 0, fontSize: 32, color: c.textSecondary }}>{fr.hero.lead}</div>
+      <div
+        style={{ flexShrink: 0, fontSize: 28, color: c.textMuted }}
+      >{`${en.hero.kept} ${en.hero.erased} ${en.hero.lead}`}</div>
       <div
         style={{
           display: "flex",
           alignSelf: "flex-start",
-          marginTop: 24,
+          flexShrink: 0,
           padding: "8px 20px",
           border: `3px solid ${c.borderStrong}`,
-          fontSize: 32,
+          fontSize: 28,
           color: c.textSecondary,
         }}
       >

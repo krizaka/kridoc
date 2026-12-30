@@ -5,12 +5,13 @@ import { notFound, redirect } from "next/navigation";
 
 import { storageAdminRuntime } from "@/app/storage-admin-edge";
 import { systemClock } from "@/app/system-clock";
-import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
+import { SignedInShell } from "@/components/SignedInShell";
 import { StorageSettingsForm } from "@/components/StorageSettingsForm";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { readEnv } from "@/lib/env";
 import { asLocale, format, getDictionary, type Messages } from "@/lib/i18n";
+import { SHELL_PAGE } from "@/lib/shell-page";
 import { storageAuditEventOf } from "@/lib/storage/storage-audit-view";
 import { STORAGE_SETTING } from "@/lib/storage/storage-settings";
 import type { StorageSettingView } from "@/lib/storage/storage-settings-admin";
@@ -93,7 +94,7 @@ export default async function StorageAdminPage({ params }: Readonly<{ params: Pr
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
         <p className="text-sm text-fg-muted">{t.description}</p>
-        <StorageSettingsForm locale={locale} {...formPropsOf(t, settings)} />
+        <StorageSettingsForm locale={locale} typeNames={dictionary.documents.types} {...formPropsOf(t, settings)} />
         <section aria-labelledby="storage-audit" className="flex flex-col gap-3">
           <h2 id="storage-audit" className="text-lg font-semibold text-fg">
             {t.auditTitle}

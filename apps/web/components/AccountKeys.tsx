@@ -11,6 +11,8 @@ import { EmptyState } from "@krizaka/ui/empty-state";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { dayOf } from "@/lib/day";
+
 import { NewKeyForm } from "./NewKeyForm";
 
 export interface AccountKeysLabels {
@@ -37,7 +39,7 @@ export interface AccountKeysProps {
 }
 
 const TONE = { active: "success", expired: "neutral", revoked: "danger", rotated: "neutral" } as const;
-const day = (iso: string | null, never: string): string => (iso ? iso.slice(0, 10) : never);
+const day = (iso: string | null, never: string): string => (iso ? dayOf(iso) : never);
 
 function columnsOf(labels: AccountKeysLabels, revoke: (id: string) => void): DataTableColumn<ApiKeyView>[] {
   const { table } = labels;

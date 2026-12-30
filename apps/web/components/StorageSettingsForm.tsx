@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
 
+import { mediaTypeLabel, type MediaTypeNames } from "@/lib/storage/media-type-label";
+
 const WHOLE = /^\d{1,6}$/;
 const whole = z.string().trim().regex(WHOLE);
 
@@ -41,7 +43,7 @@ const storageForm = createKrizakaForm({
   },
 });
 
-/** The form's checkboxes and the content types they stand for: the types are identifiers, the only words are the labels' catalogue. */
+/** The form's checkboxes and the content types they stand for: the types are identifiers, their words are `typeNames`. */
 const TYPE_FIELDS = {
   octetStream: "application/octet-stream",
   pdf: "application/pdf",
@@ -71,6 +73,8 @@ export interface StorageSettingsFormProps {
     saved: string;
     failed: string;
   };
+  /** The words of the content types, the ones the documents list shows. */
+  typeNames: MediaTypeNames;
   /** The values now, and the bounds the server enforces (drawn from the registry by the page). */
   current: {
     maxMb: number;
@@ -119,7 +123,7 @@ const NUMBER_FIELDS = [
 ] as const;
 
 /** The administrator's storage settings on @krizaka/ui's form. The server checks the bounds and answers a refusal in the visitor's language. */
-export function StorageSettingsForm({ locale, labels, current }: Readonly<StorageSettingsFormProps>) {
+export function StorageSettingsForm({ locale, labels, typeNames, current }: Readonly<StorageSettingsFormProps>) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -156,7 +160,7 @@ export function StorageSettingsForm({ locale, labels, current }: Readonly<Storag
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium text-fg">{labels.types.legend}</legend>
         {Object.entries(TYPE_FIELDS).map(([field, type]) => (
-          <form.Checkbox key={field} name={field as keyof typeof TYPE_FIELDS} label={type} />
+          <form.Checkbox key={field} name={field as keyof typeof TYPE_FIELDS} label={mediaTypeLabel(type, typeNames)} />
         ))}
         <p className="text-sm text-fg-muted">{labels.types.hint}</p>
       </fieldset>

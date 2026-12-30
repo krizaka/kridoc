@@ -1,33 +1,174 @@
 {
   "meta": {
     "siteName": "Kridoc",
-    "titleTemplate": "{title} · Kridoc",
-    "description": "Kridoc : vos documents d'entreprise, rangés et retrouvés. En développement : pas encore ouvert."
+    "title": "Kridoc : les documents de vos clients, gardés au Canada",
+    "titleTemplate": "{title} · Kridoc"
   },
   "home": {
     "title": "Kridoc",
-    "lead": "Vos documents d'entreprise, rangés et retrouvés.",
     "status": "En développement",
-    "byline": "Un produit Krizaka",
+    "access": "Accès sur invitation : les inscriptions et la connexion sont fermées, et ouvriront quand notre objectif sera atteint.",
+    "contact": "Nous contacter",
     "language": "Langue",
     "theme": "Thème",
-    "contact": "Nous écrire",
-    "contactAria": "Écrire à Krizaka à propos de Kridoc (le formulaire, en français)",
-    "notOpen": "Pas encore ouvert. Inscriptions fermées. Une question, un besoin ? Écrivez-nous.",
     "navLabel": "Navigation principale",
-    "back": "Krizaka",
-    "backAria": "Retour sur krizaka.com (en français)"
+    "bar": {
+      "home": "Kridoc, haut de la page",
+      "file": "Un fichier",
+      "app": "L’application",
+      "answers": "Vos réponses",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu",
+      "preferences": "Préférences",
+      "skip": "Aller au contenu"
+    },
+    "hero": {
+      "kept": "Gardés au Canada.",
+      "erased": "Effacés à l’échéance.",
+      "lead": "Kridoc garde les documents que vos clients vous confient. Pour les petites entreprises du Québec.",
+      "follow": "Suivre un fichier",
+      "listCaption": "Le tableau de l’écran Documents de Kridoc, avec des documents inventés. Il se trie comme dans l’application.",
+      "ruleCaption": "Le réglage de conservation, tenu par l’administrateur de Kridoc. À l’essai : ici il calcule, et n’enregistre rien.",
+      "ruleResult": "« {title} », ajouté le {added}, est effacé à partir du {erased}."
+    },
+    "documents": {
+      "lease": "Bail, logement 4 (exemple)",
+      "insurance": "Preuve d’assurance, locataire (exemple)",
+      "income": "Relevé de revenu, candidat (exemple)",
+      "employer": "Lettre de l’employeur, candidat (exemple)",
+      "endedLease": "Bail échu, logement 2 (exemple)"
+    },
+    "file": {
+      "title": "Ce que Kridoc fait d’un fichier.",
+      "lead": "Choisissez un fichier. Les refus sont les phrases de Kridoc, mot pour mot.",
+      "pick": "Le fichier reçu",
+      "given": "Le fichier",
+      "answer": "La réponse de Kridoc",
+      "quoted": "« {sentence} »",
+      "next": "Ensuite",
+      "note": "Fichiers inventés. Les phrases de refus sont celles que Kridoc affiche.",
+      "accepted": "Il entre dans vos documents.",
+      "cases": {
+        "clean": {
+          "tab": "Un PDF sain",
+          "outcome": "gardé",
+          "given": "Bail, logement 4 (exemple) · PDF · 33 Ko",
+          "steps": {
+            "apart": "Il arrive à part, hors de vos documents.",
+            "checked": "Kridoc vérifie sa taille, puis son type, lu dans le fichier lui-même.",
+            "scanned": "L’analyse antivirus ne trouve rien.",
+            "sealed": "Il est chiffré sous une clé propre à votre compte, et gardé au Canada.",
+            "erased": "Il est effacé quand la durée de conservation est passée."
+          }
+        },
+        "infected": {
+          "tab": "Un fichier infecté",
+          "outcome": "refusé, effacé",
+          "given": "Facture reçue par courriel (exemple) · PDF · 310 Ko",
+          "steps": {
+            "erased": "Le fichier est effacé.",
+            "nothing": "Rien n’entre dans vos documents."
+          }
+        },
+        "type": {
+          "tab": "Un type non accepté",
+          "outcome": "refusé, effacé",
+          "given": "Budget (exemple) · classeur de tableur · 48 Ko",
+          "steps": {
+            "read": "Kridoc lit le type dans le fichier, pas dans son nom.",
+            "erased": "Le fichier est effacé."
+          }
+        },
+        "big": {
+          "tab": "Un fichier trop gros",
+          "outcome": "refusé, jamais enregistré",
+          "given": "Dossier numérisé (exemple) · PDF · 140 Mo",
+          "steps": {
+            "bounds": "La taille maximale se règle entre {min} et {max} Mo.",
+            "unstored": "Le fichier n’est pas enregistré."
+          }
+        },
+        "held": {
+          "tab": "L’analyse ne répond pas",
+          "outcome": "non vérifié, à réessayer",
+          "given": "Bail, logement 7 (exemple) · PDF · 201 Ko",
+          "steps": {
+            "apart": "Le fichier reste à part.",
+            "unchecked": "Il n’entre pas dans vos documents sans avoir été vérifié."
+          }
+        }
+      }
+    },
+    "app": {
+      "title": "Kridoc au travail.",
+      "lead": "Deux enregistrements de l’application web, faits sur une copie de démonstration. Les documents sont inventés.",
+      "platform": "Web",
+      "control": {
+        "pause": "Mettre l’enregistrement en pause",
+        "play": "Relancer l’enregistrement"
+      },
+      "takes": {
+        "arrive": {
+          "title": "Un fichier arrive.",
+          "body": "Un bail est remis à Kridoc. Vérifié, puis gardé, il prend la tête de la liste. La liste se trie ensuite par taille.",
+          "alt": "L’écran Documents de Kridoc : en tête de liste, « {lease} », ajouté le jour de l’enregistrement.",
+          "note": "Le fichier est remis hors de l’écran : vous ne déposez pas encore un fichier depuis l’écran."
+        },
+        "due": {
+          "title": "L’échéance passe.",
+          "body": "Un bail ajouté le {date} a plus de dix ans, la durée de conservation par défaut. L’effacement passe : le bail n’est plus dans la liste.",
+          "alt": "L’écran Documents de Kridoc : trois documents, dont « {endedLease} », ajouté le {date}.",
+          "note": "Sur cette copie, la date du bail est posée à la main et l’effacement est lancé à la main ; son attente est coupée au montage. L’effacement n’est pas encore en service."
+        }
+      }
+    },
+    "answers": {
+      "title": "Ce que vos clients vous demanderont.",
+      "lead": "Et ce que Kridoc vous permet de leur répondre.",
+      "items": {
+        "where": {
+          "question": "Où sont les documents ?",
+          "answer": "Au Canada. Sans stockage situé au Canada, Kridoc refuse d’activer les documents."
+        },
+        "who": {
+          "question": "Qui peut les ouvrir ?",
+          "answer": "Votre compte. Chaque fichier est chiffré sous une clé propre au compte : un autre compte ne l’ouvre pas."
+        },
+        "when": {
+          "question": "Quand sont-ils effacés ?",
+          "answer": "Quand la durée de conservation est passée. Sans réglage, elle est de {defaultDays} jours, soit dix ans."
+        },
+        "rules": {
+          "question": "Qui change les règles ?",
+          "answer": "L’administrateur de Kridoc. Chaque changement est noté : qui, avant, après."
+        }
+      },
+      "rulesTitle": "Les règles et leurs bornes",
+      "rules": {
+        "retention": {
+          "term": "Conservation",
+          "details": "{min} à {max} jours"
+        },
+        "size": {
+          "term": "Fichier le plus gros",
+          "details": "{min} à {max} Mo"
+        },
+        "types": {
+          "term": "Types acceptés",
+          "names": { "application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WebP" }
+        }
+      },
+      "rulesNote": "Lu dans les réglages de Kridoc. Une valeur hors bornes est refusée, et rien n’est modifié."
+    },
+    "closing": {
+      "title": "Quels documents vos clients vous confient-ils ?"
+    }
   },
   "footer": {
     "label": "Pied de page",
-    "releaseNotes": "Journal des versions",
-    "releaseNotesAria": "Le journal des versions de Kridoc sur krizaka.com (en français)",
-    "source": "Code source",
-    "sourceAria": "Le code source de Kridoc sur GitHub",
-    "license": "Licence : FSL-1.1-ALv2",
-    "licenseAria": "La licence de Kridoc, FSL-1.1-ALv2, sur GitHub",
-    "products": "Nos produits",
-    "productsAria": "Les produits Krizaka sur krizaka.com (en français)"
+    "page": "Sur cette page",
+    "publisher": "Éditeur",
+    "krizaka": "Krizaka"
   },
   "auth": {
     "meta": {
@@ -62,6 +203,14 @@
     }
   },
   "documents": {
+    "types": {
+      "application/octet-stream": "Fichier binaire",
+      "application/pdf": "PDF",
+      "image/png": "Image PNG",
+      "image/jpeg": "Image JPEG",
+      "image/webp": "Image WebP",
+      "text/plain": "Texte brut"
+    },
     "errors": {
       "DOCUMENTS_OFF": "Introuvable.",
       "DOCUMENT_NOT_FOUND": "Ce document n'existe pas.",

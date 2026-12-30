@@ -5,6 +5,7 @@ import { DataTable, type DataTableColumn } from "@krizaka/ui/data-table";
 import { useMemo } from "react";
 
 import type { AccountSummary } from "@/lib/auth/account-directory";
+import { dayOf } from "@/lib/day";
 
 export interface UsersLabels {
   caption: string;
@@ -39,7 +40,7 @@ function usersColumns(labels: UsersLabels): DataTableColumn<AccountSummary>[] {
       sortable: true,
       align: "end",
       value: (u) => u.createdAt,
-      cell: (u) => u.createdAt.slice(0, 10),
+      cell: (u) => dayOf(u.createdAt),
     },
   ];
 }

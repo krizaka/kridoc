@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 import { accountDirectory, administratorOfPage } from "@/app/account-pages-edge";
-import { SHELL_PAGE, SignedInShell } from "@/components/SignedInShell";
+import { SignedInShell } from "@/components/SignedInShell";
 import { UsersTable } from "@/components/UsersTable";
 import { asLocale, getDictionary } from "@/lib/i18n";
+import { SHELL_PAGE } from "@/lib/shell-page";
 
 export const dynamic = "force-dynamic";
 

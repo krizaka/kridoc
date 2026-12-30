@@ -56,6 +56,30 @@ async function until(what: string, seconds: number, ready: () => Promise<boolean
   throw new Error(`${what} was not ready within ${seconds} s`);
 }
 
+/** Runs clamd on a port of this machine (`publish`: Docker's `-p`), with the `docker run` options asked; it answers after `clamdReady`. */
+const runClamd = (publish: string, ...options: string[]): string =>
+  docker("run", "-d", "--rm", "-p", `${publish}:3310`, ...options, INTAKE_IMAGES.clamd);
+
+/** Resolves once the signatures are loaded and clamd listens: the image's own health check answers then. */
+const clamdReady = (container: string): Promise<void> =>
+  until("clamd", 240, () => docker("inspect", "-f", "{{.State.Health.Status}}", container) === "healthy");
+
+const remove = (container: string) => execFileSync(dockerBinary(), ["rm", "-f", container], { stdio: "ignore" });
+
+/** Starts clamd alone under a fixed name and port (what a stopped run left under that name goes first); resolves when it answers. */
+export async function startClamd(name: string, port: number): Promise<{ stop(): void }> {
+  remove(name);
+  const clamd = runClamd(`127.0.0.1:${port}`, "--name", name);
+  const stop = () => remove(clamd);
+  try {
+    await clamdReady(clamd);
+    return { stop };
+  } catch (error) {
+    stop();
+    throw error;
+  }
+}
+
 /** Starts the S3 server (one directory per bucket: MinIO serves each top-level directory as a bucket) and clamd; resolves when both answer. */
 export async function startIntakeServices(buckets: readonly string[]): Promise<IntakeServices> {
   const data = mkdtempSync(join(tmpdir(), "kridoc-s3-"));
@@ -73,19 +97,15 @@ export async function startIntakeServices(buckets: readonly string[]): Promise<I
   ); // prettier-ignore
   const signatures = join(data, "kridoc-test.ndb");
   writeFileSync(signatures, markerSignature, { mode: 0o644 });
-  const clamd = docker(
-    "run", "-d", "--rm", "-p", "127.0.0.1::3310",
-    "-v", `${signatures}:/var/lib/clamav/kridoc-test.ndb`, INTAKE_IMAGES.clamd,
-  ); // prettier-ignore
+  const clamd = runClamd("127.0.0.1:", "-v", `${signatures}:/var/lib/clamav/kridoc-test.ndb`);
   const stop = () => {
-    for (const id of [s3, clamd]) execFileSync(dockerBinary(), ["rm", "-f", id], { stdio: "ignore" });
+    for (const id of [s3, clamd]) remove(id);
     rmSync(data, { recursive: true, force: true });
   };
   try {
     const s3Endpoint = `http://127.0.0.1:${hostPortOf(s3, 9000)}`;
     await until("the S3 server", 60, async () => (await fetch(`${s3Endpoint}/minio/health/live`)).ok);
-    // The image's own health check answers once the signatures are loaded and clamd listens.
-    await until("clamd", 240, () => docker("inspect", "-f", "{{.State.Health.Status}}", clamd) === "healthy");
+    await clamdReady(clamd);
     return { s3Endpoint, clamd: { host: "127.0.0.1", port: hostPortOf(clamd, 3310) }, buckets, stop };
   } catch (error) {
     stop();
