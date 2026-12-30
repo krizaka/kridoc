@@ -4,7 +4,11 @@ import type { DocumentRecord, DocumentStore, NewDocument } from "./document-port
 const AT = new Date("2026-11-15T10:00:00Z");
 
 /** The metadata port in memory (tests), with the same owner rule as the SQL adapter (lib/db/document-store.ts, tested on PostgreSQL). */
-export function memoryDocumentStore(): DocumentStore & { failNextAdd(): void; all(): DocumentRecord[]; drop(ids: readonly string[]): void } {
+export function memoryDocumentStore(): DocumentStore & {
+  failNextAdd(): void;
+  all(): DocumentRecord[];
+  drop(ids: readonly string[]): void;
+} {
   const rows = new Map<string, DocumentRecord>();
   let fail = false;
   return {
@@ -20,7 +24,12 @@ export function memoryDocumentStore(): DocumentStore & { failNextAdd(): void; al
         fail = false;
         throw new Error("the database refused the insert");
       }
-      const record = { ...document, id: document.id ?? `id-${rows.size}`, createdAt: AT, folderId: document.folderId ?? null };
+      const record = {
+        ...document,
+        id: document.id ?? `id-${rows.size}`,
+        createdAt: AT,
+        folderId: document.folderId ?? null,
+      };
       rows.set(record.id, record);
       return record;
     },

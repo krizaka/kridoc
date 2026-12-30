@@ -9,11 +9,8 @@ type Documents = DocumentStore & { all(): DocumentRecord[]; drop(ids: readonly s
 
 const ok = <T>(value: T): FolderResult<T> => ({ status: "ok", value });
 
-/** The folder port in memory (tests), with the same rules as the SQL adapter (lib/db/folder-store.ts, tested on PostgreSQL). */
-export function memoryFolderStore(documents: Documents): FolderStore {
-  const folders = new Map<string, FolderRecord>();
-  let counter = 0;
-
+/** What the memory tree reads: its folders, the documents sitting in them. */
+function readersOf(folders: Map<string, FolderRecord>, documents: Documents) {
   const owned = (ownerId: string, id: string) => {
     const folder = folders.get(id);
     return folder?.ownerId === ownerId ? folder : undefined;
@@ -44,6 +41,14 @@ export function memoryFolderStore(documents: Documents): FolderStore {
     const ids = subtree(ownerId, id);
     return { folders: ids.length, documents: documentsUnder(ownerId, ids).length };
   };
+  return { owned, chainUp, childrenOf, subtree, height, documentsUnder, countOf };
+}
+
+/** The folder port in memory (tests), with the same rules as the SQL adapter (lib/db/folder-store.ts, tested on PostgreSQL). */
+export function memoryFolderStore(documents: Documents): FolderStore {
+  const folders = new Map<string, FolderRecord>();
+  let counter = 0;
+  const { owned, chainUp, childrenOf, subtree, height, documentsUnder, countOf } = readersOf(folders, documents);
 
   return {
     async create({ ownerId, parentId, name, maxDepth }) {

@@ -13,7 +13,10 @@ export interface DocumentRecord {
 }
 
 /** A new document; `id` when the caller chose it (the key of its bytes is made from it before the row exists). */
-export type NewDocument = Pick<DocumentRecord, "ownerId" | "title" | "mediaType" | "sizeBytes"> & { id?: string; folderId?: string | null };
+export type NewDocument = Pick<DocumentRecord, "ownerId" | "title" | "mediaType" | "sizeBytes"> & {
+  id?: string;
+  folderId?: string | null;
+};
 
 /** The port: the only door to the document metadata. Services depend on this, never on SQL (the adapter is lib/db/document-store.ts). */
 export interface DocumentStore {

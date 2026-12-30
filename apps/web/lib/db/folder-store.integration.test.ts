@@ -9,7 +9,7 @@ import { connectionOf } from "./connection";
 import { createDocumentStore } from "./document-store";
 import { createFolderStore } from "./folder-store";
 import { integrationPools } from "./integration-pool";
-import { MIGRATIONS_DIR, migrateDatabase, readMigrations } from "./migrations";
+import { migrateDatabase, MIGRATIONS_DIR, readMigrations } from "./migrations";
 
 /** The folder tree against a real PostgreSQL. Never skipped: without DATABASE_URL the file fails. */
 

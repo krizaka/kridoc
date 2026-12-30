@@ -33,7 +33,14 @@ export function createDocumentStore(query: Query): DocumentStore {
     async add(document) {
       const [row] = await query<Row>(
         `INSERT INTO document (id, owner_id, title, media_type, size_bytes, folder_id) VALUES (COALESCE($1::uuid, gen_random_uuid()), $2, $3, $4, $5, $6) RETURNING ${COLUMNS}`,
-        [document.id ?? null, document.ownerId, document.title, document.mediaType, document.sizeBytes, document.folderId ?? null],
+        [
+          document.id ?? null,
+          document.ownerId,
+          document.title,
+          document.mediaType,
+          document.sizeBytes,
+          document.folderId ?? null,
+        ],
       );
       return recordOf(row!);
     },
