@@ -58,10 +58,10 @@ describe("the folder routes, with the feature on", () => {
     expect(detail.contains).toEqual({ folders: 0, documents: 0 });
   });
 
-  it("answers 400 or 409-class refusals, never a 201, when the name is missing", async () => {
+  it("answers 400 FOLDER_NAME_INVALID when the name is missing", async () => {
     const response = await POST(json("POST", URL_BASE, {}));
-    expect(response.status).toBeGreaterThanOrEqual(400);
-    expect(response.status).toBeLessThan(500);
+    expect(response.status).toBe(400);
+    expect(JSON.stringify(await response.json())).toContain("FOLDER_NAME_INVALID");
   });
 
   it("renames with a name and moves with a parentId", async () => {
