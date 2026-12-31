@@ -35,6 +35,7 @@ describe("the links of the home", () => {
       const footer = pieceOf(await homeHtml(locale), "<footer", "</footer>");
       expect(linksOf(footer)).toEqual([
         "#fichier",
+        "#lieux",
         "#regles",
         `https://www.krizaka.com/${locale}/contact?topic=kridoc&source=kridoc-com`,
         `https://www.krizaka.com/${locale}`,

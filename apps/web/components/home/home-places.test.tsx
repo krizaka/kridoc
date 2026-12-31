@@ -7,12 +7,14 @@ import { homeHtml, sectionOf, textOf } from "./home-test-kit";
 /* Where the documents will be kept (krizaka-internal#8716): the words of the mockup, and no choice offered. */
 const SAID = {
   fr: {
-    planned: /Montréal Lieu prévu C’est là que vos documents seront gardés à l’ouverture\. Ce stockage n’est pas encore en service\./,
+    planned:
+      /Montréal Lieu prévu C’est là que vos documents seront gardés à l’ouverture\. Ce stockage n’est pas encore en service\./,
     later: "Possible plus tard",
     noChoice: ["vous ne choisissez pas encore", "Aucun de ces lieux ne se choisit aujourd’hui dans Kridoc."],
   },
   en: {
-    planned: /Montréal Planned place This is where your documents will be kept when Kridoc opens\. This storage is not in service yet\./,
+    planned:
+      /Montréal Planned place This is where your documents will be kept when Kridoc opens\. This storage is not in service yet\./,
     later: "Possible later",
     noChoice: ["you do not choose yet", "None of these places can be chosen in Kridoc today."],
   },
