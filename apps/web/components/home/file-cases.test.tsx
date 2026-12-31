@@ -1,88 +1,134 @@
+import { memoryObjectStore, type ScanResult } from "@krizaka/storage";
 import { describe, expect, it } from "vitest";
 
-import { LOCALES } from "@/lib/i18n";
-import { STORAGE_SETTING, storageSettings } from "@/lib/storage/storage-settings";
+import { FILE_CASES, FILE_GATES, type FileCase, type FileGate, stopOf } from "@/lib/home/file-cases";
+import { fileSizeBounds } from "@/lib/home/storage-bounds";
+import { typeset } from "@/lib/home/typeset";
+import { getDictionary, LOCALES } from "@/lib/i18n";
+import { createDocumentService } from "@/lib/storage/document-service";
+import { DocumentError } from "@/lib/storage/errors";
+import { memoryDocumentStore } from "@/lib/storage/memory-document-store";
+import { storageRulesOf, storageSettings } from "@/lib/storage/storage-settings";
 
 import { homeHtml, sectionOf, textOf } from "./home-test-kit";
 
-/* « Ce que Kridoc fait d'un fichier. » (krizaka-internal#8086): five files, and what Kridoc answers to each. */
-const TABS = {
-  fr: [
-    "Un PDF sain gardé",
-    "Un fichier infecté refusé, effacé",
-    "Un type non accepté refusé, effacé",
-    "Un fichier trop gros refusé, jamais enregistré",
-    "L’analyse ne répond pas non vérifié, à réessayer",
-  ],
-  en: [
-    "A clean PDF kept",
-    "An infected file refused, erased",
-    "A type not accepted refused, erased",
-    "A file too large refused, never stored",
-    "The scan does not answer not checked, try again",
-  ],
-} as const;
+/* The lane of the home (krizaka-internal#8650): five files, and what Kridoc does with each. The app's own intake is the judge. */
+const OWNER = "00000000-0000-4000-8000-00000000000a";
+const PDF = new TextEncoder().encode("%PDF-1.7\n1 0 obj << >> endobj\n%%EOF\n");
+/** A spreadsheet is a zip: its first bytes are no type Kridoc keeps, whatever its name says. */
+const SPREADSHEET = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+const CLEAN: ScanResult = { status: "clean" };
 
-/** The app's refusals as the page sets them: its words, the typographic apostrophe, the no-break space, the language's quotation marks. */
-const REFUSALS = {
-  fr: [
-    "«\u00a0Ce fichier a été refusé\u00a0: un virus y a été trouvé.\u00a0»",
-    "«\u00a0Ce type de fichier n’est pas accepté.\u00a0»",
-    "«\u00a0Ce fichier est trop gros.\u00a0»",
-    "«\u00a0Le fichier n’a pas pu être vérifié pour le moment. Rien n’a été conservé comme document\u00a0: réessayez dans un instant.\u00a0»",
-  ],
-  en: [
-    "“This file was refused: a virus was found in it.”",
-    "“This kind of file is not accepted.”",
-    "“This file is too large.”",
-    "“The file could not be checked right now. Nothing was kept as a document: please try again shortly.”",
-  ],
-} as const;
+const rules = storageRulesOf({ get: async (key) => storageSettings.defOf(key).default as never });
 
-const piecesOf = (html: string, role: string) =>
-  html
-    .split(/(?=<[a-z]+ [^<>]*role=")/)
-    .filter((piece) => new RegExp(`^<[a-z]+ [^<>]*role="${role}"`).test(piece))
-    .map((piece) => piece);
+async function fileOf(file: FileCase): Promise<{ bytes: Uint8Array; verdict: ScanResult }> {
+  switch (file) {
+    case "infected":
+      return { bytes: PDF, verdict: { status: "infected", name: "Test" } };
+    case "type":
+      return { bytes: SPREADSHEET, verdict: CLEAN };
+    case "big":
+      return { bytes: new Uint8Array((await rules()).maxBytes + 1), verdict: CLEAN };
+    case "held":
+      return { bytes: PDF, verdict: { status: "error", reason: "unreadable answer" } };
+    default:
+      return { bytes: PDF, verdict: CLEAN };
+  }
+}
 
-describe("what Kridoc does with a file", () => {
-  it("five files, the clean one first", async () => {
+/** The file through the app's own service: the checks it met, in order, the refusal, and what is left of it. */
+async function handOver(file: FileCase) {
+  const { bytes, verdict } = await fileOf(file);
+  // The size is judged first, before any byte is read or stored.
+  const met: FileGate[] = ["size"];
+  const quarantine = memoryObjectStore();
+  const kept = memoryObjectStore();
+  let written = false;
+  const service = createDocumentService({
+    documents: memoryDocumentStore(),
+    objects: {
+      of: () => ({
+        ...kept,
+        put: (...args: Parameters<typeof kept.put>) => {
+          met.push("seal");
+          return kept.put(...args);
+        },
+      }),
+      shred: async () => {},
+    } as never,
+    quarantine: {
+      ...quarantine,
+      put: (...args: Parameters<typeof quarantine.put>) => {
+        written = true;
+        return quarantine.put(...args);
+      },
+      // The bytes are read to know their type.
+      get: (key: string) => {
+        met.push("type");
+        return quarantine.get(key);
+      },
+    } as never,
+    scanner: {
+      scan: async () => {
+        met.push("scan");
+        return verdict;
+      },
+    },
+    newId: () => "00000000-0000-4000-8000-100000000001",
+    rules,
+    audit: async () => {},
+  });
+  const error = await service.upload(OWNER, { bytes, name: "exemple.pdf" }).then(
+    () => null,
+    (refusal: unknown) => (refusal instanceof DocumentError ? refusal.code : refusal),
+  );
+  return { met, error, written, waiting: (await quarantine.list("")).length, kept: (await kept.list("")).length };
+}
+
+const radiosOf = (section: string) =>
+  [...section.matchAll(/<button\b[^>]*role="radio"[^>]*>[\s\S]*?<\/button>/g)].map(([radio]) => radio);
+
+describe("the lane of the home", () => {
+  it("each case stops at the check the code names", async () => {
+    for (const file of FILE_CASES) {
+      const stop = stopOf(file);
+      const { met, error, waiting, kept } = await handOver(file);
+      expect(met, file).toEqual(FILE_GATES.slice(0, stop ? FILE_GATES.indexOf(stop.gate) + 1 : undefined));
+      expect(error, file).toBe(stop?.error ?? null);
+      // Accepted: in the documents. Refused: in neither store. Pending: it waits apart.
+      expect({ waiting, kept }, file).toEqual({ waiting: stop?.outcome === "pending" ? 1 : 0, kept: stop ? 0 : 1 });
+    }
+  });
+
+  it("a file too big is never written, not even apart", async () => {
+    for (const file of FILE_CASES) expect((await handOver(file)).written, file).toBe(file !== "big");
+  });
+
+  it("five files to pick, the accepted one first", async () => {
     for (const locale of LOCALES) {
-      const section = sectionOf(await homeHtml(locale), "fichier");
-      const tabs = piecesOf(section, "tab");
-      expect(tabs.map((tab) => textOf(tab))).toEqual(TABS[locale]);
-      expect(tabs.map((tab) => /aria-selected="(\w+)"/.exec(tab)?.[1])).toEqual([
+      const { cases } = getDictionary(locale).home.file;
+      const radios = radiosOf(sectionOf(await homeHtml(locale), "fichier"));
+      expect(radios.map(textOf)).toEqual(FILE_CASES.map((file) => cases[file].tab));
+      expect(radios.map((radio) => /aria-checked="(\w+)"/.exec(radio)?.[1])).toEqual([
         "true",
         ...Array.from({ length: 4 }, () => "false"),
       ]);
     }
   });
 
-  it("each refusal is the app's sentence", async () => {
+  it("the example said too big is over every limit an administrator may set", () => {
     for (const locale of LOCALES) {
-      const [clean = "", ...refused] = piecesOf(sectionOf(await homeHtml(locale), "fichier"), "tabpanel").map(textOf);
-      expect(clean).toContain({ fr: "Il entre dans vos documents.", en: "It enters your documents." }[locale]);
-      expect(refused).toHaveLength(REFUSALS[locale].length);
-      for (const [index, sentence] of REFUSALS[locale].entries()) expect(refused[index]).toContain(sentence);
+      const { cases } = getDictionary(locale).home.file;
+      const megabytes = Number.parseInt(cases.big.size, 10);
+      expect(cases.big.size).toMatch(/M[oB]$/);
+      expect(megabytes).toBeGreaterThan(fileSizeBounds().max);
+      for (const file of FILE_CASES.filter((it) => it !== "big")) expect(cases[file].size).toMatch(/K[oB]$/);
     }
   });
 
-  it("only what was stored is said to be erased", async () => {
-    // A file too large is refused before the quarantine (document-service.ts), the others are erased from it (document-intake.ts).
-    for (const [locale, stored, erased] of [
-      ["fr", "Le fichier n’est pas enregistré.", "Le fichier est effacé."],
-      ["en", "The file is not stored.", "The file is erased."],
-    ] as const) {
-      const panels = piecesOf(sectionOf(await homeHtml(locale), "fichier"), "tabpanel").map(textOf);
-      expect(panels.map((panel) => panel.includes(erased))).toEqual([false, true, true, false, false]);
-      expect(panels.map((panel) => panel.includes(stored))).toEqual([false, false, false, true, false]);
-    }
-  });
-
-  it("the largest size is said with the bounds of the storage settings", async () => {
-    const { min, max } = storageSettings.defOf(STORAGE_SETTING.maxMb);
-    expect([min, max]).toEqual([1, 100]);
-    expect(textOf(await homeHtml("fr"))).toContain("La taille maximale se règle entre 1 et 100 Mo.");
-    expect(textOf(await homeHtml("en"))).toContain("The largest size is set between 1 and 100 MB.");
+  it("quotes the app's own sentence, word for word", () => {
+    const { errors } = getDictionary("fr").documents;
+    expect(typeset(errors.FILE_INFECTED)).toBe("Ce fichier a été refusé\u00a0: un virus y a été trouvé.");
+    expect(typeset(errors.FILE_TYPE_REFUSED)).toBe("Ce type de fichier n’est pas accepté.");
   });
 });

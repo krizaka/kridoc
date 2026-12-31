@@ -1,19 +1,19 @@
-/* The home of www.kridoc.com (krizaka-internal#8010, #8086, #8088; the validated mockup is #8028): the promise and the closed state, the app's
-   own table and retention rule to try, what is done with a file, the app at work, the answers to give a client, one way to write.
-   Kridoc is in development: no way in, no date.
+/* The home of www.kridoc.com (krizaka-internal#8650): the promise, one file through the checks, the rules and their bounds, one way
+   to write. Kridoc is in development: no way in, no date.
    Words: messages/<locale>.json; the contact page and the legal line: @krizaka/org; the blocks: @krizaka/ui. */
-import { Section } from "@krizaka/ui/page";
+import "@krizaka/ui/beta.css";
+
+import { CtaPanel } from "@krizaka/ui/cta-panel";
+import { Page } from "@krizaka/ui/page";
+import { PageHero } from "@krizaka/ui/page-hero";
 import { SkipLink } from "@krizaka/ui/skip-link";
 import type { Metadata } from "next";
 
-import { AccessState } from "@/components/home/AccessState";
-import { Answers } from "@/components/home/Answers";
-import { AtWork } from "@/components/home/AtWork";
 import { ContactButton } from "@/components/home/ContactButton";
-import { FileCases } from "@/components/home/FileCases";
+import { FileChecks } from "@/components/home/FileChecks";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
-import { HomeHero } from "@/components/home/HomeHero";
+import { HomeRules } from "@/components/home/HomeRules";
 import { anchorHref, HOME_ANCHOR } from "@/lib/home/anchors";
 import { closedState } from "@/lib/home/closed-state";
 import { footerSettings } from "@/lib/home/footer-settings";
@@ -30,23 +30,35 @@ export async function generateMetadata({ params }: HomeProps): Promise<Metadata>
 export default async function Home({ params }: HomeProps) {
   const locale = asLocale((await params).locale);
   const t = getDictionary(locale);
+  const { hero, contact, closing, rules } = t.home;
   return (
-    // One width for the whole page: the bar, the h1, the table, the headings and the footer (the frame's own knob).
-    <div className="[--kz-page-max:80rem]">
+    // One width for the whole page: the bar, the h1, the lane, the headings and the footer (the frame's own knob).
+    // The bar takes its own place above the hero, so the hero only adds the air under it.
+    <div className="[--kz-hero-top:clamp(2.5rem,5vw,4rem)] [--kz-page-max:80rem]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd(locale)) }} />
       <SkipLink href={anchorHref("content")}>{t.home.bar.skip}</SkipLink>
       <HomeBar locale={locale} t={t.home} />
       <main id={HOME_ANCHOR.content}>
-        <HomeHero locale={locale} t={t} />
-        <FileCases t={t} />
-        <AtWork locale={locale} t={t.home} />
-        <Answers t={t.home.answers} />
-        <Section id={HOME_ANCHOR.closing} title={t.home.closing.title}>
-          <div className="grid justify-items-start gap-5">
-            <ContactButton locale={locale} label={t.home.contact} />
-            <AccessState>{closedState(t.home)}</AccessState>
-          </div>
-        </Section>
+        <PageHero
+          backdrop="none"
+          title={
+            <span className="lg:text-display-2xl lg:font-bold">
+              {hero.checked} <span className="inline-block text-accent">{hero.kept}</span>
+            </span>
+          }
+          lead={hero.lead}
+          stack
+        >
+          <ContactButton locale={locale} label={contact} />
+          <p className="m-0 max-w-prose text-body-sm text-pretty text-fg-secondary">{closedState(t.home)}</p>
+        </PageHero>
+        <FileChecks t={t} />
+        <HomeRules t={rules} />
+        <Page className="pt-4 pb-14 lg:pb-20">
+          <CtaPanel id={HOME_ANCHOR.closing} title={closing.title}>
+            <ContactButton locale={locale} label={contact} />
+          </CtaPanel>
+        </Page>
       </main>
       <HomeFooter settings={footerSettings(locale, t)} words={t.footer} />
     </div>
