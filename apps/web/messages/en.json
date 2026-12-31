@@ -15,6 +15,7 @@
     "bar": {
       "home": "Kridoc, top of the page",
       "file": "The checks",
+      "places": "Where they are kept",
       "rules": "The rules",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
@@ -107,6 +108,31 @@
       "play": "Show the cases",
       "pause": "Stop the cases",
       "note": "Example files, made up. The sentences in quotation marks are the ones Kridoc shows."
+    },
+    "places": {
+      "title": "Where your documents are kept.",
+      "lead": "Kridoc is in development. The planned place is Montréal. Other places are possible later: you do not choose yet.",
+      "planned": "Planned place",
+      "later": "Possible later",
+      "cities": {
+        "montreal": {
+          "name": "Montréal",
+          "detail": "This is where your documents will be kept when Kridoc opens. This storage is not in service yet."
+        },
+        "toronto": {
+          "name": "Toronto",
+          "detail": "Another place in Canada."
+        },
+        "calgary": {
+          "name": "Calgary",
+          "detail": "In Western Canada."
+        },
+        "paris": {
+          "name": "Paris",
+          "detail": "For clients in France. Nothing is decided."
+        }
+      },
+      "note": "The map is indicative. None of these places can be chosen in Kridoc today."
     },
     "rules": {
       "title": "Your rules, within bounds.",

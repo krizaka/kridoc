@@ -15,6 +15,7 @@
     "bar": {
       "home": "Kridoc, haut de la page",
       "file": "Le contrôle",
+      "places": "Où ils sont gardés",
       "rules": "Les règles",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
@@ -107,6 +108,31 @@
       "play": "Montrer les cas",
       "pause": "Arrêter les cas",
       "note": "Fichiers d’exemple inventés. Les phrases entre guillemets sont celles que Kridoc affiche."
+    },
+    "places": {
+      "title": "Où vos documents sont gardés.",
+      "lead": "Kridoc est en développement. Le lieu prévu est Montréal. D’autres lieux sont possibles plus tard : vous ne choisissez pas encore.",
+      "planned": "Lieu prévu",
+      "later": "Possible plus tard",
+      "cities": {
+        "montreal": {
+          "name": "Montréal",
+          "detail": "C’est là que vos documents seront gardés à l’ouverture. Ce stockage n’est pas encore en service."
+        },
+        "toronto": {
+          "name": "Toronto",
+          "detail": "Un autre lieu au Canada."
+        },
+        "calgary": {
+          "name": "Calgary",
+          "detail": "Dans l’Ouest canadien."
+        },
+        "paris": {
+          "name": "Paris",
+          "detail": "Pour des clients en France. Rien n’est décidé."
+        }
+      },
+      "note": "Carte indicative. Aucun de ces lieux ne se choisit aujourd’hui dans Kridoc."
     },
     "rules": {
       "title": "Vos règles, avec des bornes.",
