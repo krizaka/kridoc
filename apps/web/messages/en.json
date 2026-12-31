@@ -14,22 +14,17 @@
     "navLabel": "Main navigation",
     "bar": {
       "home": "Kridoc, top of the page",
-      "file": "One file",
-      "app": "The app",
-      "answers": "Your answers",
+      "file": "The checks",
+      "rules": "The rules",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
       "preferences": "Preferences",
       "skip": "Skip to content"
     },
     "hero": {
-      "kept": "Kept in Canada.",
-      "erased": "Erased when due.",
-      "lead": "Kridoc keeps the documents your clients hand you. For small businesses in Québec.",
-      "follow": "Follow one file",
-      "listCaption": "The table of Kridoc’s Documents screen, with made-up documents. It sorts as it does in the app.",
-      "ruleCaption": "The retention setting, held by Kridoc’s administrator. To try: here it only computes, and saves nothing.",
-      "ruleResult": "“{title}”, added on {added}, is erased from {erased} on."
+      "checked": "Checked, encrypted,",
+      "kept": "kept in Canada.",
+      "lead": "Kridoc checks, encrypts and keeps in Canada the documents your clients entrust to you."
     },
     "documents": {
       "lease": "Lease, unit 4 (example)",
@@ -39,129 +34,103 @@
       "endedLease": "Ended lease, unit 2 (example)"
     },
     "file": {
-      "title": "What Kridoc does with a file.",
-      "lead": "Pick a file. The refusals are Kridoc’s own sentences, word for word.",
-      "pick": "The file received",
-      "given": "The file",
-      "answer": "Kridoc’s answer",
-      "quoted": "“{sentence}”",
-      "next": "Then",
-      "note": "Made-up files. The refusal sentences are the ones Kridoc shows.",
-      "accepted": "It enters your documents.",
+      "label": "Hand Kridoc a file.",
+      "gates": {
+        "size": "Size",
+        "type": "True type",
+        "scan": "Antivirus",
+        "seal": "Encryption"
+      },
+      "destination": {
+        "title": "Your documents",
+        "detail": "Encrypted, kept in Canada"
+      },
+      "size": {
+        "passed": "{size}, under the limit",
+        "stopped": "{size}, over the limit"
+      },
+      "type": {
+        "passed": "{kind}, read in the file",
+        "stopped": "{kind}: type not accepted"
+      },
+      "scan": {
+        "passed": "Nothing found",
+        "stopped": "A virus found",
+        "unanswered": "No readable answer"
+      },
+      "seal": {
+        "passed": "With your account’s key"
+      },
+      "outcomes": {
+        "accepted": "Accepted",
+        "refused": "Refused",
+        "pending": "Pending"
+      },
+      "quoted": "“{sentence}” {outcome}",
       "cases": {
         "clean": {
-          "tab": "A clean PDF",
-          "outcome": "kept",
-          "given": "Lease, unit 4 (example) · PDF · 33 KB",
-          "steps": {
-            "apart": "It arrives apart, outside your documents.",
-            "checked": "Kridoc checks its size, then its type, read from the file itself.",
-            "scanned": "The virus scan finds nothing.",
-            "sealed": "It is encrypted under a key of your account alone, and kept in Canada.",
-            "erased": "It is erased once the retention period has passed."
-          }
+          "tab": "A lease",
+          "name": "Lease, unit 4",
+          "kind": "PDF",
+          "size": "33 KB",
+          "outcome": "It enters your documents. Another account cannot open it."
         },
         "infected": {
-          "tab": "An infected file",
-          "outcome": "refused, erased",
-          "given": "Invoice received by e-mail (example) · PDF · 310 KB",
-          "steps": {
-            "erased": "The file is erased.",
-            "nothing": "Nothing enters your documents."
-          }
+          "tab": "An infected invoice",
+          "name": "Invoice received by e-mail",
+          "kind": "PDF",
+          "size": "310 KB",
+          "outcome": "It does not enter your documents."
         },
         "type": {
-          "tab": "A type not accepted",
-          "outcome": "refused, erased",
-          "given": "Budget (example) · spreadsheet · 48 KB",
-          "steps": {
-            "read": "Kridoc reads the type from the file, not from its name.",
-            "erased": "The file is erased."
-          }
+          "tab": "A spreadsheet",
+          "name": "Budget",
+          "kind": "Spreadsheet",
+          "size": "48 KB",
+          "outcome": "It does not enter your documents. Changing its name is not enough."
         },
         "big": {
-          "tab": "A file too large",
-          "outcome": "refused, never stored",
-          "given": "Scanned folder (example) · PDF · 140 MB",
-          "steps": {
-            "bounds": "The largest size is set between {min} and {max} MB.",
-            "unstored": "The file is not stored."
-          }
+          "tab": "A file too big",
+          "name": "Scanned folder",
+          "kind": "PDF",
+          "size": "140 MB",
+          "outcome": "It is not stored."
         },
         "held": {
-          "tab": "The scan does not answer",
-          "outcome": "not checked, try again",
-          "given": "Lease, unit 7 (example) · PDF · 201 KB",
-          "steps": {
-            "apart": "The file stays apart.",
-            "unchecked": "It does not enter your documents without being checked."
-          }
+          "tab": "A doubt",
+          "name": "Lease, unit 7",
+          "kind": "PDF",
+          "size": "201 KB",
+          "outcome": "An unreadable answer is never a yes."
         }
-      }
+      },
+      "play": "Show the cases",
+      "pause": "Stop the cases",
+      "note": "Example files, made up. The sentences in quotation marks are the ones Kridoc shows."
     },
-    "app": {
-      "title": "Kridoc at work.",
-      "lead": "Two recordings of the web app, made on a demonstration copy. The documents are made up.",
-      "platform": "Web",
-      "control": {
-        "pause": "Pause the recording",
-        "play": "Play the recording"
-      },
-      "takes": {
-        "arrive": {
-          "title": "A file arrives.",
-          "body": "A lease is handed to Kridoc. Checked, then kept, it takes the top of the list. The list then sorts by size.",
-          "alt": "Kridoc’s Documents screen: at the top of the list, “{lease}”, added on the day of the recording.",
-          "note": "The file is handed over off screen: you cannot drop a file from the screen yet."
-        },
-        "due": {
-          "title": "The retention runs out.",
-          "body": "A lease added on {date} is more than ten years old, the default retention. The erasing runs: the lease is no longer in the list.",
-          "alt": "Kridoc’s Documents screen: three documents, one of them “{endedLease}”, added on {date}.",
-          "note": "On this copy the lease’s date is set by hand and the erasing is started by hand; its wait is cut from the recording. Erasing is not in service yet."
-        }
+    "rules": {
+      "title": "Your rules, within bounds.",
+      "lead": "Move a setting: Kridoc records who changed it, the value before and the value after.",
+      "retention": "Retention",
+      "size": "Maximum file size",
+      "types": "Accepted types, from an account",
+      "days": "{count} days",
+      "years": "{count} years",
+      "megabytes": "{count} MB",
+      "range": "From {min} to {max}",
+      "history": "History, by the administrator of a made-up account",
+      "empty": "No change yet.",
+      "to": "becomes",
+      "note": "The bounds are Kridoc’s, and its administrator holds these settings. Here, nothing is saved.",
+      "names": {
+        "application/pdf": "PDF",
+        "image/png": "PNG",
+        "image/jpeg": "JPEG",
+        "image/webp": "WebP"
       }
-    },
-    "answers": {
-      "title": "What your clients will ask you.",
-      "lead": "And what Kridoc lets you answer.",
-      "items": {
-        "where": {
-          "question": "Where are the documents?",
-          "answer": "In Canada. Without storage located in Canada, Kridoc refuses to turn documents on."
-        },
-        "who": {
-          "question": "Who can open them?",
-          "answer": "Your account. Each file is encrypted under a key of the account alone: another account cannot open it."
-        },
-        "when": {
-          "question": "When are they erased?",
-          "answer": "Once the retention period has passed. Unless it is set, it is {defaultDays} days, ten years."
-        },
-        "rules": {
-          "question": "Who changes the rules?",
-          "answer": "Kridoc’s administrator. Each change is noted: who, before, after."
-        }
-      },
-      "rulesTitle": "The rules and their bounds",
-      "rules": {
-        "retention": {
-          "term": "Retention",
-          "details": "{min} to {max} days"
-        },
-        "size": {
-          "term": "Largest file",
-          "details": "{min} to {max} MB"
-        },
-        "types": {
-          "term": "Accepted types",
-          "names": { "application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WebP" }
-        }
-      },
-      "rulesNote": "Read from Kridoc’s settings. A value outside its bounds is refused, and nothing is changed."
     },
     "closing": {
-      "title": "Which documents do your clients hand you?"
+      "title": "Which documents do your clients entrust to you?"
     }
   },
   "footer": {

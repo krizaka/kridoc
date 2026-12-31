@@ -89,8 +89,8 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   (`tests/intake-services.ts`: official images pinned by digest, started with the Docker CLI; never skipped).
   ClamAV flags EICAR only as a plain file, which the intake refuses by type first; the scan step is proved with a marker signature inside a PDF.
 - `dev-preview.json` is data: `devPreview` is claimed only when every criterion has fresh evidence.
-- **The home's recordings** (krizaka-internal#7984): « Kridoc au travail. » plays 16 takes of the app itself (two recordings, wide and phone,
-  light and dark, FR and EN). `HOME_FILMS_DIR=<folder> DATABASE_URL=<throwaway server> pnpm --filter @kridoc/web film:home` shoots them:
+- **The app's recordings** (krizaka-internal#7984): 16 takes of the app itself (two recordings, wide and phone, light and dark, FR and EN).
+  The home shows none since krizaka-internal#8650; the recorder and its list stay. `HOME_FILMS_DIR=<folder> DATABASE_URL=<throwaway server> pnpm --filter @kridoc/web film:home` shoots them:
   `playwright.film.config.mts` takes the journeys' app, database and scanner, `e2e/film/` acts and films; it never runs in CI nor in
   `test:e2e`. It needs a local PostgreSQL, Docker and `ffmpeg`, and says which is missing; the folder must exist outside the repository
   (a film is never committed). All the takes ask for an empty folder. One take: add

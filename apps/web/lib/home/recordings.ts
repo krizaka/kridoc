@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n";
 
 import manifest from "./recordings.json";
 
-/** The recordings of the app the home shows, in order; their words are `home.app.takes.<recording>`. */
+/** The recordings of the app, in order: the recorder's (e2e/film/). The home shows none since krizaka-internal#8650. */
 export const RECORDINGS = ["arrive", "due"] as const;
 /** The two shapes each was recorded in: the app's wide screen, and its phone screen. */
 export const RECORDING_LAYOUTS = ["wide", "phone"] as const;
