@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import Home from "@/app/[locale]/page";
 import { retentionBounds } from "@/lib/home/storage-bounds";
 import { getDictionary, LOCALES } from "@/lib/i18n";
+import { llmsText, pageMetadata, siteJsonLd } from "@/lib/seo";
 import { STORAGE_SETTING, storageSettings } from "@/lib/storage/storage-settings";
 
 import { FileChecks } from "./FileChecks";
@@ -95,6 +96,15 @@ describe("the home", () => {
       expect(page).not.toMatch(
         /échéance|when due|automati|effacés?\s+(?:à|quand|après|dès)|erased (?:when|once|after|from)/i,
       );
+    }
+  });
+
+  // A refused file leaves the quarantine at once, but the bucket can keep a deleted version for days: the home says where the file does not go.
+  it("the home, its metadata, llms.txt and its structured data promise no erasure", async () => {
+    for (const locale of LOCALES) {
+      const { home, meta } = getDictionary(locale);
+      const said = [textOf(await homeHtml(locale)), home, meta, pageMetadata(locale), siteJsonLd(locale), llmsText()];
+      expect(JSON.stringify(said)).not.toMatch(/effac|supprim|eras(e|ing|ure)|delet/i);
     }
   });
 

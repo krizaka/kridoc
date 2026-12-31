@@ -80,14 +80,14 @@
           "name": "Invoice received by e-mail",
           "kind": "PDF",
           "size": "310 KB",
-          "outcome": "It is erased."
+          "outcome": "It does not enter your documents."
         },
         "type": {
           "tab": "A spreadsheet",
           "name": "Budget",
           "kind": "Spreadsheet",
           "size": "48 KB",
-          "outcome": "It is erased. Changing its name is not enough."
+          "outcome": "It does not enter your documents. Changing its name is not enough."
         },
         "big": {
           "tab": "A file too big",

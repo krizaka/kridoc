@@ -43,6 +43,7 @@ async function handOver(file: FileCase) {
   const met: FileGate[] = ["size"];
   const quarantine = memoryObjectStore();
   const kept = memoryObjectStore();
+  let written = false;
   const service = createDocumentService({
     documents: memoryDocumentStore(),
     objects: {
@@ -57,6 +58,10 @@ async function handOver(file: FileCase) {
     } as never,
     quarantine: {
       ...quarantine,
+      put: (...args: Parameters<typeof quarantine.put>) => {
+        written = true;
+        return quarantine.put(...args);
+      },
       // The bytes are read to know their type.
       get: (key: string) => {
         met.push("type");
@@ -77,7 +82,7 @@ async function handOver(file: FileCase) {
     () => null,
     (refusal: unknown) => (refusal instanceof DocumentError ? refusal.code : refusal),
   );
-  return { met, error, waiting: (await quarantine.list("")).length, kept: (await kept.list("")).length };
+  return { met, error, written, waiting: (await quarantine.list("")).length, kept: (await kept.list("")).length };
 }
 
 const radiosOf = (section: string) =>
@@ -90,9 +95,13 @@ describe("the lane of the home", () => {
       const { met, error, waiting, kept } = await handOver(file);
       expect(met, file).toEqual(FILE_GATES.slice(0, stop ? FILE_GATES.indexOf(stop.gate) + 1 : undefined));
       expect(error, file).toBe(stop?.error ?? null);
-      // Accepted: in the documents. Refused: nothing is left anywhere. Pending: it waits apart.
+      // Accepted: in the documents. Refused: in neither store. Pending: it waits apart.
       expect({ waiting, kept }, file).toEqual({ waiting: stop?.outcome === "pending" ? 1 : 0, kept: stop ? 0 : 1 });
     }
+  });
+
+  it("a file too big is never written, not even apart", async () => {
+    for (const file of FILE_CASES) expect((await handOver(file)).written, file).toBe(file !== "big");
   });
 
   it("five files to pick, the accepted one first", async () => {

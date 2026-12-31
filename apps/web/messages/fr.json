@@ -80,14 +80,14 @@
           "name": "Facture reçue par courriel",
           "kind": "PDF",
           "size": "310 Ko",
-          "outcome": "Il est effacé."
+          "outcome": "Il n’entre pas dans vos documents."
         },
         "type": {
           "tab": "Un tableur",
           "name": "Budget",
           "kind": "Tableur",
           "size": "48 Ko",
-          "outcome": "Il est effacé. Changer son nom ne suffit pas."
+          "outcome": "Il n’entre pas dans vos documents. Changer son nom ne suffit pas."
         },
         "big": {
           "tab": "Un fichier trop gros",
