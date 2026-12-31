@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { homeHtml, linksOf, pieceOf, textOf } from "@/components/home/home-test-kit";
 import { LOCALES } from "@/lib/i18n";
-import { contactUrl } from "@/lib/site";
+import { CONTACT_SOURCE, contactUrl } from "@/lib/site";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 
@@ -10,12 +10,12 @@ import fr from "@/messages/fr.json";
 // krizaka-internal#2629), and a footer that holds the page's sections, the publisher and the legal line (krizaka-internal#8010, #8086, #8088).
 const FOOTER = {
   fr: {
-    page: "Sur cette page Un fichier L’application Vos réponses",
+    page: "Sur cette page Le contrôle Les règles",
     publisher: "Éditeur Nous contacter Krizaka",
     legal: "Confidentialité Conditions",
   },
   en: {
-    page: "On this page One file The app Your answers",
+    page: "On this page The checks The rules",
     publisher: "Publisher Contact us Krizaka",
     legal: "Privacy Terms",
   },
@@ -23,16 +23,19 @@ const FOOTER = {
 
 describe("the links of the home", () => {
   it("lead to krizaka.com in the page's language", () => {
-    expect(contactUrl("fr")).toBe("https://www.krizaka.com/fr/contact?topic=kridoc&source=kridoc-com");
-    expect(contactUrl("en")).toBe("https://www.krizaka.com/en/contact?topic=kridoc&source=kridoc-com");
+    expect(contactUrl("fr", CONTACT_SOURCE.home)).toBe(
+      "https://www.krizaka.com/fr/contact?topic=kridoc&source=kridoc-home",
+    );
+    expect(contactUrl("en", CONTACT_SOURCE.home)).toBe(
+      "https://www.krizaka.com/en/contact?topic=kridoc&source=kridoc-home",
+    );
   });
   it("the footer holds the validated links only", async () => {
     for (const locale of LOCALES) {
       const footer = pieceOf(await homeHtml(locale), "<footer", "</footer>");
       expect(linksOf(footer)).toEqual([
         "#fichier",
-        "#application",
-        "#reponses",
+        "#regles",
         `https://www.krizaka.com/${locale}/contact?topic=kridoc&source=kridoc-com`,
         `https://www.krizaka.com/${locale}`,
         // The company's mark, then its legal pages.

@@ -131,17 +131,6 @@ test.describe("the motion of the application", () => {
     expect((await viewTransitions(page)).flat()).toEqual([]);
   });
 
-  test("the public home sorts its example documents without moving a row", async ({ page }) => {
-    await page.goto("/en");
-    const table = page.getByRole("table", { name: en.account.documents.table.caption });
-    const firstRow = table.locator("tbody > tr").first();
-    await expect(firstRow).toContainText(en.home.documents.lease);
-    await page.evaluate(recordSlides);
-    await table.getByRole("button", { name: en.account.documents.table.title, exact: true }).click();
-    await expect(firstRow).toContainText(en.home.documents.employer);
-    expect(await slides(page)).toBe(0);
-  });
-
   test("on a phone, a page left while scrolled keeps its header at the top, menu open and page changing", async ({
     page,
   }) => {

@@ -2,7 +2,7 @@ import { org } from "@krizaka/org";
 import type { FooterSettings } from "@krizaka/ui/site-footer";
 
 import type { Locale, Messages } from "@/lib/i18n";
-import { contactUrl, KRIZAKA_URL } from "@/lib/site";
+import { CONTACT_SOURCE, contactUrl, KRIZAKA_URL } from "@/lib/site";
 
 import { anchorHref, HOME_SECTIONS } from "./anchors";
 
@@ -21,7 +21,7 @@ export const footerSettings = (locale: Locale, { home, footer }: FooterMessages)
       id: "publisher",
       titleKey: "publisher",
       links: [
-        { label: home.contact, href: contactUrl(locale), external: true },
+        { label: home.contact, href: contactUrl(locale, CONTACT_SOURCE.site), external: true },
         { label: footer.krizaka, href: `${KRIZAKA_URL}/${locale}`, external: true },
       ],
     },

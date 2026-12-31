@@ -48,15 +48,15 @@ describe("the family SEO contract", () => {
   });
 });
 
-/* krizaka-internal#8010: the tab, the search result, the card and llms.txt say the promise of the home. */
+/* krizaka-internal#8010, #8650: the tab, the search result, the card and llms.txt say the promise of the home. */
 const PROMISE = {
   fr: {
     title: "Kridoc\u00a0: les documents de vos clients, gardés au Canada",
-    lead: "Kridoc garde les documents que vos clients vous confient. Pour les petites entreprises du Québec.",
+    lead: "Kridoc contrôle, chiffre et garde au Canada les documents que vos clients vous confient.",
   },
   en: {
     title: "Kridoc: your clients’ documents, kept in Canada",
-    lead: "Kridoc keeps the documents your clients hand you. For small businesses in Québec.",
+    lead: "Kridoc checks, encrypts and keeps in Canada the documents your clients entrust to you.",
   },
 } as const;
 
@@ -76,7 +76,7 @@ describe("the promise outside the page", () => {
     const lines = llmsText().split("\n");
     expect(lines).toContain(`> ${PROMISE.en.lead}`);
     expect(lines).toContain(
-      `- [Kridoc (en)](${SITE_URL}/en): Kept in Canada. Erased when due. In development. Access is by invitation: sign-up and sign-in are closed, and will open when our goal is reached.`,
+      `- [Kridoc (en)](${SITE_URL}/en): Checked, encrypted, kept in Canada. In development. Access is by invitation: sign-up and sign-in are closed, and will open when our goal is reached.`,
     );
   });
 });
