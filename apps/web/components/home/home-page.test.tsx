@@ -23,13 +23,13 @@ import { RETENTION_STEP } from "./RulesDemo";
 const HERO = {
   fr: {
     title: "Contrôlés, chiffrés, gardés au Canada.",
-    lead: "Kridoc contrôle, chiffre et garde au Canada les documents que vos clients vous confient.",
+    lead: "Kridoc contrôlera, chiffrera et gardera au Canada les documents que vos clients vous confient.",
     state:
       "En développement. Accès sur invitation\u00a0: les inscriptions et la connexion sont fermées, et ouvriront quand notre objectif sera atteint.",
   },
   en: {
     title: "Checked, encrypted, kept in Canada.",
-    lead: "Kridoc checks, encrypts and keeps in Canada the documents your clients entrust to you.",
+    lead: "Kridoc will check, encrypt and keep in Canada the documents your clients entrust to you.",
     state:
       "In development. Access is by invitation: sign-up and sign-in are closed, and will open when our goal is reached.",
   },

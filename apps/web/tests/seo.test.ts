@@ -52,11 +52,11 @@ describe("the family SEO contract", () => {
 const PROMISE = {
   fr: {
     title: "Kridoc\u00a0: les documents de vos clients, gardés au Canada",
-    lead: "Kridoc contrôle, chiffre et garde au Canada les documents que vos clients vous confient.",
+    lead: "Kridoc contrôlera, chiffrera et gardera au Canada les documents que vos clients vous confient.",
   },
   en: {
     title: "Kridoc: your clients’ documents, kept in Canada",
-    lead: "Kridoc checks, encrypts and keeps in Canada the documents your clients entrust to you.",
+    lead: "Kridoc will check, encrypt and keep in Canada the documents your clients entrust to you.",
   },
 } as const;
 
