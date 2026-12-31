@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/krizaka/kridoc/compare/v0.19.0...v0.20.0) (2026-12-31)
+
+
+### Features
+
+* **home:** the home says where documents will be kept, on a map ([#182](https://github.com/krizaka/kridoc/issues/182)) ([866fbc1](https://github.com/krizaka/kridoc/commit/866fbc1f8c94cad9453d79f5efde9948275ebccf))
+
 ## [0.19.0](https://github.com/krizaka/kridoc/compare/v0.18.1...v0.19.0) (2026-12-31)
 
 
