@@ -66,42 +66,42 @@
         "refused": "Refusé",
         "pending": "En attente"
       },
-      "quoted": "« {sentence} » {then}",
+      "quoted": "« {sentence} » {outcome}",
       "cases": {
         "clean": {
           "tab": "Un bail",
           "name": "Bail, logement 4",
           "kind": "PDF",
           "size": "33 Ko",
-          "then": "Il entre dans vos documents. Un autre compte ne peut pas l’ouvrir."
+          "outcome": "Il entre dans vos documents. Un autre compte ne peut pas l’ouvrir."
         },
         "infected": {
           "tab": "Une facture infectée",
           "name": "Facture reçue par courriel",
           "kind": "PDF",
           "size": "310 Ko",
-          "then": "Il est effacé."
+          "outcome": "Il est effacé."
         },
         "type": {
           "tab": "Un tableur",
           "name": "Budget",
           "kind": "Tableur",
           "size": "48 Ko",
-          "then": "Il est effacé. Changer son nom ne suffit pas."
+          "outcome": "Il est effacé. Changer son nom ne suffit pas."
         },
         "big": {
           "tab": "Un fichier trop gros",
           "name": "Dossier numérisé",
           "kind": "PDF",
           "size": "140 Mo",
-          "then": "Il n’est pas enregistré."
+          "outcome": "Il n’est pas enregistré."
         },
         "held": {
           "tab": "Un doute",
           "name": "Bail, logement 7",
           "kind": "PDF",
           "size": "201 Ko",
-          "then": "Une réponse illisible n’est jamais un oui."
+          "outcome": "Une réponse illisible n’est jamais un oui."
         }
       },
       "play": "Montrer les cas",

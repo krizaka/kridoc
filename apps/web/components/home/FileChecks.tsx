@@ -43,7 +43,7 @@ const LaneEnd = ({ title, detail }: Readonly<{ title: string; detail: string }>)
 /** One example file as the lane's case: the check that stops it, the app's own sentence, and what each check found on the way. */
 function laneFile(file: FileCase, { home, documents }: Messages): LaneFile {
   const words = home.file;
-  const { tab, name, kind, size, then } = words.cases[file];
+  const { tab, name, kind, size, outcome: sequel } = words.cases[file];
   const stop = stopOf(file);
   const outcome = stop?.outcome ?? "accepted";
   const met = FILE_GATES.slice(0, stop ? FILE_GATES.indexOf(stop.gate) + 1 : undefined);
@@ -53,7 +53,7 @@ function laneFile(file: FileCase, { home, documents }: Messages): LaneFile {
     ...(stop ? { gate: stop.gate } : {}),
     outcome,
     title: words.outcomes[outcome],
-    text: stop ? format(words.quoted, { sentence: typeset(documents.errors[stop.error]), then }) : then,
+    text: stop ? format(words.quoted, { sentence: typeset(documents.errors[stop.error]), outcome: sequel }) : sequel,
     aside: <Mascot bird="falcon" mood={MOOD[outcome]} size={BIRD_SIZE} />,
     journal: (
       <DescriptionList

@@ -22,16 +22,16 @@ export function reducedMotion(reduce: boolean) {
       observe(target: Element) {
         this.seen([{ isIntersecting: true, intersectionRatio: 1, target }]);
       }
-      unobserve() {}
-      disconnect() {}
+      unobserve = vi.fn();
+      disconnect = vi.fn();
     },
   );
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
     },
   );
 }

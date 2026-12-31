@@ -25,7 +25,7 @@ describe("a file picked on the lane", () => {
         const stop = stopOf(file);
         const verdict = host.querySelector(".kz-lane-verdict");
         expect(verdict?.getAttribute("data-outcome"), file).toBe(stop?.outcome ?? "accepted");
-        expect(verdict?.textContent).toContain(stop ? typeset(t.documents.errors[stop.error]) : words.then);
+        expect(verdict?.textContent).toContain(stop ? typeset(t.documents.errors[stop.error]) : words.outcome);
         expect(host.querySelector(".kz-lane-end")?.textContent).toBe(`${words.name}${words.kind} · ${words.size}`);
         const stopped = host.querySelector("[data-shows=refused], [data-shows=pending]");
         expect(stopped?.getAttribute("data-gate") ?? null, file).toBe(stop?.gate ?? null);

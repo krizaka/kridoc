@@ -66,42 +66,42 @@
         "refused": "Refused",
         "pending": "Pending"
       },
-      "quoted": "“{sentence}” {then}",
+      "quoted": "“{sentence}” {outcome}",
       "cases": {
         "clean": {
           "tab": "A lease",
           "name": "Lease, unit 4",
           "kind": "PDF",
           "size": "33 KB",
-          "then": "It enters your documents. Another account cannot open it."
+          "outcome": "It enters your documents. Another account cannot open it."
         },
         "infected": {
           "tab": "An infected invoice",
           "name": "Invoice received by e-mail",
           "kind": "PDF",
           "size": "310 KB",
-          "then": "It is erased."
+          "outcome": "It is erased."
         },
         "type": {
           "tab": "A spreadsheet",
           "name": "Budget",
           "kind": "Spreadsheet",
           "size": "48 KB",
-          "then": "It is erased. Changing its name is not enough."
+          "outcome": "It is erased. Changing its name is not enough."
         },
         "big": {
           "tab": "A file too big",
           "name": "Scanned folder",
           "kind": "PDF",
           "size": "140 MB",
-          "then": "It is not stored."
+          "outcome": "It is not stored."
         },
         "held": {
           "tab": "A doubt",
           "name": "Lease, unit 7",
           "kind": "PDF",
           "size": "201 KB",
-          "then": "An unreadable answer is never a yes."
+          "outcome": "An unreadable answer is never a yes."
         }
       },
       "play": "Show the cases",

@@ -106,12 +106,12 @@ test.describe("the home", () => {
         await open(page, locale, [width, 900]);
         const [clean, ...others] = Object.values(t.home.file.cases);
         await files(page).first().focus();
-        await expect(verdict(page)).toContainText(clean?.then ?? "");
-        for (const [index, { then }] of others.entries()) {
+        await expect(verdict(page)).toContainText(clean?.outcome ?? "");
+        for (const [index, { outcome }] of others.entries()) {
           await page.keyboard.press("ArrowDown");
           await expect(files(page).nth(index + 1)).toBeFocused();
           await expect(files(page).nth(index + 1)).toHaveAttribute("aria-checked", "true");
-          await expect(verdict(page)).toContainText(then);
+          await expect(verdict(page)).toContainText(outcome);
         }
       }
   });
