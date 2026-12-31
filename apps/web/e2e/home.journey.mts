@@ -132,6 +132,20 @@ test.describe("the home", () => {
     }
   });
 
+  test("the map says its places in words, and takes no key", async ({ page }) => {
+    for (const [locale, t] of HOMES)
+      for (const width of [360, 1440]) {
+        await open(page, locale, [width, 900]);
+        const section = page.locator("section").filter({ has: page.locator("#lieux") });
+        for (const { name, detail } of Object.values(t.home.places.cities)) {
+          const place = section.getByRole("listitem").filter({ hasText: name });
+          await expect(place).toBeVisible();
+          await expect(place).toContainText(detail);
+        }
+        await expect(section.locator("a, button, input, select, [tabindex]")).toHaveCount(0);
+      }
+  });
+
   test("a setting moved leaves its line, and sends nothing", async ({ page }) => {
     for (const [locale, t] of HOMES) {
       await open(page, locale, [1440, 900]);
@@ -156,9 +170,10 @@ test.describe("the home", () => {
     for (const [locale, t] of HOMES) {
       await open(page, locale, [1440, 900]);
       await expect(h1(page)).toHaveCount(1);
-      const { file, rules, closing } = t.home;
+      const { file, places, rules, closing } = t.home;
       await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([
         file.label,
+        places.title,
         rules.title,
         closing.title,
       ]);
