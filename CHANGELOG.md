@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.19.0](https://github.com/krizaka/kridoc/compare/v0.18.1...v0.19.0) (2026-12-31)
+
+
+### Features
+
+* **folders:** the database keeps each account's folder tree, and no node sits under another account's folder ([#178](https://github.com/krizaka/kridoc/issues/178)) ([cc723b2](https://github.com/krizaka/kridoc/commit/cc723b2cf691ce94f58f013da9ab1404de0f4349))
+* **home:** the public home shows one file through the checks, and the rules within their bounds ([#180](https://github.com/krizaka/kridoc/issues/180)) ([a541f07](https://github.com/krizaka/kridoc/commit/a541f0779c441b05d739b1186e899690786735dd))
+* **password:** a signed-in person changes their password from the account page and every other session ends ([#176](https://github.com/krizaka/kridoc/issues/176)) ([9684435](https://github.com/krizaka/kridoc/commit/9684435d15d8f9bd35725993ee371c5bb3a1f2ff))
+
 ## [0.18.1](https://github.com/krizaka/kridoc/compare/v0.18.0...v0.18.1) (2026-12-27)
 
 
