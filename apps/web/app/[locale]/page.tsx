@@ -1,5 +1,5 @@
-/* The home of www.kridoc.com (krizaka-internal#8650): the promise, one file through the checks, the rules and their bounds, one way
-   to write. Kridoc is in development: no way in, no date.
+/* The home of www.kridoc.com (krizaka-internal#8650): the promise, one file through the checks, where the documents will be
+   kept, the rules and their bounds, one way to write. Kridoc is in development: no way in, no date.
    Words: messages/<locale>.json; the contact page and the legal line: @krizaka/org; the blocks: @krizaka/ui. */
 import "@krizaka/ui/beta.css";
 
@@ -13,6 +13,7 @@ import { ContactButton } from "@/components/home/ContactButton";
 import { FileChecks } from "@/components/home/FileChecks";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
+import { HomePlaces } from "@/components/home/HomePlaces";
 import { HomeRules } from "@/components/home/HomeRules";
 import { anchorHref, HOME_ANCHOR } from "@/lib/home/anchors";
 import { closedState } from "@/lib/home/closed-state";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: HomeProps): Promise<Metadata>
 export default async function Home({ params }: HomeProps) {
   const locale = asLocale((await params).locale);
   const t = getDictionary(locale);
-  const { hero, contact, closing, rules } = t.home;
+  const { hero, contact, closing, places, rules } = t.home;
   return (
     // One width for the whole page: the bar, the h1, the lane, the headings and the footer (the frame's own knob).
     // The bar takes its own place above the hero, so the hero only adds the air under it.
@@ -53,6 +54,7 @@ export default async function Home({ params }: HomeProps) {
           <p className="m-0 max-w-prose text-body-sm text-pretty text-fg-secondary">{closedState(t.home)}</p>
         </PageHero>
         <FileChecks t={t} />
+        <HomePlaces t={places} />
         <HomeRules t={rules} />
         <Page className="pt-4 pb-14 lg:pb-20">
           <CtaPanel id={HOME_ANCHOR.closing} title={closing.title}>

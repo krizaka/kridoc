@@ -60,9 +60,9 @@ describe("the home", () => {
   it("no bound is typed in the catalogue", async () => {
     // Every number of the home's words is the size or the name of an example file.
     for (const locale of LOCALES) {
-      const { hero, bar, file, rules, closing } = getDictionary(locale).home;
+      const { hero, bar, file, places, rules, closing } = getDictionary(locale).home;
       const { cases, ...lane } = file;
-      expect(JSON.stringify([hero, bar, lane, rules, closing])).not.toMatch(/\d/);
+      expect(JSON.stringify([hero, bar, lane, places, rules, closing])).not.toMatch(/\d/);
       expect(Object.keys(cases)).toHaveLength(5);
     }
     const rulesOf = async () => textOf(sectionOf(await homeHtml("fr"), "regles"));
@@ -178,7 +178,7 @@ describe("the home", () => {
       const html = await homeHtml(locale);
       const anchors = linksOf(html).filter((href) => href.startsWith("#"));
       // The skip link, the bar and the footer.
-      const sections = ["#fichier", "#regles"];
+      const sections = ["#fichier", "#lieux", "#regles"];
       expect(anchors).toEqual(["#contenu", ...sections, ...sections]);
       for (const anchor of anchors) expect(html).toContain(` id="${anchor.slice(1)}"`);
     }
@@ -187,7 +187,10 @@ describe("the home", () => {
   it("lists nothing that is missing, and links to no such section", async () => {
     for (const locale of LOCALES) {
       const html = await homeHtml(locale);
-      expect(textOf(html)).not.toMatch(/ce qui manque|pas encore|what is (still )?missing|not (there )?yet/i);
+      // One place says « not yet », in the founder's words (2026-12-31): where the documents will be kept (home-places.test.tsx).
+      const elsewhere = html.replace(sectionOf(html, "lieux"), "");
+      expect(elsewhere).not.toBe(html);
+      expect(textOf(elsewhere)).not.toMatch(/ce qui manque|pas encore|what is (still )?missing|not (there )?yet/i);
       expect(html).not.toContain("limites");
     }
   });
