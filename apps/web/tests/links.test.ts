@@ -10,12 +10,12 @@ import fr from "@/messages/fr.json";
 // krizaka-internal#2629), and a footer that holds the page's sections, the publisher and the legal line (krizaka-internal#8010, #8086, #8088).
 const FOOTER = {
   fr: {
-    page: "Sur cette page Le contrôle Les règles",
+    page: "Sur cette page Le contrôle Où ils sont gardés Les règles",
     publisher: "Éditeur Nous contacter Krizaka",
     legal: "Confidentialité Conditions",
   },
   en: {
-    page: "On this page The checks The rules",
+    page: "On this page The checks Where they are kept The rules",
     publisher: "Publisher Contact us Krizaka",
     legal: "Privacy Terms",
   },
