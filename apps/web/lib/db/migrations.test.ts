@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { connectionOf } from "./connection";
 import { integrationPools } from "./integration-pool";
-import { MIGRATIONS_DIR, readMigrations } from "./migrations";
+import { migrateRelease, MIGRATIONS_DIR, readMigrations } from "./migrations";
 
 const folderWith = (files: Record<string, string>) => {
   const dir = mkdtempSync(join(tmpdir(), "kridoc-migrations-"));
@@ -32,6 +32,15 @@ describe("readMigrations", () => {
   });
   it("finds Kridoc's own migrations, the first being the document metadata", async () => {
     expect((await readMigrations(MIGRATIONS_DIR))[0]?.version).toBe("2026-11-15-document-metadata");
+  });
+});
+
+describe("migrateRelease", () => {
+  it("no database, nothing to migrate", async () => {
+    // The folder does not exist: nothing is read and nothing is opened.
+    expect(await migrateRelease({}, "/nowhere/")).toBe(
+      "db:migrate: DATABASE_URL is not set, there is no database to migrate",
+    );
   });
 });
 

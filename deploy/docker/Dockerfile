@@ -20,7 +20,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 ARG APP_COMMIT_SHA
 ARG APP_SEARCH_INDEXING
 ENV APP_COMMIT_SHA=$APP_COMMIT_SHA APP_SEARCH_INDEXING=$APP_SEARCH_INDEXING
-RUN pnpm --filter @kridoc/web build
+RUN pnpm --filter @kridoc/web build && pnpm --filter @kridoc/web db:bundle
 
 # 3. Run
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
@@ -31,6 +31,9 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+# The release step of the deploy (krizaka-internal#8745): one self-contained file, and the migrations it reads four folders up.
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/dist/db/db-migrate.mjs ./apps/web/dist/db/db-migrate.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/infra/migrations ./infra/migrations
 USER nextjs
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \

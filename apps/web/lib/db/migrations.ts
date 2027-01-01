@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 
 import { type Connect, migrate, type ProductMigration } from "@krizaka/db";
 import { isIsoDate, isSlug } from "@krizaka/time";
+import pg from "pg";
+
+import { connectionOf } from "./connection";
+import { type DatabaseEnv, poolConfig } from "./pool-config";
 
 /** The dated files of Kridoc's schema, applied once each and in name order (skill krizaka-sql). */
 export const MIGRATIONS_DIR = fileURLToPath(new URL("../../../../infra/migrations/", import.meta.url));
@@ -36,7 +40,41 @@ export async function readMigrations(dir: string = MIGRATIONS_DIR): Promise<Prod
   );
 }
 
+/** The file the migration stopped at. The message carries the database's code only: its own text may quote a row. */
+export class MigrationError extends Error {
+  constructor(
+    readonly version: string,
+    cause: unknown,
+  ) {
+    const code = cause instanceof Error && "code" in cause ? String(cause.code) : "no code";
+    super(`migration stopped at ${version} (${code}): this file left no change, the files before it are applied`, {
+      cause,
+    });
+    this.name = "MigrationError";
+  }
+}
+
 /** Applies the migrations not applied yet, one transaction each, under an advisory lock; returns the versions applied now. */
 export async function migrateDatabase(connect: Connect, dir?: string): Promise<string[]> {
-  return migrate(connect, await readMigrations(dir), { lockKey: MIGRATION_LOCK_KEY });
+  const applied: string[] = [];
+  for (const migration of await readMigrations(dir)) {
+    try {
+      applied.push(...(await migrate(connect, [migration], { lockKey: MIGRATION_LOCK_KEY })));
+    } catch (error) {
+      throw new MigrationError(migration.version, error);
+    }
+  }
+  return applied;
+}
+
+/** What a release does to its database, as one line for the deploy's log: migrate in place, or nothing when there is no database. */
+export async function migrateRelease(env: DatabaseEnv, dir?: string): Promise<string> {
+  if (!env.DATABASE_URL) return "db:migrate: DATABASE_URL is not set, there is no database to migrate";
+  const pool = new pg.Pool(poolConfig(env));
+  try {
+    const applied = await migrateDatabase(() => connectionOf(pool), dir);
+    return applied.length === 0 ? "db:migrate: the schema is up to date" : `db:migrate: applied ${applied.join(", ")}`;
+  } finally {
+    await pool.end();
+  }
 }

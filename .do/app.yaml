@@ -31,6 +31,30 @@ ingress:
           prefix: /
       component:
         name: web
+# The release step (krizaka-internal#8745): the new version's migrations run once, before it takes traffic. A failed one exits with an
+# error, the deployment stops and the version in service stays. Its DATABASE_URL is the migrating role's, the web component's is the
+# runtime role's (krizaka-internal#6374). Empty while the database is off: the step then does nothing and succeeds.
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY
+    github:
+      repo: krizaka/kridoc
+      branch: production
+      deploy_on_push: true
+    dockerfile_path: deploy/docker/Dockerfile
+    source_dir: /
+    run_command: node apps/web/dist/db/db-migrate.mjs
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: DATABASE_CA_CERT
+        scope: RUN_TIME
+        type: SECRET
 services:
   - name: web
     github:
