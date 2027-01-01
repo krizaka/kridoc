@@ -31,6 +31,34 @@ describe("the documents' refusals", () => {
   });
 });
 
+describe("the folders' refusals", () => {
+  it("answer 404, 409 and 409 with the bound named, in both languages", async () => {
+    const answer = async (
+      code: (typeof DOCUMENT_ERROR)[keyof typeof DOCUMENT_ERROR],
+      language: string,
+      bound?: number,
+    ) => {
+      const response = documentRefusal(new DocumentError(code, bound), request(language));
+      return { status: response.status, body: await response.json() };
+    };
+    expect(await answer(DOCUMENT_ERROR.folderNotFound, "en")).toMatchObject({
+      status: 404,
+      body: { code: "FOLDER_NOT_FOUND", detail: "This folder does not exist." },
+    });
+    expect(await answer(DOCUMENT_ERROR.folderCycle, "fr")).toMatchObject({
+      status: 409,
+      body: { code: "FOLDER_CYCLE", detail: expect.stringContaining("déplacé") },
+    });
+    expect(await answer(DOCUMENT_ERROR.folderTooDeep, "en", 4)).toMatchObject({
+      status: 409,
+      body: { code: "FOLDER_TOO_DEEP", detail: "Folders can go at most 4 levels deep." },
+    });
+    expect(await answer(DOCUMENT_ERROR.folderTooDeep, "fr", 4)).toMatchObject({
+      body: { detail: "Les dossiers ne peuvent pas dépasser 4 niveaux." },
+    });
+  });
+});
+
 describe("a document's download", () => {
   it("is an attachment with its title in ASCII and in UTF-8", () => {
     expect(attachmentOf("Bail été 2026.pdf")).toBe(

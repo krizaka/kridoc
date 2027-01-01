@@ -12,6 +12,9 @@ export const STORAGE_AUDIT = {
   listed: "storage.object.listed",
   deleted: "storage.deleted",
   signed: "storage.object.signed",
+  folderCreated: "storage.folder.created",
+  folderRenamed: "storage.folder.renamed",
+  folderMoved: "storage.folder.moved",
   settingsChanged: "storage.settings.changed",
   swept: "storage.swept",
 } as const;

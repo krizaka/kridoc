@@ -55,6 +55,7 @@ function formPropsOf(t: Messages["storageAdmin"], settings: StorageSettingView[]
         label: t.scanTimeoutSeconds.label,
         hint: hint(t.scanTimeoutSeconds.hint, STORAGE_SETTING.scanTimeoutSeconds),
       },
+      folderDepth: { label: t.folderDepth.label, hint: hint(t.folderDepth.hint, STORAGE_SETTING.folderDepth) },
       types: t.types,
       save: t.save,
       saved: t.saved,
@@ -67,6 +68,7 @@ function formPropsOf(t: Messages["storageAdmin"], settings: StorageSettingView[]
       quotaMb: value(STORAGE_SETTING.quotaMb) as number,
       quotaObjects: value(STORAGE_SETTING.quotaObjects) as number,
       scanTimeoutSeconds: value(STORAGE_SETTING.scanTimeoutSeconds) as number,
+      folderDepth: value(STORAGE_SETTING.folderDepth) as number,
       types: value(STORAGE_SETTING.allowedTypes) as string[],
     },
   };

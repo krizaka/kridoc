@@ -232,6 +232,12 @@ describe("the folder port contract on PostgreSQL", () => {
     await testDatabase?.drop();
   });
 
+  it("answers not-found, never a raw error, when the owner has no account row (a foreign-key violation)", async () => {
+    const ghost = "00000000-0000-4000-8000-0000000000ff";
+    const store = createFolderStore(() => connectionOf(pool));
+    expect((await store.create({ ownerId: ghost, parentId: null, name: "x", maxDepth: MAX })).status).toBe("not-found");
+  });
+
   // Each case gets its own three accounts, so the cases never see each other's folders.
   let round = 0;
   folderStoreContract("PostgreSQL adapter", async () => {

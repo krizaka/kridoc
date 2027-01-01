@@ -199,6 +199,12 @@
     },
     "errors": {
       "DOCUMENTS_OFF": "Introuvable.",
+      "FOLDER_NOT_FOUND": "Ce dossier n'existe pas.",
+      "FOLDER_CYCLE": "Un dossier ne peut pas être déplacé dans lui-même ni dans l'un de ses propres dossiers.",
+      "FOLDER_TOO_DEEP": "Les dossiers ne peuvent pas dépasser {max} niveaux.",
+      "FOLDER_NAME_INVALID": "Un nom de dossier compte de 1 à 200 caractères.",
+      "FOLDER_BODY_INVALID": "Le corps de la requête doit nommer un seul des deux : un nouveau nom ou un nouveau parent.",
+      "FOLDER_NOT_CONFIRMED": "Ce dossier a changé depuis votre confirmation : regardez ce qu'il contient et confirmez à nouveau.",
       "DOCUMENT_NOT_FOUND": "Ce document n'existe pas.",
       "NO_FILE": "Choisissez un fichier à envoyer.",
       "FILE_TOO_BIG": "Ce fichier est trop gros.",
@@ -259,6 +265,10 @@
       "label": "Délai de l'analyse antivirus (secondes)",
       "hint": "Le temps maximal de l'analyse d'un fichier ; au-delà, le fichier reste en quarantaine et l'envoi est refusé pour l'instant. Entre {min} et {max}."
     },
+    "folderDepth": {
+      "label": "Profondeur maximale des dossiers",
+      "hint": "Combien de niveaux les dossiers d'une personne peuvent atteindre (un dossier à la racine est le niveau 1). Entre {min} et {max}."
+    },
     "types": {
       "legend": "Types de contenu acceptés",
       "hint": "Au moins un."
@@ -268,6 +278,9 @@
     "auditTitle": "Activité récente du stockage",
     "auditEmpty": "Rien pour l'instant.",
     "actions": {
+      "storage.folder.created": "Dossier créé",
+      "storage.folder.renamed": "Dossier renommé",
+      "storage.folder.moved": "Dossier déplacé",
       "storage.settings.changed": "Réglage modifié",
       "storage.uploaded": "Fichier envoyé",
       "storage.read": "Fichier lu",

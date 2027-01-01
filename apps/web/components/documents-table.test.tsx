@@ -25,6 +25,7 @@ const CURRENT = {
   quotaMb: 1,
   quotaObjects: 1,
   scanTimeoutSeconds: 30,
+  folderDepth: 10,
   types: STORAGE_CONTENT_TYPES,
 };
 

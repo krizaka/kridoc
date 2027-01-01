@@ -199,6 +199,12 @@
     },
     "errors": {
       "DOCUMENTS_OFF": "Not found.",
+      "FOLDER_NOT_FOUND": "This folder does not exist.",
+      "FOLDER_CYCLE": "A folder cannot be moved into itself or into one of its own folders.",
+      "FOLDER_TOO_DEEP": "Folders can go at most {max} levels deep.",
+      "FOLDER_NAME_INVALID": "A folder name has 1 to 200 characters.",
+      "FOLDER_BODY_INVALID": "A folder body names exactly one of a new name or a new parent.",
+      "FOLDER_NOT_CONFIRMED": "This folder changed since you confirmed: look at what it holds and confirm again.",
       "DOCUMENT_NOT_FOUND": "This document does not exist.",
       "NO_FILE": "Choose a file to send.",
       "FILE_TOO_BIG": "This file is too large.",
@@ -259,6 +265,10 @@
       "label": "Malware scan timeout (seconds)",
       "hint": "The longest the scanner may take on one file; past it the file stays in quarantine and the upload is refused for now. Between {min} and {max}."
     },
+    "folderDepth": {
+      "label": "Deepest folder tree",
+      "hint": "How many levels a person's folders may go (a folder at the top is level 1). Between {min} and {max}."
+    },
     "types": {
       "legend": "Accepted content types",
       "hint": "At least one."
@@ -268,6 +278,9 @@
     "auditTitle": "Recent storage activity",
     "auditEmpty": "Nothing yet.",
     "actions": {
+      "storage.folder.created": "Folder created",
+      "storage.folder.renamed": "Folder renamed",
+      "storage.folder.moved": "Folder moved",
       "storage.settings.changed": "Setting changed",
       "storage.uploaded": "File uploaded",
       "storage.read": "File read",

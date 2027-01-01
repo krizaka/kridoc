@@ -37,9 +37,13 @@ export interface FolderStore {
   }): Promise<FolderResult<FolderRecord>>;
   /** Moves a folder (its subtree with it) under another folder, or to the root with `null`. */
   move(ownerId: string, id: string, parentId: string | null, maxDepth: number): Promise<FolderResult<FolderRecord>>;
+  /** Renames a folder; `name` is already normalised by the service (the table's CHECK refuses the rest). */
+  rename(ownerId: string, id: string, name: string): Promise<FolderResult<FolderRecord>>;
   /** The folders directly under a folder (or the root), by name, at most `limit` (never an unbounded read). */
   listChildren(ownerId: string, parentId: string | null, limit?: number): Promise<FolderRecord[]>;
   find(ownerId: string, id: string): Promise<FolderRecord | null>;
+  /** The folders above one (root first, itself not included), at most `limit`; empty at the root or when it is not the owner's. */
+  ancestors(ownerId: string, id: string, limit: number): Promise<FolderRecord[]>;
   /** Moves a document into a folder (or the root with `null`) under the tree's lock. */
   moveDocument(ownerId: string, documentId: string, folderId: string | null): Promise<FolderResult<null>>;
   /** The folders (itself included) and documents of a subtree; `null` when the folder is not the owner's. */
