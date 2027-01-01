@@ -85,11 +85,13 @@ export const keyOfSegments = (segments: readonly string[]): string => segments.j
 
 /**
  * A request's body, at most `maxBytes`: a declared length over it is refused before anything is read, and a stream that runs past it
- * is cut. @throws StorageApiError `STORAGE_OBJECT_TOO_BIG`
+ * is cut. A body that ends before its declared length is refused too: a file is kept whole or not at all.
+ * @throws StorageApiError `STORAGE_OBJECT_TOO_BIG`, `STORAGE_INVALID_INPUT` (a body shorter than declared)
  */
 export async function boundedBody(request: Request, maxBytes: number): Promise<Uint8Array> {
   const tooBig = () => new StorageApiError(STORAGE_API_ERROR.tooBig);
-  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw tooBig();
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > maxBytes) throw tooBig();
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -102,6 +104,7 @@ export async function boundedBody(request: Request, maxBytes: number): Promise<U
     }
     chunks.push(read.value);
   }
+  if (size < declared) throw new StorageApiError(STORAGE_API_ERROR.invalidInput);
   return Buffer.concat(chunks);
 }
 

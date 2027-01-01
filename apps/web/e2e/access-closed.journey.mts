@@ -51,6 +51,15 @@ test("every route outside the public list is closed", async ({ request }) => {
     if (answer.status() !== 403 || !refused) open.push(`${path} ${answer.status()}`);
   }
   expect(open).toEqual([]);
+  // A large body goes past the proxy: the route refuses it by itself.
+  for (const [method, path] of [
+    ["PUT", "/api/storage/v1/objects/a.pdf"],
+    ["POST", "/api/documents"],
+  ] as const) {
+    const answer = await request.fetch(path, { method, data: Buffer.alloc(2_000_000, 0x20) });
+    expect(answer.status(), path).toBe(403);
+    expect(await answer.text(), path).toContain("ACCESS_CLOSED");
+  }
   for (const path of [...PUBLIC_ROUTES, "/robots.txt", "/sitemap.xml", "/llms.txt", "/og.png", "/icon.svg"])
     expect((await request.get(path)).status(), path).toBe(200);
   expect(await (await request.get("/api/healthz")).json()).toMatchObject({ access: "closed", problems: [] });

@@ -49,8 +49,19 @@ function routed(request: NextRequest): NextResponse {
   return NextResponse.redirect(new URL(`/${chosenLocale(request)}${pathname === "/" ? "" : pathname}`, request.url));
 }
 
-// Every address but the build's own assets: the API and a path with a dot too, so that a closed product leaves none aside. The matcher
-// must stay a plain string literal (Next reads it statically at build).
+// Every address but the build's own assets: the API and a path with a dot too, so that a closed product leaves none aside. One case goes
+// past this file: a request to the API that carries a large body, or does not say its size. Next keeps the body of whatever a proxy sees
+// in memory, and cuts it at 10 MB without a word: a file would be kept half. Such a request meets its route, which refuses by itself when
+// closed (`assertAccess`) before it reads a byte. The matcher must stay plain literals (Next reads it statically at build).
 export const config = {
-  matcher: ["/((?!_next/static/).*)"],
+  matcher: [
+    "/((?!_next/static/|api/).*)",
+    {
+      source: "/api/:path*",
+      missing: [
+        { type: "header", key: "content-length", value: "\\d{7,}" },
+        { type: "header", key: "transfer-encoding" },
+      ],
+    },
+  ],
 };

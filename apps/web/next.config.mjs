@@ -40,7 +40,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
-      // The development address (an alias of this app) is never indexed, robots.txt included (it bypasses proxy.ts, lib/dev-host.ts).
+      // The development address (an alias of this app) is never indexed, its static files included (lib/dev-host.ts).
       {
         source: "/:path*",
         has: [{ type: "host", value: DEV_HOST }],

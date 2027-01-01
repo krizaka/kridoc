@@ -40,6 +40,10 @@ describe("the storage API's HTTP edge", () => {
     await expect(
       boundedBody(new Request(URL_, { method: "PUT", body: stream, duplex: "half" } as RequestInit), 4),
     ).rejects.toMatchObject({ code: STORAGE_API_ERROR.tooBig });
+    // Cut on its way: never kept as if it were whole.
+    await expect(
+      boundedBody(new Request(URL_, { method: "PUT", body: "ab", headers: { "content-length": "3" } }), 4),
+    ).rejects.toMatchObject({ code: "STORAGE_INVALID_INPUT" });
     expect([...(await boundedBody(new Request(URL_, { method: "PUT", body: "abc" }), 4))]).toEqual([97, 98, 99]);
     expect((await boundedBody(new Request(URL_), 4)).byteLength).toBe(0);
   });

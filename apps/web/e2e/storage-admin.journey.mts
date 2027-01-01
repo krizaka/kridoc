@@ -24,6 +24,13 @@ const upload = (page: Page, size: number) =>
   });
 
 test.describe("the storage settings of the administrator", () => {
+  test("a file larger than what a proxy holds in memory is kept whole", async ({ page }) => {
+    await signIn(page, ADMIN, "/en/admin/storage");
+    const kept = await upload(page, 20 * MB);
+    expect(kept.status()).toBe(201);
+    expect((await kept.json()).document.sizeBytes).toBe(pdfOf(20 * MB).byteLength);
+  });
+
   test("the administrator lowers the largest file, an upload above it is refused in the catalogue's words, and the audit shows the change", async ({
     page,
   }) => {

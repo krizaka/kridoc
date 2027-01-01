@@ -55,8 +55,8 @@ externes (K2).
 
 ## 0. What exists today (read in the code, 2026-11-16)
 
-- **Kridoc** (`apps/web/lib/storage/`): the storage API v1 is built behind `MEDIA_STORAGE_ENABLED` (off: every route 404
-  `STORAGE_API_OFF`). `PUT|GET|HEAD|DELETE /api/storage/v1/objects/{key}`, `GET /api/storage/v1/objects?prefix=`,
+- **Kridoc** (`apps/web/lib/storage/`): the storage API v1 is built behind `APP_ACCESS` (closed: every route 403
+  `ACCESS_CLOSED`) and `MEDIA_STORAGE_ENABLED` (off: every route 404 `STORAGE_API_OFF`). `PUT|GET|HEAD|DELETE /api/storage/v1/objects/{key}`, `GET /api/storage/v1/objects?prefix=`,
   `POST|GET /api/storage/v1/links/{key}`. Contract: [kridoc-storage-api.v1.openapi.yaml](../architecture/kridoc-storage-api.v1.openapi.yaml).
   - Clients: `storage_client` (product, tenant `<product>-<environment>`, scopes `put|get|delete|sign`, keyed hash of the token),
     `kst1.<43>` tokens (256 random bits, HMAC-SHA-256 under a key derived from `MEDIA_VAULT_KEY`), issued and revoked by

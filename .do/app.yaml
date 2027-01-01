@@ -1,5 +1,5 @@
 # Kridoc - DigitalOcean App Platform (TOR1), a Next.js service: www.kridoc.com (krizaka-internal#2301, founder 2026-11-03:
-# a real web app from day one, the coming-soon page is its stable face and the product is built behind it).
+# a real web app from day one: its public home is open and the product behind it is closed, see APP_ACCESS).
 # The app deploys from `production`, never from main: a published release fast-forwards it to the tag (.github/workflows/production.yml).
 # Created by the CTO from this file; nothing here is applied by an agent. Secrets are DO SECRETs (type: SECRET, no value here), filled at apply time by the founder.
 #

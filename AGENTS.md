@@ -50,7 +50,7 @@ pnpm run build
 - DO routes: the App Platform spec lists no route one by one (no regex), one `/` per component; fine routing is code in the app (`lib/dev-host.ts`, `proxy.ts`) with tests.
 - Never edit an applied migration: a change is a new dated file. Database tests (`lib/db/*.integration.test.ts`) need a real PostgreSQL and fail without `DATABASE_URL`; never point it at production.
 - `APP_ACCESS` (`closed` by default, `invitation`, `open`) says who may use the product: closed, only the list of `apps/web/lib/public-routes.mjs` answers; a new way in calls `assertAccess` itself.
-- Features are off by default (`DATABASE_ENABLED`, `MEDIA_STORAGE_ENABLED`): off means routes answer 404 and nothing is required.
+- Features are off by default (`DATABASE_ENABLED`, `MEDIA_STORAGE_ENABLED`): off means routes answer 404 (403 first while the access is closed) and nothing is required.
 - Never log a password, hash, token or key; audit lines carry the key hash, never a token or a title.
 - Every string is in `apps/web/messages/*.json` (FR and EN); `pnpm run check:i18n` fails otherwise.
 - `dev-preview.json` is data: claim `devPreview` only when every criterion has fresh evidence.
