@@ -3,11 +3,11 @@ import { ProductLogo } from "@krizaka/ui";
 import { AuthLayout } from "@krizaka/ui/auth-layout";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
+import { leaveWhenClosed } from "@/app/account-pages-edge";
 import { AccountProviders } from "@/components/AccountProviders";
 import { SignInForm } from "@/components/SignInForm";
-import { readEnv } from "@/lib/env";
+import { ACCESS, accessNow } from "@/lib/access";
 import { asLocale, getDictionary } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -17,14 +17,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t.auth.meta.signIn, robots: { index: false, follow: false } };
 }
 
-/** Sign-in on @krizaka/ui's auth layout. Not found while the accounts feature is off; says « Sign-up closed » while AUTH_SIGNUP is closed. */
+/** Sign-in on @krizaka/ui's auth layout. The closed page while the product is closed; says « Sign-up closed » unless the access is open. */
 export default async function SignInPage({
   params,
   searchParams,
 }: Readonly<{ params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string }> }>) {
-  const env = readEnv();
-  if (env.AUTH_ENABLED !== "on") notFound();
   const locale = asLocale((await params).locale);
+  leaveWhenClosed(locale);
   const t = getDictionary(locale).auth.signIn;
   const { next } = await searchParams;
   // Back to where the visitor came from, only a path of this site (never another address).
@@ -40,7 +39,7 @@ export default async function SignInPage({
       title={t.title}
       description={t.description}
       footer={
-        env.AUTH_SIGNUP === "open" ? undefined : (
+        accessNow() === ACCESS.open ? undefined : (
           <>
             <strong className="block font-semibold text-fg">{t.closedTitle}</strong>
             <span className="block">{t.closed}</span>

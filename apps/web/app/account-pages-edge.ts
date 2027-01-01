@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
+import { productClosed } from "@/lib/access";
 import { createAccountDirectory } from "@/lib/auth/account-directory";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import type { SessionAccount } from "@/lib/auth/auth-service";
@@ -10,11 +11,15 @@ import { readEnv } from "@/lib/env";
 
 import { accountsRuntime } from "./accounts-edge";
 
-/** The account of the page's session, or the sign-in (back to `path`); « not found » while the accounts feature is off. */
+/** The second lock of a page behind the sign-in: the closed page while nobody may use the product (the proxy, the first lock, sends it before). */
+export function leaveWhenClosed(locale: string): void {
+  if (productClosed()) redirect(`/${locale}/closed`);
+}
+
+/** The account of the page's session, or the sign-in (back to `path`); the closed page while the product is closed. */
 export async function accountOfPage(locale: string, path: string): Promise<SessionAccount> {
-  const env = readEnv();
-  if (env.AUTH_ENABLED !== "on") notFound();
-  const session = await accountsRuntime(env).sessions.resolve(tokenOfRequest(await headers()));
+  leaveWhenClosed(locale);
+  const session = await accountsRuntime().sessions.resolve(tokenOfRequest(await headers()));
   if (!session) redirect(`/${locale}/sign-in?next=${encodeURIComponent(path)}`);
   return session.account;
 }

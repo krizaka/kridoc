@@ -140,8 +140,8 @@ export interface components {
                     title: string;
                     status: number;
                     /** @enum {string} */
-                    code: "STORAGE_API_OFF" | "STORAGE_UNAUTHENTICATED" | "STORAGE_SCOPE_REFUSED" | "STORAGE_OBJECT_NOT_FOUND" | "STORAGE_KEY_REFUSED" | "STORAGE_OBJECT_TOO_BIG" | "STORAGE_TYPE_REFUSED" | "STORAGE_OBJECT_INFECTED" | "STORAGE_SCANNER_UNAVAILABLE" | "STORAGE_LINK_REFUSED" | "STORAGE_DIGEST_MISMATCH" | "STORAGE_OBJECT_EXISTS" | "STORAGE_QUOTA_EXCEEDED" | "STORAGE_INVALID_INPUT" | "RATE_LIMITED" | "INTERNAL";
-                    detail: string;
+                    code: "ACCESS_CLOSED" | "STORAGE_API_OFF" | "STORAGE_UNAUTHENTICATED" | "STORAGE_SCOPE_REFUSED" | "STORAGE_OBJECT_NOT_FOUND" | "STORAGE_KEY_REFUSED" | "STORAGE_OBJECT_TOO_BIG" | "STORAGE_TYPE_REFUSED" | "STORAGE_OBJECT_INFECTED" | "STORAGE_SCANNER_UNAVAILABLE" | "STORAGE_LINK_REFUSED" | "STORAGE_DIGEST_MISMATCH" | "STORAGE_OBJECT_EXISTS" | "STORAGE_QUOTA_EXCEEDED" | "STORAGE_INVALID_INPUT" | "RATE_LIMITED" | "INTERNAL";
+                    detail?: string;
                 };
             };
         };
@@ -328,6 +328,7 @@ export interface operations {
             };
             400: components["responses"]["Refusal"];
             401: components["responses"]["Refusal"];
+            403: components["responses"]["Refusal"];
         };
     };
     ping: {
@@ -359,6 +360,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Refusal"];
+            403: components["responses"]["Refusal"];
             429: components["responses"]["Refusal"];
         };
     };

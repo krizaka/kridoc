@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { GET as readLink, POST as signLink } from "./v1/links/[...key]/route";
 import { DELETE as deleteOne, GET as readOne, HEAD as headOne, PUT as putOne } from "./v1/objects/[...key]/route";
@@ -7,6 +7,10 @@ import { GET as ping } from "./v1/ping/route";
 import { GET as usage } from "./v1/usage/route";
 
 const BASE = "https://www.kridoc.com/api/storage/v1";
+// The accounts are there: what refuses is the feature, not the access.
+beforeAll(() => void vi.stubEnv("APP_ACCESS", "invitation"));
+afterAll(() => vi.unstubAllEnvs());
+
 const params = { params: Promise.resolve({ key: ["docs", "a.pdf"] }) };
 const TOKEN = { authorization: `Bearer kst1.${"a".repeat(43)}` };
 

@@ -1,13 +1,13 @@
-import { clientIp, decoyHash, hashPassword, verifyPassword } from "@krizaka/auth";
+import { clientIp, decoyHash, doorOpen, hashPassword, verifyPassword } from "@krizaka/auth";
 import { createLimiter, memoryLimitStore } from "@krizaka/rate-limit";
 import { cookies } from "next/headers";
 import type { ZodType } from "zod";
 
+import { accessNow, assertAccess, DOOR } from "@/lib/access";
 import { createAccountSessions } from "@/lib/auth/account-sessions";
 import { createAccountStore } from "@/lib/auth/account-store";
 import { type AuthService, type Caller, createAuthService, type OpenedSession } from "@/lib/auth/auth-service";
 import { parseInput } from "@/lib/auth/credentials";
-import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { jsonBody, jsonOf, refusal } from "@/lib/auth/http";
 import { createPasswordReplacement } from "@/lib/auth/password-replacement";
 import { sessionCookieOf } from "@/lib/auth/session-cookie";
@@ -28,9 +28,9 @@ const limiter = createLimiter({
   onStoreError: (_error, action) => console.error(`accounts: the limiter failed on ${action}`),
 });
 
-/** Builds the accounts feature on the process's pool; refuses when the feature is off. The only place that reads the environment for it. */
+/** Builds the accounts on the process's pool; refuses when the product is closed, an administrator too. The only place that reads the environment for it. */
 export function accountsRuntime(env: Env = readEnv()) {
-  if (env.AUTH_ENABLED !== "on") throw new AuthError(AUTH_ERROR.accountsOff);
+  assertAccess(DOOR.session, env);
   const { query, transaction } = databaseOf(env);
   const sessionsOver = (run: typeof query) =>
     createAccountSessions({
@@ -50,7 +50,7 @@ export function accountsRuntime(env: Env = readEnv()) {
     closeSession: (token) => sessions.revoke(token),
     replacePassword: createPasswordReplacement({ transaction, sessionsOn: (run) => sessionsOver(run) }),
     audit: (line) => console.info(JSON.stringify({ kind: "account.audit", ...line })),
-    signupOpen: env.AUTH_SIGNUP === "open",
+    signupOpen: doorOpen(accessNow(env), DOOR.signUp),
     maxFailedSignIns: SETTINGS.maxFailedSignIns,
   });
   return { env, service, sessions };
@@ -62,7 +62,7 @@ export const callerOf = (headers: Headers, env: Env): Caller => ({
   userAgent: headers.get("user-agent"),
 });
 
-/** A sign-in or a sign-up route, whole: the feature check, the body parsed at the edge, the one service call, the session cookie and the answer. */
+/** A sign-in or a sign-up route, whole: the access check, the body parsed at the edge, the one service call, the session cookie and the answer. */
 export async function sessionRoute<T>(
   request: Request,
   schema: ZodType<T>,

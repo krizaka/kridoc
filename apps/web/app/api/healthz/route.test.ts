@@ -13,4 +13,18 @@ describe("GET /api/healthz", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ status: "ok", problems: [] });
   });
+
+  it("health reports the access", async () => {
+    for (const [asked, access] of [
+      [undefined, "closed"],
+      ["closed", "closed"],
+      ["invitation", "invitation"],
+      ["open", "open"],
+    ] as const) {
+      vi.stubEnv("APP_ACCESS", asked);
+      const response = GET();
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ access });
+    }
+  });
 });

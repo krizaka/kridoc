@@ -1,5 +1,6 @@
 import { RateLimited } from "@krizaka/rate-limit";
 
+import { closedAnswer } from "@/lib/access";
 import { NO_STORE } from "@/lib/http/stored-file";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { preferredLocale } from "@/lib/locale";
@@ -49,6 +50,8 @@ export function problemOf(
 
 /** The one place a refusal becomes an HTTP answer: status from the code, words from the catalogue in the visitor's language, `Retry-After` when limited. */
 export function refusal(error: unknown, request: Request): Response {
+  const closed = closedAnswer(error);
+  if (closed) return closed;
   const code = codeOf(error);
   // Only the kind of failure is logged: never a message (a driver's can carry a value), a body or a header.
   if (code === AUTH_ERROR.internal)

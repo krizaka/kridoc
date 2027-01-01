@@ -1,0 +1,28 @@
+name: Journeys
+
+# The closed product, as production serves it (krizaka-internal#8050): the built app with every door shut and no database, asked page by
+# page and route by route. The journeys of a person who signs in run in ci.yml, on a real database.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  journeys:
+    uses: krizaka/.github/.github/workflows/journeys.yml@b6d0a1ba9e8b3de434f86ef51591b30421880f35 # main (access: closed, .github#1091)
+    permissions:
+      contents: read
+    with:
+      access: closed
+      working-directory: apps/web
+      setup-command: corepack enable && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium && pnpm run build
+      command: pnpm run test:e2e:closed --reporter=json,html
+      base-url: http://localhost:3108

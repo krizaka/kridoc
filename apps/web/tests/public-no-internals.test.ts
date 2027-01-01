@@ -16,7 +16,6 @@ import { llmsText } from "@/lib/seo";
 // robots.txt and the sitemap, not only the catalogues.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "www.kridoc.com" }) }));
-vi.mock("@/lib/env", () => ({ readEnv: () => ({ AUTH_ENABLED: "on", AUTH_SIGNUP: "closed" }) }));
 
 const INTERNALS = {
   "code host": /github|gitlab/i,
@@ -61,8 +60,15 @@ async function publicTexts() {
 
 describe("public-no-internals", () => {
   // React also logs each hook that throws in `drawnBy`: expected here, and hundreds of lines.
-  beforeAll(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
-  afterAll(() => vi.restoreAllMocks());
+  beforeAll(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // The sign-in as an invited person sees it: closed, nobody reaches it.
+    vi.stubEnv("APP_ACCESS", "invitation");
+  });
+  afterAll(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
 
   it.each([
     ["code host", "Le code source de Kridoc sur GitHub"],

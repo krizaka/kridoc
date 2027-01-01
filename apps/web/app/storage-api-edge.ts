@@ -1,6 +1,7 @@
 import { createLimiter, memoryLimitStore } from "@krizaka/rate-limit";
 import { dbTenantKeyStore, parseVaultKey, tenantStore } from "@krizaka/storage";
 
+import { assertAccess, DOOR } from "@/lib/access";
 import { databaseOf } from "@/lib/db/connection";
 import { createStorageClientStore } from "@/lib/db/storage-client-store";
 import { type Env, readEnv, SETTINGS } from "@/lib/env";
@@ -64,10 +65,11 @@ export function storageClientsOf(env: Env): StorageClients {
 }
 
 /**
- * Builds the storage API of the other products; refuses when the feature is off (before anything else: no token is read). The only
+ * Builds the storage API of the other products; refuses when the product is closed or the feature off (before anything else: no token is read). The only
  * place that reads the environment for it. Products' tenants share the installation's store and keyring with Kridoc's accounts.
  */
 export function storageApiRuntime(env: Env = readEnv()): StorageApiRuntime {
+  assertAccess(DOOR.apiKey, env);
   if (env.MEDIA_STORAGE_ENABLED !== "on") throw new StorageApiError(STORAGE_API_ERROR.off);
   const { query } = databaseOf(env);
   const rootKey = vaultRootKeyOf(env);

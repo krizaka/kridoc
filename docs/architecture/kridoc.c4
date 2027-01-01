@@ -6,7 +6,7 @@
 model {
   extend kridoc {
     site = app 'Site' {
-      description 'The coming-soon page today; the product site, sign-up and trust page at target.'
+      description 'The app, one build everywhere: public pages, accounts, documents, storage API. Closed in production (APP_ACCESS): only the public pages answer.'
       technology 'Next.js, @krizaka/ui'
       metadata {
         repo 'kridoc'

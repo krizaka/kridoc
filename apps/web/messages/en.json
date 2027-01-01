@@ -174,7 +174,6 @@
       "failed": "Something went wrong. Try again."
     },
     "errors": {
-      "ACCOUNTS_OFF": "Not found.",
       "INVALID_INPUT": "Check the address and the password, then try again.",
       "INVALID_CREDENTIALS": "Wrong address or password.",
       "ACCOUNT_LOCKED": "This account is locked after too many wrong passwords. Contact us to open it again.",
@@ -280,7 +279,6 @@
       "storage.client.revoked": "Product access revoked"
     },
     "errors": {
-      "ADMIN_OFF": "Not found.",
       "UNAUTHENTICATED": "Sign in to continue.",
       "FORBIDDEN": "Only an administrator may change the storage settings.",
       "INVALID_SETTING": "A value is outside its limits. Nothing was changed.",
@@ -424,5 +422,10 @@
     "admin": "Administration",
     "users": "Users",
     "storage": "Storage settings"
+  },
+  "closed": {
+    "title": "Closed for now",
+    "text": "Kridoc is in development. Nobody can sign in yet.",
+    "home": "Back to the home page"
   }
 }

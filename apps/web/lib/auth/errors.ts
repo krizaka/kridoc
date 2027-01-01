@@ -1,6 +1,5 @@
 /** The refusals of the accounts feature: a stable code each, its HTTP status said once here, its words in messages/<locale>.json (`auth.errors.<code>`). */
 export const AUTH_ERROR = {
-  accountsOff: "ACCOUNTS_OFF",
   invalidInput: "INVALID_INPUT",
   invalidCredentials: "INVALID_CREDENTIALS",
   accountLocked: "ACCOUNT_LOCKED",
@@ -16,7 +15,6 @@ export const AUTH_ERROR = {
 export type AuthErrorCode = (typeof AUTH_ERROR)[keyof typeof AUTH_ERROR];
 
 export const AUTH_STATUS: Readonly<Record<AuthErrorCode, number>> = {
-  ACCOUNTS_OFF: 404,
   INVALID_INPUT: 400,
   INVALID_CREDENTIALS: 401,
   ACCOUNT_LOCKED: 403,

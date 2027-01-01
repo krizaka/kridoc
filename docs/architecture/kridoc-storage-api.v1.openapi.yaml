@@ -5,8 +5,8 @@ info:
   summary: Objects of one product's tenant behind a bearer token, sealed under that tenant's key, data in Canada (krizaka-internal#3756).
   description: |
     The contract of `/api/storage/v1` (slice 5 of krizaka-internal#3719; design in `docs/design/storage-service.md`). **Built**: the
-    routes are `apps/web/app/api/storage/v1/**`, behind `MEDIA_STORAGE_ENABLED` (off by default: every route answers 404
-    `STORAGE_API_OFF`).
+    routes are `apps/web/app/api/storage/v1/**`, behind `APP_ACCESS` (closed by default: every route answers 403
+    `ACCESS_CLOSED`) and `MEDIA_STORAGE_ENABLED` (off by default: 404 `STORAGE_API_OFF`).
 
     **Tenancy.** A client is one product in one environment (`verikora-prod`). Its tenant is its token's, never a field of the request:
     a key is `a/b/name.ext` (`assertKey` of `@krizaka/storage`), joined under the tenant's prefix, so another tenant's objects cannot
@@ -42,7 +42,7 @@ info:
     readable or listed. An infected one is `422 STORAGE_OBJECT_INFECTED` (deleted); a scanner that cannot answer is `503 STORAGE_SCANNER_UNAVAILABLE`
     with `Retry-After` (nothing is served for the key; retry the same write).
 
-    **Refusals** are Problem Details (RFC 9457) with a stable `code`: `STORAGE_API_OFF` 404, `STORAGE_UNAUTHENTICATED` 401,
+    **Refusals** are Problem Details (RFC 9457) with a stable `code`: `ACCESS_CLOSED` 403 (without a `detail`), `STORAGE_API_OFF` 404, `STORAGE_UNAUTHENTICATED` 401,
     `STORAGE_SCOPE_REFUSED` 403, `STORAGE_OBJECT_NOT_FOUND` 404, `STORAGE_KEY_REFUSED` 400, `STORAGE_OBJECT_TOO_BIG` 413,
     `STORAGE_TYPE_REFUSED` 415, `STORAGE_OBJECT_INFECTED` 422, `STORAGE_SCANNER_UNAVAILABLE` 503 (with `Retry-After`), `STORAGE_LINK_REFUSED` 403, `STORAGE_DIGEST_MISMATCH` 400, `STORAGE_OBJECT_EXISTS` 412, `STORAGE_QUOTA_EXCEEDED` 403, `STORAGE_INVALID_INPUT` 400, `RATE_LIMITED` 429 (with `Retry-After`),
     `INTERNAL` 500.
@@ -183,6 +183,7 @@ paths:
                   truncated: { type: boolean, description: "True when there is a next page." }
         "400": { $ref: "#/components/responses/Refusal" }
         "401": { $ref: "#/components/responses/Refusal" }
+        "403": { $ref: "#/components/responses/Refusal" }
   /api/storage/v1/ping:
     get:
       operationId: ping
@@ -206,6 +207,7 @@ paths:
                     description: "`null` while keys do not expire (they are revoked)."
                   api: { type: string, description: "The contract's version, `info.version`." }
         "401": { $ref: "#/components/responses/Refusal" }
+        "403": { $ref: "#/components/responses/Refusal" }
         "429": { $ref: "#/components/responses/Refusal" }
   /api/storage/v1/usage:
     get:
@@ -321,7 +323,7 @@ components:
         application/problem+json:
           schema:
             type: object
-            required: [type, title, status, code, detail]
+            required: [type, title, status, code]
             properties:
               instance: { type: string, description: "`urn:kridoc:request:` + the answer's `X-Request-Id`." }
               type: { type: string }
@@ -330,6 +332,7 @@ components:
               code:
                 type: string
                 enum:
+                  - ACCESS_CLOSED
                   - STORAGE_API_OFF
                   - STORAGE_UNAUTHENTICATED
                   - STORAGE_SCOPE_REFUSED

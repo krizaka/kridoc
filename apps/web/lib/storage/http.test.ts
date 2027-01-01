@@ -15,7 +15,6 @@ describe("the documents' refusals", () => {
     expect(documentCodeOf(new StorageError(STORAGE_CODE.noFile, "x"))).toBe(DOCUMENT_ERROR.noFile);
     expect(documentCodeOf(new StorageError(STORAGE_CODE.typeMismatch, "x"))).toBe(DOCUMENT_ERROR.badType);
     expect(documentCodeOf(new StorageError(STORAGE_CODE.provider, "x"))).toBe(DOCUMENT_ERROR.internal);
-    expect(documentCodeOf(new AuthError(AUTH_ERROR.accountsOff))).toBe(DOCUMENT_ERROR.documentsOff);
     expect(documentCodeOf(new AuthError(AUTH_ERROR.unauthenticated))).toBe(DOCUMENT_ERROR.unauthenticated);
     expect(documentCodeOf(new AuthError(AUTH_ERROR.emailTaken))).toBe(DOCUMENT_ERROR.internal);
     expect(documentCodeOf(new Error("a driver message"))).toBe(DOCUMENT_ERROR.internal);

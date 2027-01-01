@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DELETE as deleteOne, GET as readOne } from "./[id]/route";
 import { GET as list, POST as upload } from "./route";
+
+// The accounts are there: what refuses is the feature, not the access.
+beforeAll(() => void vi.stubEnv("APP_ACCESS", "invitation"));
+afterAll(() => vi.unstubAllEnvs());
 
 const params = { params: Promise.resolve({ id: "00000000-0000-4000-8000-00000000000a" }) };
 
