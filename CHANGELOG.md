@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.1](https://github.com/krizaka/kridoc/compare/v0.20.0...v0.20.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **home:** the lead says what Kridoc will do, as the map does ([#185](https://github.com/krizaka/kridoc/issues/185)) ([0413b86](https://github.com/krizaka/kridoc/commit/0413b869e8c81b1622c95a01acef903d0f705e03))
+
 ## [0.20.0](https://github.com/krizaka/kridoc/compare/v0.19.0...v0.20.0) (2026-12-31)
 
 
