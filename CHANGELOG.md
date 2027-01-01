@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.0](https://github.com/krizaka/kridoc/compare/v0.20.1...v0.21.0) (2027-01-01)
+
+
+### Features
+
+* **db:** a release applies the new migrations to the database and keeps what it holds ([#189](https://github.com/krizaka/kridoc/issues/189)) ([9560450](https://github.com/krizaka/kridoc/commit/95604506461edf1d1fe8873f7cccbe4e21f6e7d0))
+* **home:** the home shows a file handed over, its checks and what is decided ([#193](https://github.com/krizaka/kridoc/issues/193)) ([595683b](https://github.com/krizaka/kridoc/commit/595683bc44e12fa6efaed544fc3957234eb28d88))
+
 ## [0.20.1](https://github.com/krizaka/kridoc/compare/v0.20.0...v0.20.1) (2026-12-31)
 
 
