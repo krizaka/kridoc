@@ -57,7 +57,7 @@ test.describe("the home", () => {
         expect(await insideFirstScreen(page, h1(page)), `the h1 of ${at}`).toBe(true);
         expect(await insideFirstScreen(page, stateOf(page, t)), `the state of ${at}`).toBe(true);
         // A computer shows the file, its four checks and the stamp too; the details under them may be lower.
-        if (size[0] === 1440) expect(await insideFirstScreen(page, page.getByText(t.home.file.hints.seal).last()), `the checks of ${at}`).toBe(true);
+        if (size[0] === 1440) expect(await insideFirstScreen(page, page.getByText(t.home.file.hints.seal).first()), `the checks of ${at}`).toBe(true);
       }
   });
 
