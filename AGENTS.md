@@ -25,7 +25,7 @@ pnpm run build
 ```
 
 - `pnpm run check` runs lint, typecheck and test in one go; `pnpm run format:check` is the read-only format check inside lint.
-- `pnpm run drift` checks the template drift; `pnpm run db:rebuild` rebuilds a local database (`DATABASE_URL`, never production).
+- `pnpm run drift` checks the template drift; `pnpm run db:rebuild` rebuilds a local database (`DATABASE_URL`, never production); `pnpm run db:migrate` applies the missing migrations and keeps the rows.
 - Run them on what you changed before every push; CI runs the rest.
 
 ## Architecture & conventions

@@ -1,6 +1,6 @@
 {
   "name": "kridoc-monorepo",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "private": true,
   "description": "Kridoc — started from krizaka/template-next-app.",
   "packageManager": "pnpm@10.34.6",
@@ -21,11 +21,12 @@
     "sg:fix": "node scripts/sg-fix.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}\"",
+    "db:migrate": "pnpm --filter @kridoc/web db:migrate",
     "db:rebuild": "pnpm --filter @kridoc/web db:rebuild"
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.0",
-    "@krizaka/config": "^2.0.0",
+    "@krizaka/config": "^2.1.0",
     "@krizaka/i18n": "^0.2.9",
     "@playwright/test": "^1.65.1",
     "prettier": "^3.9.10",
