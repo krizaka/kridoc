@@ -16,8 +16,8 @@ importers:
         specifier: 0.51.0
         version: 0.51.0
       '@krizaka/config':
-        specifier: ^2.1.0
-        version: 2.1.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
+        specifier: ^2.2.0
+        version: 2.2.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
       '@krizaka/i18n':
         specifier: ^0.2.9
         version: 0.2.9(react@19.3.1)(typescript@5.9.3)
@@ -37,17 +37,17 @@ importers:
   apps/web:
     dependencies:
       '@krizaka/api-keys':
-        specifier: ^2.1.0
-        version: 2.1.0(vitest@5.0.5)
+        specifier: ^2.2.0
+        version: 2.2.0(vitest@5.0.5)
       '@krizaka/audit':
-        specifier: ^2.1.0
-        version: 2.1.0(vitest@5.0.5)(zod@4.6.7)
+        specifier: ^2.2.0
+        version: 2.2.0(vitest@5.0.5)(zod@4.6.7)
       '@krizaka/auth':
-        specifier: ^2.1.0
-        version: 2.1.0(vitest@5.0.5)(zod@4.6.7)
+        specifier: ^2.2.0
+        version: 2.2.0(vitest@5.0.5)(zod@4.6.7)
       '@krizaka/db':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.2.0
+        version: 2.2.0
       '@krizaka/fonts':
         specifier: 0.5.4
         version: 0.5.4
@@ -61,26 +61,26 @@ importers:
         specifier: ^0.4.1
         version: 0.4.1
       '@krizaka/org':
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.2.0
+        version: 2.2.0
       '@krizaka/query':
         specifier: ^0.4.0
         version: 0.4.0(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.6(@babel/core@7.29.7)(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react@19.3.1)
       '@krizaka/rate-limit':
-        specifier: ^2.1.0
-        version: 2.1.0(vitest@5.0.5)(zod@4.6.7)
+        specifier: ^2.2.0
+        version: 2.2.0(vitest@5.0.5)(zod@4.6.7)
       '@krizaka/settings':
-        specifier: ^2.1.0
-        version: 2.1.0(zod@4.6.7)
+        specifier: ^2.2.0
+        version: 2.2.0(zod@4.6.7)
       '@krizaka/storage':
-        specifier: ^2.1.0
-        version: 2.1.0(vitest@5.0.5)(zod@4.6.7)
+        specifier: ^2.2.0
+        version: 2.2.0(vitest@5.0.5)(zod@4.6.7)
       '@krizaka/tailwind':
         specifier: ^5.19.0
         version: 5.19.0(@krizaka/tokens@5.19.0)(@krizaka/ui@5.19.0)(tailwindcss@4.3.3)
       '@krizaka/time':
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.2.0
+        version: 2.2.0
       '@krizaka/tokens':
         specifier: ^5.19.0
         version: 5.19.0
@@ -107,8 +107,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0
       '@krizaka/config':
-        specifier: ^2.1.0
-        version: 2.1.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
+        specifier: ^2.2.0
+        version: 2.2.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -816,8 +816,8 @@ packages:
     resolution: {integrity: sha512-GzwXMti1MDml7LpV7E9bxXst/kXapPf9yiOPbO1CaxpZrIzzz7JWFttCXgX6CEgz6mbuk2v2No+O56vMHloj8g==}
     engines: {node: '>=22'}
 
-  '@krizaka/api-keys@2.1.0':
-    resolution: {integrity: sha512-qq7/NYc9z/cEcPmygWtpeeerWToFnBhUcvoWPIHKib9aV0dqcyPRLqfNqtOseZbZUexK1I1tplpCOzoYiNIbhw==}
+  '@krizaka/api-keys@2.2.0':
+    resolution: {integrity: sha512-YNuOpgfV+xYkPfPT4Oih7em2Rz1JnwvNrf67TC8CjwaqkOLUoZ49k23aWXSUAv/UYX2+mmwt5O3YesYL89oOQA==}
     engines: {node: '>=22'}
     peerDependencies:
       vitest: '>=4'
@@ -825,8 +825,8 @@ packages:
       vitest:
         optional: true
 
-  '@krizaka/audit@2.1.0':
-    resolution: {integrity: sha512-ByP1dgMy+L6PqAIe4/jxu5eQ0nCfcp/kvLVcDHouFvRrVn6DLryExuTCU9ch36tGQDk7SUk/hnpjq6Rq7DYcuw==}
+  '@krizaka/audit@2.2.0':
+    resolution: {integrity: sha512-IK0B7Bk1tPdqR8JMIXjkDv4bVrbZQaf4v8SmUy1x4G3u2fTkdGS8Ro69kDctD1IpAk9xVMxHOCBWi/0yaip/ew==}
     engines: {node: '>=22'}
     peerDependencies:
       vitest: '>=4'
@@ -835,8 +835,8 @@ packages:
       vitest:
         optional: true
 
-  '@krizaka/auth@2.1.0':
-    resolution: {integrity: sha512-zeYpGqeZsUbtQr5W3KmR0TImhmeInWLunc+UHhwKI1zFczRK6Ox+0FVFL2jGLymZ7g555q+aWjL54uuhto6F1A==}
+  '@krizaka/auth@2.2.0':
+    resolution: {integrity: sha512-sf+RiaWNJ31tWcIDX0F9z95Do1g/r8Gv0ZcMj47P/neiN6azlWF37jj4Q/4g3DJYtWytTUCkwhV9Go/YQVJyWQ==}
     engines: {node: '>=22'}
     peerDependencies:
       vitest: '>=4'
@@ -847,8 +847,8 @@ packages:
       zod:
         optional: true
 
-  '@krizaka/config@2.1.0':
-    resolution: {integrity: sha512-bT8ceIPFrGEoj0dfQHqAzxw0viUxN3T1+rEbWsk950UhpO3yaQRGy4e5xk7y8sGer70I6IEemzAdY1eB0wxNHA==}
+  '@krizaka/config@2.2.0':
+    resolution: {integrity: sha512-qyv5X4zq51jZKj4HTaOiw+05pa9s9IvX3LcSq2XxmFTsHORf7LQmrCK/PPixY8tSY6sZsPsY+4h/49RKycCh1A==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -867,8 +867,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@krizaka/db@2.1.0':
-    resolution: {integrity: sha512-/4GrhW6CthyYWgH6HP5IJ+i8JJCIYa99Y+s6vKseXhRfQmi3SU2Ncygiqm/FIOnROHnZdqItIl2HjTvLpX4/fQ==}
+  '@krizaka/db@2.2.0':
+    resolution: {integrity: sha512-SWnZeWsE4P4/HSoFHIHm1dX/VZ9CnkcmeR3urN91i9Io5Cw97ytL4TBBwd294xREwV3X81hFlwrTl9V5WeZiww==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -903,8 +903,8 @@ packages:
     resolution: {integrity: sha512-mxk3T8OBwdHYC2nJMUDqNzts3mu2gcvdcqZ7qBFRq64D8cfxqR1d3hTy6lYpMjyCnxmsuBBZ6ACrc1+tlnjB8g==}
     engines: {node: '>=22'}
 
-  '@krizaka/org@2.1.0':
-    resolution: {integrity: sha512-1h1UIVy5lM9Q81vviNEu9966O01H6S7SBedhhULv1R6NaxJ+yvrkzXlpohgV8tHx73TZq/iHcwgzG6xtHPOTiQ==}
+  '@krizaka/org@2.2.0':
+    resolution: {integrity: sha512-bJJeMv6r5W6ruT9IMf1ssY0ecrn2eSe7ybt9vHv5yRGRho9eAwyjxBoJZVIhOPXeHPvk/eVlTxPferyiSXEyDQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -936,8 +936,8 @@ packages:
       next:
         optional: true
 
-  '@krizaka/rate-limit@2.1.0':
-    resolution: {integrity: sha512-+Enotb/Gime7U0PR4t1rs7bbQakV6I/fbuAzw0X3VVDZKW6gl0VOA3DtkcdV+mwUWf8ZXzAYY3uIIwo/SUbi9w==}
+  '@krizaka/rate-limit@2.2.0':
+    resolution: {integrity: sha512-qkn+J1zao46Oy8JCyX+cO6WcSW7BzPCuxaW81V/lJABqGaFfWXfxnheWueu1F7zGGcVaA3CjQkRBRZ6vAVAbmg==}
     engines: {node: '>=22'}
     peerDependencies:
       vitest: '>=4'
@@ -960,14 +960,14 @@ packages:
       pg:
         optional: true
 
-  '@krizaka/settings@2.1.0':
-    resolution: {integrity: sha512-BwVvqCCQMMHfsngjBKj0GRvG9aUNf/jpA7YHr+FeEP6nm00X4EqD1qLlz60NNwC/sLgfokdWnAJ8kb6HTXvonw==}
+  '@krizaka/settings@2.2.0':
+    resolution: {integrity: sha512-mwv7Muj6dAic51CiiAzZR9NOiYA51WpRN3X2+cxt9oQxUpQTlToyMNAaekeu8b0KONVuh7OpZIY5xiDsUUPxPg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: '>=3.23'
 
-  '@krizaka/storage@2.1.0':
-    resolution: {integrity: sha512-hjbnRokD/ZtrABXWNr6Jy8HxKmIB0UshzexGuoKi4TIi82kqBhfRayDSHQATqRZD6I6tnggWLqlGOYCzbkIWTg==}
+  '@krizaka/storage@2.2.0':
+    resolution: {integrity: sha512-cLFXVNoTelRpKrHWF3wF84UrmOfDxglZbV01p0ybjVUYtTZiUz39w+X1B0EW1APc+F8OC7IcbqTLn2AkrH0k+Q==}
     engines: {node: '>=22'}
     peerDependencies:
       opendal: '>=0.49.13 <0.50'
@@ -989,8 +989,8 @@ packages:
       '@krizaka/ui': ^5.19.0
       tailwindcss: ^4.1
 
-  '@krizaka/time@2.1.0':
-    resolution: {integrity: sha512-xstqQ5m12jU1zU3XWbfpnc49ZTd2AamU99g3jvCUpTPvW11xfXbGDY6KGc5H1PJ3uH2uBThe4Z5bZCvtElKQMw==}
+  '@krizaka/time@2.2.0':
+    resolution: {integrity: sha512-rKXwSNSXZPk7HjQF/aBxCN5/SeBw53WzBbyarJcIywuyBX5Nzgc/sPAIbPlCw7tyE8R51RiZpf0vUVOtasjkhA==}
     engines: {node: '>=22'}
 
   '@krizaka/tokens@5.19.0':
@@ -5135,33 +5135,33 @@ snapshots:
     dependencies:
       axe-core: 4.11.0
 
-  '@krizaka/api-keys@2.1.0(vitest@5.0.5)':
+  '@krizaka/api-keys@2.2.0(vitest@5.0.5)':
     dependencies:
-      '@krizaka/db': 2.1.0
+      '@krizaka/db': 2.2.0
       date-fns: 4.4.0
     optionalDependencies:
       vitest: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  '@krizaka/audit@2.1.0(vitest@5.0.5)(zod@4.6.7)':
+  '@krizaka/audit@2.2.0(vitest@5.0.5)(zod@4.6.7)':
     dependencies:
-      '@krizaka/db': 2.1.0
-      '@krizaka/settings': 2.1.0(zod@4.6.7)
+      '@krizaka/db': 2.2.0
+      '@krizaka/settings': 2.2.0(zod@4.6.7)
       date-fns: 4.4.0
       zod: 4.6.7
     optionalDependencies:
       vitest: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  '@krizaka/auth@2.1.0(vitest@5.0.5)(zod@4.6.7)':
+  '@krizaka/auth@2.2.0(vitest@5.0.5)(zod@4.6.7)':
     dependencies:
-      '@krizaka/db': 2.1.0
-      '@krizaka/settings': 2.1.0(zod@4.6.7)
-      '@krizaka/time': 2.1.0
+      '@krizaka/db': 2.2.0
+      '@krizaka/settings': 2.2.0(zod@4.6.7)
+      '@krizaka/time': 2.2.0
       date-fns: 4.4.0
     optionalDependencies:
       vitest: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       zod: 4.6.7
 
-  '@krizaka/config@2.1.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)':
+  '@krizaka/config@2.2.0(eslint-config-next@16.4.6(@typescript-eslint/parser@8.72.0(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(typescript@5.9.3))(eslint@10.13.0(jiti@2.7.0))(prettier@3.9.10)(typescript@5.9.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.13.0(jiti@2.7.0))
       dependency-cruiser: 18.7.0
@@ -5182,7 +5182,7 @@ snapshots:
 
   '@krizaka/db@0.4.0': {}
 
-  '@krizaka/db@2.1.0': {}
+  '@krizaka/db@2.2.0': {}
 
   '@krizaka/fonts@0.5.4': {}
 
@@ -5199,7 +5199,7 @@ snapshots:
 
   '@krizaka/intl@0.4.1': {}
 
-  '@krizaka/org@2.1.0': {}
+  '@krizaka/org@2.2.0': {}
 
   '@krizaka/organize@0.6.1(vitest@5.0.5)':
     dependencies:
@@ -5234,11 +5234,11 @@ snapshots:
       - react-router
       - react-router-dom
 
-  '@krizaka/rate-limit@2.1.0(vitest@5.0.5)(zod@4.6.7)':
+  '@krizaka/rate-limit@2.2.0(vitest@5.0.5)(zod@4.6.7)':
     dependencies:
-      '@krizaka/db': 2.1.0
-      '@krizaka/settings': 2.1.0(zod@4.6.7)
-      '@krizaka/time': 2.1.0
+      '@krizaka/db': 2.2.0
+      '@krizaka/settings': 2.2.0(zod@4.6.7)
+      '@krizaka/time': 2.2.0
     optionalDependencies:
       vitest: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       zod: 4.6.7
@@ -5247,16 +5247,16 @@ snapshots:
     optionalDependencies:
       pg: 8.23.1
 
-  '@krizaka/settings@2.1.0(zod@4.6.7)':
+  '@krizaka/settings@2.2.0(zod@4.6.7)':
     dependencies:
-      '@krizaka/db': 2.1.0
-      '@krizaka/org': 2.1.0
+      '@krizaka/db': 2.2.0
+      '@krizaka/org': 2.2.0
       zod: 4.6.7
 
-  '@krizaka/storage@2.1.0(vitest@5.0.5)(zod@4.6.7)':
+  '@krizaka/storage@2.2.0(vitest@5.0.5)(zod@4.6.7)':
     dependencies:
-      '@krizaka/db': 2.1.0
-      '@krizaka/settings': 2.1.0(zod@4.6.7)
+      '@krizaka/db': 2.2.0
+      '@krizaka/settings': 2.2.0(zod@4.6.7)
       arctic: 3.7.0
     optionalDependencies:
       vitest: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -5268,7 +5268,7 @@ snapshots:
       '@krizaka/ui': 5.19.0(@krizaka/query@0.4.0(@types/react@19.3.0)(csstype@3.2.3)(next@16.4.6(@babel/core@7.29.7)(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react@19.3.1))(@krizaka/tailwind@5.19.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.3)(vitest@5.0.5)
       tailwindcss: 4.3.3
 
-  '@krizaka/time@2.1.0':
+  '@krizaka/time@2.2.0':
     dependencies:
       date-fns: 4.4.0
 
