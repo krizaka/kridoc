@@ -21,10 +21,10 @@ describe("one-contact-path: every contact link goes to krizaka.com's contact pag
   it("every contact link of the home is the one contact address", async () => {
     for (const locale of LOCALES) {
       const html = await homeHtml(locale);
-      // The hero's action and the closing's are counted as the home's (krizaka-internal#8650), the footer's entry as the site's.
+      // The bar's action, the hero's and the closing's are counted as the home's (krizaka-internal#8650), the footer's entry as the site's.
       const { home, site } = CONTACT_SOURCE;
       expect(linksOf(html).filter((href) => href.includes("/contact"))).toEqual(
-        [home, home, site].map((source) => contactUrl(locale, source)),
+        [home, home, home, site].map((source) => contactUrl(locale, source)),
       );
       expect(html).not.toContain("mailto:");
     }

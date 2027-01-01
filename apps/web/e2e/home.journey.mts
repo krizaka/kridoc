@@ -22,7 +22,8 @@ const settled = (page: Page) =>
   });
 
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
-const stateOf = (page: Page, t: typeof fr) => page.getByText(`${t.home.status}. ${t.home.access}`).first();
+/** The state of the product, said over the title. */
+const stateOf = (page: Page, t: typeof fr) => page.getByText(t.home.hero.eyebrow);
 
 /** The page at a size and in a theme, once its faces are loaded. */
 async function open(page: Page, locale: string, size: [number, number], colorScheme: "light" | "dark" = "light") {
@@ -93,7 +94,7 @@ test.describe("the home", () => {
           // Each verdict is another state of the page: accepted, refused, pending.
           for (const [index, { tab, name }] of Object.values(t.home.file.cases).entries()) {
             await files(page).nth(index).click();
-            await expect(page.locator(".kz-lane-end").first()).toContainText(name);
+            await expect(page.locator(".kz-lane-from")).toContainText(name);
             await settled(page);
             expect(await auditPage(page), `/${locale}, ${colorScheme}, ${width} px, « ${tab} »`).toEqual([]);
           }
@@ -132,16 +133,13 @@ test.describe("the home", () => {
     }
   });
 
-  test("the map says its places in words, and takes no key", async ({ page }) => {
+  test("the planned place is said in words, and takes no key", async ({ page }) => {
     for (const [locale, t] of HOMES)
       for (const width of [360, 1440]) {
         await open(page, locale, [width, 900]);
         const section = page.locator("section").filter({ has: page.locator("#lieux") });
-        for (const { name, detail } of Object.values(t.home.places.cities)) {
-          const place = section.getByRole("listitem").filter({ hasText: name });
-          await expect(place).toBeVisible();
-          await expect(place).toContainText(detail);
-        }
+        await expect(section.getByText(t.home.places.name)).toBeVisible();
+        await expect(section).toContainText(t.home.places.detail);
         await expect(section.locator("a, button, input, select, [tabindex]")).toHaveCount(0);
       }
   });
@@ -208,7 +206,7 @@ test.describe("the home", () => {
         reached.push(seen.name);
       }
       expect(reached).toContain(t.home.bar.rules);
-      expect(reached.filter((name) => name === t.home.contact)).toHaveLength(3);
+      expect(reached.filter((name) => name === t.home.contact)).toHaveLength(4);
     }
   });
 

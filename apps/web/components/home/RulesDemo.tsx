@@ -21,14 +21,30 @@ export interface RulesDemoProps {
     history: string;
     empty: string;
     to: string;
+    types: string;
   };
+  /** The accepted types, by name: fixed, beside the two settings. */
+  types: readonly string[];
 }
 
 /** Two of the storage settings to move, on a made-up account: each change leaves its line. Nothing is sent. */
-export function RulesDemo({ retention, size, words }: Readonly<RulesDemoProps>) {
+export function RulesDemo({ retention, size, words, types }: Readonly<RulesDemoProps>) {
   const inMegabytes = (count: number) => format(words.megabytes, { count });
   return (
     <SettingHistory
+      look="card"
+      aside={
+        <div className="grid gap-2">
+          <p>{words.types}</p>
+          <ul className="flex flex-wrap gap-2">
+            {types.map((type) => (
+              <li key={type} className="rounded-md border border-border-default px-3 py-1 text-body-sm">
+                {type}
+              </li>
+            ))}
+          </ul>
+        </div>
+      }
       settings={[
         {
           id: "retention",

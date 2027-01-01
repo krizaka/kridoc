@@ -45,9 +45,7 @@ describe("the links of the home", () => {
         `https://www.krizaka.com/${locale}/terms`,
       ]);
       const { page, publisher, legal } = FOOTER[locale];
-      expect(textOf(footer)).toBe(
-        `${page} ${publisher} Technologies Krizaka Inc. · NEQ 1182652231 · Montréal ${legal}`,
-      );
+      expect(textOf(footer)).toBe(`${page} ${publisher} Technologies Krizaka Inc. · Montréal ${legal}`);
     }
   });
   it("say « Nous contacter »", () => {

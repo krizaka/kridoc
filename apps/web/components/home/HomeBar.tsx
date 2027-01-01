@@ -16,7 +16,9 @@ import { ThemeToggle } from "@krizaka/ui/theme";
 import { anchorHref, HOME_SECTIONS } from "@/lib/home/anchors";
 import { type Locale, LOCALES, type Messages } from "@/lib/i18n";
 
-/** The bar: the mark, the page's sections, the theme and the language. No way in: sign-up and sign-in are closed. */
+import { ContactButton } from "./ContactButton";
+
+/** The bar: the mark, the page's sections, the theme, the language and the contact. No way in: sign-up and sign-in are closed. */
 export function HomeBar({ locale, t }: Readonly<{ locale: Locale; t: Messages["home"] }>) {
   const language = { label: t.language, current: locale, languages: languagesFor(`/${locale}`, LOCALES) };
   return (
@@ -36,6 +38,9 @@ export function HomeBar({ locale, t }: Readonly<{ locale: Locale; t: Messages["h
         <NavBarActions>
           <ThemeToggle label={t.theme} variant="ghost" className="size-11" />
           <NavBarLanguage {...language} className="[&>button]:h-11 [&>button]:font-sans [&>button]:uppercase" />
+          <span className="hidden lg:inline-flex">
+            <ContactButton locale={locale} label={t.contact} />
+          </span>
           <NavBarMobile openLabel={t.bar.openMenu} closeLabel={t.bar.closeMenu}>
             {HOME_SECTIONS.map((section) => (
               <NavBarMobileLink key={section} href={anchorHref(section)}>
