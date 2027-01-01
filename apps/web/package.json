@@ -18,6 +18,8 @@
     "storage:types": "esbuild scripts/storage-api-types.mts --bundle --platform=node --format=esm --packages=external --log-level=warning --outfile=node_modules/.cache/storage-api-types.mjs && node node_modules/.cache/storage-api-types.mjs",
     "storage:client": "esbuild scripts/storage-client.mts --bundle --platform=node --format=esm '--external:@krizaka/*' --external:pg --external:zod --log-level=warning --outfile=node_modules/.cache/storage-client.mjs && node node_modules/.cache/storage-client.mjs",
     "storage:sweep": "esbuild scripts/storage-sweep.mts --bundle --platform=node --format=esm '--external:@krizaka/*' --external:pg --external:zod --log-level=warning --outfile=node_modules/.cache/storage-sweep.mjs && node node_modules/.cache/storage-sweep.mjs",
+    "db:bundle": "esbuild scripts/db-migrate.mts --bundle --platform=node --format=esm --external:pg-native \"--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --log-level=warning --outfile=dist/db/db-migrate.mjs",
+    "db:migrate": "pnpm run db:bundle && node dist/db/db-migrate.mjs",
     "db:rebuild": "esbuild scripts/db-rebuild.mts --bundle --platform=node --format=esm '--external:@krizaka/*' --external:pg --external:zod --log-level=warning --outfile=node_modules/.cache/db-rebuild.mjs && node node_modules/.cache/db-rebuild.mjs"
   },
   "dependencies": {

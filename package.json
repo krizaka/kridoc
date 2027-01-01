@@ -21,6 +21,7 @@
     "sg:fix": "node scripts/sg-fix.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,css}\"",
+    "db:migrate": "pnpm --filter @kridoc/web db:migrate",
     "db:rebuild": "pnpm --filter @kridoc/web db:rebuild"
   },
   "devDependencies": {
