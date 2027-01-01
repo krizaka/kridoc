@@ -49,6 +49,10 @@ jobs:
     envs:
       - key: NODE_ENV
         value: production
+      # Turned on with the web component's: on without an address, the step fails instead of leaving the new version on an old schema.
+      - key: DATABASE_ENABLED
+        scope: RUN_TIME
+        value: "off"
       - key: DATABASE_URL
         scope: RUN_TIME
         type: SECRET

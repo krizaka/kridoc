@@ -40,16 +40,15 @@ export async function readMigrations(dir: string = MIGRATIONS_DIR): Promise<Prod
   );
 }
 
-/** The file the migration stopped at. The message carries the database's code only: its own text may quote a row. */
+// @fixed: how long a release waits for a table or for another release before it gives up, a technical bound: past it the deploy
+// stops and the version in service keeps answering, instead of its queries queueing behind a schema change
+const LOCK_TIMEOUT_MS = 30_000;
+
+/** What stopped a release. The message carries the database's code only: its own text may quote a row or the connection. */
 export class MigrationError extends Error {
-  constructor(
-    readonly version: string,
-    cause: unknown,
-  ) {
-    const code = cause instanceof Error && "code" in cause ? String(cause.code) : "no code";
-    super(`migration stopped at ${version} (${code}): this file left no change, the files before it are applied`, {
-      cause,
-    });
+  constructor(what: string, cause?: unknown) {
+    const code = cause instanceof Error && "code" in cause ? ` (${String(cause.code)})` : "";
+    super(`${what}${code}`, { cause });
     this.name = "MigrationError";
   }
 }
@@ -61,17 +60,33 @@ export async function migrateDatabase(connect: Connect, dir?: string): Promise<s
     try {
       applied.push(...(await migrate(connect, [migration], { lockKey: MIGRATION_LOCK_KEY })));
     } catch (error) {
-      throw new MigrationError(migration.version, error);
+      throw new MigrationError(
+        `stopped at ${migration.version}, which left no change; the files before it are applied`,
+        error,
+      );
     }
   }
   return applied;
 }
 
+/** What a release needs of the environment: the database, and whether the app is about to use it. */
+export type ReleaseEnv = DatabaseEnv & { DATABASE_ENABLED?: "on" | "off" };
+
 /** What a release does to its database, as one line for the deploy's log: migrate in place, or nothing when there is no database. */
-export async function migrateRelease(env: DatabaseEnv, dir?: string): Promise<string> {
-  if (!env.DATABASE_URL) return "db:migrate: DATABASE_URL is not set, there is no database to migrate";
-  const pool = new pg.Pool(poolConfig(env));
+export async function migrateRelease(env: ReleaseEnv, dir?: string): Promise<string> {
+  if (!env.DATABASE_URL) {
+    if (env.DATABASE_ENABLED === "on") throw new MigrationError("the database is on and DATABASE_URL is not set");
+    return "db:migrate: DATABASE_URL is not set, there is no database to migrate";
+  }
+  const pool = new pg.Pool({ ...poolConfig(env), lock_timeout: LOCK_TIMEOUT_MS });
+  // A lost connection also rejects the query under way, which is what is reported. Unheard, the event would end the process first.
+  const heard = () => undefined;
+  pool.on("error", heard);
+  pool.on("connect", (client) => client.on("error", heard));
   try {
+    await pool.query("SELECT 1").catch((error: unknown) => {
+      throw new MigrationError("the database does not answer, nothing was changed", error);
+    });
     const applied = await migrateDatabase(() => connectionOf(pool), dir);
     return applied.length === 0 ? "db:migrate: the schema is up to date" : `db:migrate: applied ${applied.join(", ")}`;
   } finally {

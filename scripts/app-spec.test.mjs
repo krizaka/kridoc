@@ -22,6 +22,12 @@ test("the deploy migrates before it serves", () => {
   }
 });
 
+test("the step and the app turn the database on together", () => {
+  const enabled = (text) => /- key: DATABASE_ENABLED\n {8}scope: RUN_TIME\n {8}value: "(on|off)"/.exec(text)?.[1];
+  assert.ok(enabled(block("jobs")));
+  assert.equal(enabled(block("jobs")), enabled(block("services")));
+});
+
 test("the release step is never the one that empties a database", () => {
   assert.doesNotMatch(spec, /db[:-]rebuild/);
   assert.doesNotMatch(dockerfile, /db[:-]rebuild/);

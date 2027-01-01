@@ -11,7 +11,7 @@ try {
   console.error(
     error instanceof MigrationError
       ? `db:migrate: ${error.message}`
-      : "db:migrate failed before the first file: check DATABASE_URL and DATABASE_CA_CERT",
+      : "db:migrate: failed before the first file, check DATABASE_URL and DATABASE_CA_CERT",
   );
   process.exitCode = 1;
 }

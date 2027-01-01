@@ -42,6 +42,11 @@ describe("migrateRelease", () => {
       "db:migrate: DATABASE_URL is not set, there is no database to migrate",
     );
   });
+  it("refuses a database turned on without its address: the new version would serve on an old schema", async () => {
+    await expect(migrateRelease({ DATABASE_ENABLED: "on" })).rejects.toThrow(
+      "the database is on and DATABASE_URL is not set",
+    );
+  });
 });
 
 /** The key-ownership migration on a real PostgreSQL, with rows from before it. Never skipped: without DATABASE_URL it fails. */

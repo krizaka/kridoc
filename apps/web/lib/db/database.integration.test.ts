@@ -157,12 +157,17 @@ describe("a release on a database in service", () => {
         "ALTER TABLE document ADD COLUMN half text; UPDATE document SET title = 'x'; SELECT 1 / 0;",
     });
     await expect(migrateRelease({ DATABASE_URL: target }, broken)).rejects.toThrow(
-      "migration stopped at 2026-12-29-broken (22012)",
+      /^stopped at 2026-12-29-broken, .*\(22012\)$/,
     );
     expect({ documents: await rows(DOCUMENTS), versions: await rows(VERSIONS) }).toEqual(before);
     expect(
       await rows("SELECT 1 FROM information_schema.columns WHERE table_name = 'document' AND column_name = 'half'"),
     ).toEqual([]);
+  });
+
+  it("a connection lost on the way is an answer, not a crash", async () => {
+    const dir = folderOf(EARLIER, { "2026-12-29-lost.sql": "SELECT pg_terminate_backend(pg_backend_pid());" });
+    await expect(migrateRelease({ DATABASE_URL: target }, dir)).rejects.toThrow(/^stopped at 2026-12-29-lost/);
   });
 
   it("a later version keeps the rows", async () => {
