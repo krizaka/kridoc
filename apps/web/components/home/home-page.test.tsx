@@ -22,12 +22,14 @@ import { RETENTION_STEP } from "./RulesDemo";
 /* The home of www.kridoc.com (krizaka-internal#8650): the validated words, no door, no dead anchor. */
 const HERO = {
   fr: {
+    short: "En développement, sur invitation",
     title: "Contrôlés, chiffrés, gardés au Canada.",
     lead: "Kridoc contrôlera, chiffrera et gardera au Canada les documents que vos clients vous confient.",
     state:
       "En développement. Accès sur invitation\u00a0: les inscriptions et la connexion sont fermées, et ouvriront quand notre objectif sera atteint.",
   },
   en: {
+    short: "In development, by invitation",
     title: "Checked, encrypted, kept in Canada.",
     lead: "Kridoc will check, encrypt and keep in Canada the documents your clients entrust to you.",
     state:
@@ -53,7 +55,21 @@ describe("the home", () => {
       expect(textOf(pieceOf(html, "<h1", "</h1>"))).toBe(HERO[locale].title);
       const hero = textOf(pieceOf(html, "<main", "</header>"));
       expect(hero).toContain(HERO[locale].lead);
-      expect(hero).toContain(HERO[locale].state);
+      expect(hero).toContain(HERO[locale].short);
+      expect(textOf(html)).toContain(HERO[locale].state);
+    }
+  });
+
+  it("each word of the title takes its line from the lane, and the falcon wears Krizaka's own colours", async () => {
+    for (const locale of LOCALES) {
+      const html = await homeHtml(locale);
+      const title = pieceOf(html, "<h1", "</h1>");
+      for (const state of ["data-gate=scan", "data-gate=seal", ".kz-lane-to[data-reached]"])
+        expect(title).toContain(`group-has-[${state.startsWith(".") ? state : `[${state}][data-shows=passed]`}]/home`);
+      const lane = sectionOf(html, "fichier");
+      for (const read of ['data-gate="scan"', 'data-gate="seal"', "data-reached", 'data-shows="passed"'])
+        expect(lane).toContain(read);
+      expect(lane).toContain("#ff9f00");
     }
   });
 
@@ -66,7 +82,7 @@ describe("the home", () => {
       expect(Object.keys(cases)).toHaveLength(5);
     }
     const rulesOf = async () => textOf(sectionOf(await homeHtml("fr"), "regles"));
-    expect(await rulesOf()).toMatch(/De 30 jours à 10 ans .*De 1 Mo à 100 Mo .*PDF, PNG, JPEG, WebP/);
+    expect(await rulesOf()).toMatch(/30 jours ?10 ans.*1 Mo ?100 Mo.*PDF ?PNG ?JPEG ?WebP/);
 
     // The bounds change in the registry: the home says the new ones.
     const real = storageSettings.defOf.bind(storageSettings);
@@ -80,7 +96,7 @@ describe("the home", () => {
       .mockImplementation(((key: Parameters<typeof real>[0]) => ({ ...real(key), ...moved[key] })) as typeof real);
     const after = await rulesOf();
     registry.mockRestore();
-    expect(after).toMatch(/De 60 jours à 4 ans .*De 5 Mo à 90 Mo /);
+    expect(after).toMatch(/60 jours ?4 ans.*5 Mo ?90 Mo/);
     expect(after).toContain("40 Mo");
     expect(after).not.toMatch(/PNG|JPEG|WebP|100 Mo|10 ans/);
   });

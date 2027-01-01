@@ -87,7 +87,7 @@ export function llmsText(): string {
 ## Key pages
 
 - [${home.title} (fr)](${SITE_URL}/fr)
-- [${home.title} (en)](${SITE_URL}/en): ${home.hero.checked} ${home.hero.kept} ${closedState(home)}
+- [${home.title} (en)](${SITE_URL}/en): ${home.hero.checked} ${home.hero.sealed} ${home.hero.kept} ${closedState(home)}
 
 ## Publisher
 

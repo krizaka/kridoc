@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 
 import { ContactButton } from "@/components/home/ContactButton";
 import { FileChecks } from "@/components/home/FileChecks";
+import { HeroWords } from "@/components/home/HeroWords";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HomePlaces } from "@/components/home/HomePlaces";
@@ -35,30 +36,35 @@ export default async function Home({ params }: HomeProps) {
   return (
     // One width for the whole page: the bar, the h1, the lane, the headings and the footer (the frame's own knob).
     // The bar takes its own place above the hero, so the hero only adds the air under it.
-    <div className="[--kz-hero-top:clamp(2.5rem,5vw,4rem)] [--kz-page-max:80rem]">
+    <div className="group/home [--kz-hero-bottom:0.5rem] [--kz-hero-top:clamp(2.5rem,5vw,4rem)] [--kz-page-max:70rem]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd(locale)) }} />
       <SkipLink href={anchorHref("content")}>{t.home.bar.skip}</SkipLink>
       <HomeBar locale={locale} t={t.home} />
       <main id={HOME_ANCHOR.content}>
         <PageHero
           backdrop="none"
+          eyebrow={<span className="font-sans text-body-sm text-fg-secondary">{hero.eyebrow}</span>}
           title={
-            <span className="lg:text-display-2xl lg:font-bold">
-              {hero.checked} <span className="inline-block text-accent">{hero.kept}</span>
+            <span className="text-[clamp(2.125rem,6.4vw,4.875rem)] leading-[1.1] font-extrabold tracking-tight">
+              <HeroWords words={hero} />
             </span>
           }
-          lead={hero.lead}
+          lead={
+            <span className="mt-1.5 mb-3 block max-w-[34em] text-[clamp(1.125rem,2vw,1.3125rem)] leading-normal">
+              {hero.lead}
+            </span>
+          }
           stack
         >
           <ContactButton locale={locale} label={contact} />
-          <p className="m-0 max-w-prose text-body-sm text-pretty text-fg-secondary">{closedState(t.home)}</p>
         </PageHero>
         <FileChecks t={t} />
         <HomePlaces t={places} />
         <HomeRules t={rules} />
         <Page className="pt-4 pb-14 lg:pb-20">
-          <CtaPanel id={HOME_ANCHOR.closing} title={closing.title}>
+          <CtaPanel id={HOME_ANCHOR.closing} align="center" title={closing.title}>
             <ContactButton locale={locale} label={contact} />
+            <p className="m-0 w-full text-body-sm text-pretty text-fg-secondary">{closedState(t.home)}</p>
           </CtaPanel>
         </Page>
       </main>

@@ -31,10 +31,10 @@ const internalsIn = (text: string) =>
     .filter(([, pattern]) => pattern.test(text))
     .map(([kind]) => kind);
 
-/** The page as served, without what only draws it (classes, the marks' paths). */
+/** The page as served, without what only draws it (classes, the marks' paths and the empty `data-node` of an icon's dots). */
 const render = (page: ReactNode) =>
   renderToStaticMarkup(createElement(ThemeProvider, null, page))
-    .replaceAll(/ class="[^"]*"/g, "")
+    .replaceAll(/ class="[^"]*"| data-node=""/g, "")
     .replaceAll(/<path [^>]*>/g, "");
 
 async function publicTexts() {

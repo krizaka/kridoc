@@ -15,7 +15,7 @@
     "bar": {
       "home": "Kridoc, haut de la page",
       "file": "Le contrôle",
-      "places": "Où ils sont gardés",
+      "places": "Où ils seront gardés",
       "rules": "Les règles",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
@@ -23,7 +23,9 @@
       "skip": "Aller au contenu"
     },
     "hero": {
-      "checked": "Contrôlés, chiffrés,",
+      "eyebrow": "Vos documents et ceux de vos clients · En développement, sur invitation",
+      "checked": "Contrôlés,",
+      "sealed": "chiffrés,",
       "kept": "gardés au Canada.",
       "lead": "Kridoc contrôlera, chiffrera et gardera au Canada les documents que vos clients vous confient."
     },
@@ -36,6 +38,14 @@
     },
     "file": {
       "label": "Remettez un fichier à Kridoc.",
+      "prompt": "Remettez-lui :",
+      "caption": "Le sas : à part, hors de vos documents",
+      "hints": {
+        "size": "La limite, de {min} à {max} Mo",
+        "type": "Lu dans le fichier, pas dans son nom",
+        "scan": "Avant d’entrer dans vos documents",
+        "seal": "Avec la clé de votre compte"
+      },
       "gates": {
         "size": "Taille",
         "type": "Vrai type",
@@ -44,7 +54,8 @@
       },
       "destination": {
         "title": "Vos documents",
-        "detail": "Chiffrés, gardés au Canada"
+        "detail": "Chiffrés, gardés au Canada",
+        "entered": "Le bail y est entré."
       },
       "size": {
         "passed": "{size}, sous la limite",
@@ -110,29 +121,10 @@
       "note": "Fichiers d’exemple inventés. Les phrases entre guillemets sont celles que Kridoc affiche."
     },
     "places": {
-      "title": "Où vos documents sont gardés.",
-      "lead": "Kridoc est en développement. Le lieu prévu est Montréal. D’autres lieux sont possibles plus tard : vous ne choisissez pas encore.",
+      "title": "Où vos documents seront gardés.",
       "planned": "Lieu prévu",
-      "later": "Possible plus tard",
-      "cities": {
-        "montreal": {
-          "name": "Montréal",
-          "detail": "C’est là que vos documents seront gardés à l’ouverture. Ce stockage n’est pas encore en service."
-        },
-        "toronto": {
-          "name": "Toronto",
-          "detail": "Un autre lieu au Canada."
-        },
-        "calgary": {
-          "name": "Calgary",
-          "detail": "Dans l’Ouest canadien."
-        },
-        "paris": {
-          "name": "Paris",
-          "detail": "Pour des clients en France. Rien n’est décidé."
-        }
-      },
-      "note": "Carte indicative. Aucun de ces lieux ne se choisit aujourd’hui dans Kridoc."
+      "name": "Montréal",
+      "detail": "C’est là que vos documents seront gardés à l’ouverture. Ce stockage n’est pas encore en service."
     },
     "rules": {
       "title": "Vos règles, avec des bornes.",
@@ -143,7 +135,6 @@
       "days": "{count} jours",
       "years": "{count} ans",
       "megabytes": "{count} Mo",
-      "range": "De {min} à {max}",
       "history": "Historique, par l’administrateur d’un compte fictif",
       "empty": "Aucun changement.",
       "to": "devient",

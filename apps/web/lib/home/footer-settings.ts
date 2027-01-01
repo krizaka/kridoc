@@ -28,7 +28,6 @@ export const footerSettings = (locale: Locale, { home, footer }: FooterMessages)
   ],
   legal: {
     legalName: org.company.legalName,
-    neq: org.company.neq,
     city: org.company.city,
     showVersion: false,
     links: org.footer.legal.map(({ label, url }) => ({ label: label[locale], href: url[locale], external: true })),

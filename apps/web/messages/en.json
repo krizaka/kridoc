@@ -15,7 +15,7 @@
     "bar": {
       "home": "Kridoc, top of the page",
       "file": "The checks",
-      "places": "Where they are kept",
+      "places": "Where they will be kept",
       "rules": "The rules",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
@@ -23,7 +23,9 @@
       "skip": "Skip to content"
     },
     "hero": {
-      "checked": "Checked, encrypted,",
+      "eyebrow": "Your documents and your clients’ · In development, by invitation",
+      "checked": "Checked,",
+      "sealed": "encrypted,",
       "kept": "kept in Canada.",
       "lead": "Kridoc will check, encrypt and keep in Canada the documents your clients entrust to you."
     },
@@ -36,6 +38,14 @@
     },
     "file": {
       "label": "Hand Kridoc a file.",
+      "prompt": "Hand over:",
+      "caption": "The airlock: set apart, outside your documents",
+      "hints": {
+        "size": "The limit, from {min} to {max} MB",
+        "type": "Read in the file, not in its name",
+        "scan": "Before it enters your documents",
+        "seal": "With the key of your account"
+      },
       "gates": {
         "size": "Size",
         "type": "True type",
@@ -44,7 +54,8 @@
       },
       "destination": {
         "title": "Your documents",
-        "detail": "Encrypted, kept in Canada"
+        "detail": "Encrypted, kept in Canada",
+        "entered": "The lease is in."
       },
       "size": {
         "passed": "{size}, under the limit",
@@ -110,29 +121,10 @@
       "note": "Example files, made up. The sentences in quotation marks are the ones Kridoc shows."
     },
     "places": {
-      "title": "Where your documents are kept.",
-      "lead": "Kridoc is in development. The planned place is Montréal. Other places are possible later: you do not choose yet.",
+      "title": "Where your documents will be kept.",
       "planned": "Planned place",
-      "later": "Possible later",
-      "cities": {
-        "montreal": {
-          "name": "Montréal",
-          "detail": "This is where your documents will be kept when Kridoc opens. This storage is not in service yet."
-        },
-        "toronto": {
-          "name": "Toronto",
-          "detail": "Another place in Canada."
-        },
-        "calgary": {
-          "name": "Calgary",
-          "detail": "In Western Canada."
-        },
-        "paris": {
-          "name": "Paris",
-          "detail": "For clients in France. Nothing is decided."
-        }
-      },
-      "note": "The map is indicative. None of these places can be chosen in Kridoc today."
+      "name": "Montréal",
+      "detail": "This is where your documents will be kept when Kridoc opens. This storage is not in service yet."
     },
     "rules": {
       "title": "Your rules, within bounds.",
@@ -143,7 +135,6 @@
       "days": "{count} days",
       "years": "{count} years",
       "megabytes": "{count} MB",
-      "range": "From {min} to {max}",
       "history": "History, by the administrator of a made-up account",
       "empty": "No change yet.",
       "to": "becomes",
