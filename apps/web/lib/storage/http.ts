@@ -1,5 +1,6 @@
 import { STORAGE_CODE, StorageError } from "@krizaka/storage";
 
+import { closedAnswer } from "@/lib/access";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
 import { localeOfRequest, problemOf } from "@/lib/auth/http";
 import { storedFileHeaders } from "@/lib/http/stored-file";
@@ -15,9 +16,8 @@ const FROM_STORAGE: Partial<Record<string, DocumentErrorCode>> = {
   [STORAGE_CODE.typeMismatch]: DOCUMENT_ERROR.badType,
 };
 
-/** The accounts' refusals a document route can meet: the accounts feature off is the documents feature off (nothing is named). */
+/** The accounts' refusals a document route can meet. */
 const FROM_AUTH: Partial<Record<string, DocumentErrorCode>> = {
-  [AUTH_ERROR.accountsOff]: DOCUMENT_ERROR.documentsOff,
   [AUTH_ERROR.unauthenticated]: DOCUMENT_ERROR.unauthenticated,
 };
 
@@ -30,6 +30,8 @@ export function documentCodeOf(error: unknown): DocumentErrorCode {
 
 /** The one place a documents refusal becomes an HTTP answer: status from the code, words from the catalogue in the visitor's language. */
 export function documentRefusal(error: unknown, request: Request): Response {
+  const closed = closedAnswer(error);
+  if (closed) return closed;
   const code = documentCodeOf(error);
   // Only the kind of failure is logged: never a message (a provider's can carry a key), a title or a byte.
   if (code === DOCUMENT_ERROR.internal)

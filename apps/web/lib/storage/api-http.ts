@@ -1,6 +1,7 @@
 import { RateLimited } from "@krizaka/rate-limit";
 import { STORAGE_CODE, StorageError, type StoredObject } from "@krizaka/storage";
 
+import { closedAnswer } from "@/lib/access";
 import { localeOfRequest, problemOf } from "@/lib/auth/http";
 import { storedFileHeaders } from "@/lib/http/stored-file";
 import { getDictionary } from "@/lib/i18n";
@@ -36,6 +37,8 @@ function refusalHeaders(error: unknown, code: StorageApiErrorCode): Record<strin
 
 /** The one place a storage API refusal becomes an HTTP answer: status from the code, words from the catalogue. */
 export function storageApiRefusal(error: unknown, request: Request, requestId?: string): Response {
+  const closed = closedAnswer(error);
+  if (closed) return closed;
   const code = storageApiCodeOf(error);
   // Only the kind of failure is logged: never a message (a provider's can carry a key), a token or a byte.
   if (code === STORAGE_API_ERROR.internal)

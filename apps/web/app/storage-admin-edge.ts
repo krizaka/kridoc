@@ -18,7 +18,7 @@ export interface StorageAdminRuntime {
   actorOf(headers: Headers): Promise<AdminActor>;
 }
 
-/** Builds the storage admin; refuses when the accounts are off (before anything else: no session is read). The only place that reads the environment for it. */
+/** Builds the storage admin; refuses when the product is closed (before anything else: no session is read). The only place that reads the environment for it. */
 export function storageAdminRuntime(env: Env = readEnv()): StorageAdminRuntime {
   const { sessions } = accountsRuntime(env);
   const trail = storageTrailOf(env);

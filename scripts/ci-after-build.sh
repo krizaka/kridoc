@@ -3,9 +3,11 @@
 # on the built site, and the routes of the DO spec (no list of routes: krizaka-deploy routes).
 set -euo pipefail
 export NODE_ENV=production PORT=3000
-# The keys the production boot requires (PRODUCTION_REQUIREMENTS in apps/web/lib/env.ts), as throwaway CI values: the database feature stays off (DATABASE_ENABLED), so none is used; the accounts feature stays off too (AUTH_ENABLED), so the session secret is a placeholder.
+# Closed, as production is (APP_ACCESS): no account, so no database. The other keys the boot can require (PRODUCTION_REQUIREMENTS in
+# apps/web/lib/env.ts) are throwaway CI values nothing reads.
+export APP_ACCESS=closed DATABASE_ENABLED=off
 export DATABASE_URL=postgresql://ci:ci-only-password@localhost:5432/ci DATABASE_CA_CERT=ci-placeholder
-export AUTH_ENABLED=off AUTH_SESSION_SECRET=ci-only-placeholder-not-a-real-secret-0000
+export AUTH_SESSION_SECRET=ci-only-placeholder-not-a-real-secret-0000
 # The documents feature stays off too (MEDIA_STORAGE_ENABLED): its provider, tenant, root key and bucket keys are placeholders nothing reads.
 export MEDIA_STORAGE_ENABLED=off MEDIA_STORAGE_PROVIDER=s3 MEDIA_DOCUMENTS_TENANT=kridoc-ci MEDIA_VAULT_KEY=ci-placeholder
 export MEDIA_S3_ENDPOINT=https://tor1.digitaloceanspaces.com MEDIA_S3_REGION=tor1 MEDIA_S3_BUCKET=ci-placeholder

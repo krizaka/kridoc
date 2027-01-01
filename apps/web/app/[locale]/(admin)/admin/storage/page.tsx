@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
+import { leaveWhenClosed } from "@/app/account-pages-edge";
 import { storageAdminRuntime } from "@/app/storage-admin-edge";
 import { systemClock } from "@/app/system-clock";
 import { SignedInShell } from "@/components/SignedInShell";
 import { StorageSettingsForm } from "@/components/StorageSettingsForm";
 import { ACCOUNT_ROLE } from "@/lib/auth/account-store";
 import { AUTH_ERROR, AuthError } from "@/lib/auth/errors";
-import { readEnv } from "@/lib/env";
 import { asLocale, format, getDictionary, type Messages } from "@/lib/i18n";
 import { SHELL_PAGE } from "@/lib/shell-page";
 import { storageAuditEventOf } from "@/lib/storage/storage-audit-view";
@@ -73,12 +73,12 @@ function formPropsOf(t: Messages["storageAdmin"], settings: StorageSettingView[]
 }
 
 /**
- * The storage settings of Kridoc's administrator, on @krizaka/ui. Not found while the accounts are off, and for anyone who is not an
+ * The storage settings of Kridoc's administrator, on @krizaka/ui. The closed page while the product is closed; not found for anyone who is not an
  * administrator (the screen is not even named); a visitor without a session goes to the sign-in.
  */
 export default async function StorageAdminPage({ params }: Readonly<{ params: Promise<{ locale: string }> }>) {
   const locale = asLocale((await params).locale);
-  if (readEnv().AUTH_ENABLED !== "on") notFound();
+  leaveWhenClosed(locale);
   const runtime = storageAdminRuntime();
   const actor = await administratorOf(runtime, locale);
   const dictionary = getDictionary(locale);

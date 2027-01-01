@@ -59,7 +59,7 @@ describe("Kridoc's documents through the routes", () => {
       MEDIA_STORAGE_PROVIDER: "local",
       MEDIA_STORAGE_ROOT: root,
       MEDIA_DOCUMENTS_TENANT: "kridoc-test",
-      AUTH_ENABLED: "on",
+      APP_ACCESS: "invitation",
       DATABASE_ENABLED: "on",
       DATABASE_URL: target.toString(),
       AUTH_SESSION_SECRET: SECRET,

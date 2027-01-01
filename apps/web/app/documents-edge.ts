@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { dbTenantKeyStore } from "@krizaka/storage";
 
+import { assertAccess, DOOR } from "@/lib/access";
 import { tokenOfRequest } from "@/lib/auth/session-cookie";
 import { databaseOf } from "@/lib/db/connection";
 import { createDocumentStore } from "@/lib/db/document-store";
@@ -27,8 +28,9 @@ export interface DocumentsRuntime {
   ownerOf(request: Request): Promise<string>;
 }
 
-/** Builds the documents feature; refuses when it is off (before anything else: no session is read). The only place that reads the environment for it. */
+/** Builds the documents feature; refuses when the product is closed or the feature off (before anything else: no session is read). The only place that reads the environment for it. */
 export function documentsRuntime(env: Env = readEnv()): DocumentsRuntime {
+  assertAccess(DOOR.session, env);
   if (env.MEDIA_STORAGE_ENABLED !== "on") throw new DocumentError(DOCUMENT_ERROR.documentsOff);
   const { sessions } = accountsRuntime(env);
   const { query } = databaseOf(env);

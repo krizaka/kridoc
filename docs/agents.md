@@ -29,16 +29,18 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   `account` and `session` (`infra/migrations/2026-11-16-accounts-sessions.sql`); ports and services in `apps/web/lib/auth/` (`account-store.ts`,
   `auth-service.ts`: sign-in with the lock after `SETTINGS.maxFailedSignIns` wrong passwords, sign-up, sign-out); the composition root is
   `apps/web/app/accounts-edge.ts`; routes `app/api/auth/{sign-in,sign-up,sign-out}` are thin; every refusal is an `AuthError` with a stable code,
-  mapped once in `lib/auth/http.ts` (Problem Details, words in `messages/*.json` under `auth.errors`). Off by default (`AUTH_ENABLED`): then every
-  account route and page answers 404 and nothing is required. On, production requires `DATABASE_ENABLED=on` and `AUTH_SESSION_SECRET` (32+ characters).
-  Sign-up is closed (`AUTH_SIGNUP=closed`, the default); the first administrator is made by `pnpm auth:create-admin` (`AUTH_ADMIN_EMAIL`,
+  mapped once in `lib/auth/http.ts` (Problem Details, words in `messages/*.json` under `auth.errors`). They follow `APP_ACCESS` (`lib/access.ts`,
+  krizaka-internal#8029). `closed`, the default: nobody signs in, administrators included, and nothing is required; the proxy serves the list of
+  `lib/public-routes.mjs` alone (403 `ACCESS_CLOSED`, or the closed page) and each way in refuses by itself (`assertAccess`). `invitation` or `open`:
+  production requires `DATABASE_ENABLED=on` and `AUTH_SESSION_SECRET` (32+ characters); only `open` lets anyone sign up. At `invitation`
+  the first administrator is made by `pnpm auth:create-admin` (`AUTH_ADMIN_EMAIL`,
   `AUTH_ADMIN_PASSWORD` from the environment, never argv). The rate-limit counters are in memory (one instance); a shared store is a follow-up. No password, hash or token is ever logged.
 - **Documents** (krizaka-internal#3719, design in [docs/design/storage-service.md](design/storage-service.md)): Kridoc's own documents, metadata in
   `document`, bytes in an `ObjectStore` of `@krizaka/storage` (`apps/web/lib/storage/object-store.ts`: a folder `<MEDIA_STORAGE_ROOT>/<tenant>/` in
   development, a bucket under `t/<tenant>/` in production). `document-service.ts` reaches a document only through its owner's row (another's is
   « not found »); the composition root is `apps/web/app/documents-edge.ts`; routes `app/api/documents` (list, upload) and `app/api/documents/[id]`
   (download, delete) are thin; refusals are `DocumentError`s mapped once in `lib/storage/http.ts` (words under `documents.errors`). Limits are
-  `SETTINGS.documents`. Off by default (`MEDIA_STORAGE_ENABLED`): every document route answers 404. On, production requires `AUTH_ENABLED=on`,
+  `SETTINGS.documents`. Off by default (`MEDIA_STORAGE_ENABLED`): every document route answers 404. On, production requires an access that is not closed,
   `MEDIA_STORAGE_PROVIDER=s3`, `MEDIA_DOCUMENTS_TENANT` and the `MEDIA_S3_*` settings with a Canadian region (Law 25). No live bucket in CI: the
   bucket adapter runs `objectStoreContract` on a fake S3.
 - **Operating the storage API**: one JSON call line per call (`callLineOf`, written by `storage-api-edge.ts`), SLO and incidents in [docs/runbooks/storage-api.md](runbooks/storage-api.md).

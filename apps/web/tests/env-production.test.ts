@@ -54,7 +54,7 @@ describe("production environment", () => {
     expect(PRODUCTION_REQUIREMENTS.map((r) => r.key)).toEqual([
       "DATABASE_URL",
       "DATABASE_CA_CERT",
-      "AUTH_ENABLED",
+      "DATABASE_ENABLED",
       "AUTH_SESSION_SECRET",
       "MEDIA_STORAGE_ENABLED",
       "MEDIA_STORAGE_PROVIDER",
@@ -67,21 +67,21 @@ describe("production environment", () => {
       "MEDIA_S3_SECRET_ACCESS_KEY",
     ]);
   });
-  it("asks nothing for accounts while AUTH_ENABLED is off (the default)", () => {
+  it("asks nothing for accounts while the access is closed (the default)", () => {
     expect(productionProblems(production())).toEqual([]);
-    expect(productionProblems(production({ AUTH_ENABLED: "off" }))).toEqual([]);
+    expect(productionProblems(production({ APP_ACCESS: "closed" }))).toEqual([]);
   });
-  it("names the database feature and the session secret when accounts are on and they are missing", () => {
-    expect(productionProblems(production({ AUTH_ENABLED: "on" }))).toEqual([
-      "DATABASE_ENABLED is not on (the accounts feature needs the database)",
-      "AUTH_SESSION_SECRET is not set (the accounts feature is on)",
+  it("names the database feature and the session secret when there are accounts and they are missing", () => {
+    expect(productionProblems(production({ APP_ACCESS: "invitation" }))).toEqual([
+      "DATABASE_ENABLED is not on (the accounts need the database)",
+      "AUTH_SESSION_SECRET is not set (APP_ACCESS is not closed: there are accounts)",
     ]);
   });
   it("refuses a session secret shorter than the setting, without showing it", () => {
     const short = "x".repeat(SETTINGS.sessionSecretMinLength - 1);
     const problems = productionProblems(
       production({
-        AUTH_ENABLED: "on",
+        APP_ACCESS: "invitation",
         DATABASE_ENABLED: "on",
         DATABASE_URL: "postgresql://u:p@h/d",
         AUTH_SESSION_SECRET: short,
@@ -94,13 +94,23 @@ describe("production environment", () => {
     expect(
       productionProblems(
         production({
-          AUTH_ENABLED: "on",
+          APP_ACCESS: "invitation",
           DATABASE_ENABLED: "on",
           DATABASE_URL: "postgresql://u:p@h/d",
           AUTH_SESSION_SECRET: "s".repeat(SETTINGS.sessionSecretMinLength),
         }),
       ),
     ).toEqual([]);
+  });
+  it("the requirements follow the access", () => {
+    const site = { APP_PUBLIC_URL: "https://www.kridoc.com", APP_SEARCH_INDEXING: "on" };
+    expect(productionProblems(production({ ...site, APP_ACCESS: "closed" }))).toEqual([]);
+    for (const access of ["invitation", "open"]) {
+      const named = productionProblems(production({ ...site, APP_ACCESS: access })).map((p) => p.split(" ")[0]);
+      expect(named, access).toEqual(["DATABASE_ENABLED", "AUTH_SESSION_SECRET"]);
+      const on = production({ ...site, APP_ACCESS: access, DATABASE_ENABLED: "on" });
+      expect(productionProblems(on).join(" "), access).toContain("DATABASE_URL is not set");
+    }
   });
   it("asks for nothing in development and in tests", () => {
     expect(productionProblems(readEnv({ NODE_ENV: "development" }), [NEEDS_FEATURE_KEY])).toEqual([]);
@@ -121,7 +131,7 @@ describe("production environment", () => {
 
 /** The accounts on, as production has them before the documents feature can be. */
 const ACCOUNTS_ON = {
-  AUTH_ENABLED: "on",
+  APP_ACCESS: "invitation",
   DATABASE_ENABLED: "on",
   DATABASE_URL: "postgresql://u:p@h/d",
   AUTH_SESSION_SECRET: "s".repeat(SETTINGS.sessionSecretMinLength),
@@ -144,7 +154,7 @@ describe("production environment of the documents feature (krizaka-internal#3719
   });
   it("names the accounts, the provider, the tenant and every bucket setting when it is on and they are missing", () => {
     expect(productionProblems(production({ MEDIA_STORAGE_ENABLED: "on" }))).toEqual([
-      "AUTH_ENABLED is not on (the documents feature needs the accounts)",
+      "APP_ACCESS is closed (the documents feature needs the accounts)",
       "MEDIA_STORAGE_PROVIDER must be s3 in production (a local folder has no Canadian residency)",
       "MEDIA_DOCUMENTS_TENANT is not set (the installation's tenant id, e.g. kridoc-prod)",
       "MEDIA_VAULT_KEY is not set (the root key of the documents' keys)",

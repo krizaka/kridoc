@@ -110,6 +110,7 @@ describe("the storage API for products through its routes (krizaka-internal#3756
     clamd = scanner.server;
     root = await mkdtemp(join(tmpdir(), "kridoc-store-api-"));
     for (const [key, value] of Object.entries({
+      APP_ACCESS: "invitation",
       MEDIA_STORAGE_ENABLED: "on",
       MEDIA_STORAGE_PROVIDER: "local",
       MEDIA_STORAGE_ROOT: root,

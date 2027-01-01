@@ -1,6 +1,5 @@
 /** The refusals of the storage admin: a stable code each, its HTTP status said once here, its words in messages/<locale>.json (`storageAdmin.errors.<code>`). */
 export const STORAGE_ADMIN_ERROR = {
-  off: "ADMIN_OFF",
   unauthenticated: "UNAUTHENTICATED",
   forbidden: "FORBIDDEN",
   invalid: "INVALID_SETTING",
@@ -9,7 +8,6 @@ export const STORAGE_ADMIN_ERROR = {
 export type StorageAdminErrorCode = (typeof STORAGE_ADMIN_ERROR)[keyof typeof STORAGE_ADMIN_ERROR];
 
 export const STORAGE_ADMIN_STATUS: Readonly<Record<StorageAdminErrorCode, number>> = {
-  ADMIN_OFF: 404,
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   INVALID_SETTING: 422,
