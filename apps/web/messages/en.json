@@ -15,7 +15,7 @@
     "bar": {
       "home": "Kridoc, top of the page",
       "file": "The checks",
-      "places": "Where they are kept",
+      "places": "Where they will be kept",
       "rules": "The rules",
       "openMenu": "Open the menu",
       "closeMenu": "Close the menu",
@@ -41,9 +41,9 @@
       "prompt": "Hand over:",
       "caption": "The airlock: set apart, outside your documents",
       "hints": {
-        "size": "Your limit, from {min} to {max} MB",
+        "size": "The limit, from {min} to {max} MB",
         "type": "Read in the file, not in its name",
-        "scan": "Every file, no exception",
+        "scan": "Before it enters your documents",
         "seal": "With the key of your account"
       },
       "gates": {
@@ -58,8 +58,8 @@
         "entered": "The lease is in."
       },
       "size": {
-        "passed": "{size}, under your limit",
-        "stopped": "{size}, over your limit"
+        "passed": "{size}, under the limit",
+        "stopped": "{size}, over the limit"
       },
       "type": {
         "passed": "{kind}, read in the file",

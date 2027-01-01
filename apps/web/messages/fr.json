@@ -15,7 +15,7 @@
     "bar": {
       "home": "Kridoc, haut de la page",
       "file": "Le contrôle",
-      "places": "Où ils sont gardés",
+      "places": "Où ils seront gardés",
       "rules": "Les règles",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu",
@@ -41,9 +41,9 @@
       "prompt": "Remettez-lui :",
       "caption": "Le sas : à part, hors de vos documents",
       "hints": {
-        "size": "Votre limite, de {min} à {max} Mo",
+        "size": "La limite, de {min} à {max} Mo",
         "type": "Lu dans le fichier, pas dans son nom",
-        "scan": "Chaque fichier, sans exception",
+        "scan": "Avant d’entrer dans vos documents",
         "seal": "Avec la clé de votre compte"
       },
       "gates": {
@@ -58,8 +58,8 @@
         "entered": "Le bail y est entré."
       },
       "size": {
-        "passed": "{size}, sous votre limite",
-        "stopped": "{size}, au-dessus de votre limite"
+        "passed": "{size}, sous la limite",
+        "stopped": "{size}, au-dessus de la limite"
       },
       "type": {
         "passed": "{kind}, lu dans le fichier",
