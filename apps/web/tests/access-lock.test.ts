@@ -25,11 +25,11 @@ const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] as const;
 /** It lets nobody in and the platform reads it: served whatever the access. */
 const NO_DOOR = new Set(["healthz/route.ts"]);
 
-const files = readdirSync(API, { recursive: true, encoding: "utf8" }).filter((f) => /(^|\/)route\.ts$/.test(f));
+const files = readdirSync(API, { recursive: true, encoding: "utf8" }).filter((f) => /(^|\/)route\.tsx?$/.test(f));
 const paramsOf = (file: string) =>
   file.includes("[...key]") ? { key: ["a.pdf"] } : { id: "00000000-0000-4000-8000-00000000000a" };
 const requestOf = (file: string, method: string) =>
-  new Request(`https://www.kridoc.com/api/${file.replace("/route.ts", "")}`, {
+  new Request(`https://www.kridoc.com/api/${file.replace(/\/route\.tsx?$/, "")}`, {
     method,
     headers: { authorization: `Bearer kst1.${"a".repeat(43)}`, cookie: `${SESSION_COOKIE}=an-administrator` },
     ...(method === "GET" || method === "HEAD" ? {} : { body: "{}" }),

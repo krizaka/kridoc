@@ -31,7 +31,9 @@ every string in `messages/*.json`, `@krizaka/ui` blocks, tests with every change
   `apps/web/app/accounts-edge.ts`; routes `app/api/auth/{sign-in,sign-up,sign-out}` are thin; every refusal is an `AuthError` with a stable code,
   mapped once in `lib/auth/http.ts` (Problem Details, words in `messages/*.json` under `auth.errors`). They follow `APP_ACCESS` (`lib/access.ts`,
   krizaka-internal#8029). `closed`, the default: nobody signs in, administrators included, and nothing is required; the proxy serves the list of
-  `lib/public-routes.mjs` alone (403 `ACCESS_CLOSED`, or the closed page) and each way in refuses by itself (`assertAccess`). `invitation` or `open`:
+  `lib/public-routes.mjs` alone (403 `ACCESS_CLOSED`, or the closed page) and each way in refuses by itself (`assertAccess`). An API
+  request of 1 MB or more, or of unsaid size, does not pass the proxy (Next would cut its body at 10 MB): there the route's own refusal is
+  the only lock, so `tests/access-lock.test.ts` asks every route. `invitation` or `open`:
   production requires `DATABASE_ENABLED=on` and `AUTH_SESSION_SECRET` (32+ characters); only `open` lets anyone sign up. At `invitation`
   the first administrator is made by `pnpm auth:create-admin` (`AUTH_ADMIN_EMAIL`,
   `AUTH_ADMIN_PASSWORD` from the environment, never argv). The rate-limit counters are in memory (one instance); a shared store is a follow-up. No password, hash or token is ever logged.
