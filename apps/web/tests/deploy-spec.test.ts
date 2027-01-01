@@ -11,4 +11,11 @@ describe("the deployment spec of production", () => {
     expect(spec.match(/key: APP_ACCESS/g)).toHaveLength(1);
     expect(spec).not.toMatch(/AUTH_ENABLED|AUTH_SIGNUP/);
   });
+
+  it("the architecture model says the site is the app, closed in production", () => {
+    const model = readFileSync(new URL("../../../docs/architecture/kridoc.c4", import.meta.url), "utf8");
+    expect(model).toContain("The app, one build everywhere");
+    expect(model).toContain("Closed in production (APP_ACCESS)");
+    expect(model).not.toContain("coming-soon page today");
+  });
 });
